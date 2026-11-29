@@ -473,9 +473,9 @@ private struct EditorKeyboardShortcuts: View {
         ZStack {
             Button("Play or pause") { model.playback.toggle() }
                 .keyboardShortcut(.space, modifiers: [])
-            Button("Undo") { model.undo() }
+            Button("Undo last change") { model.undo() }
                 .keyboardShortcut("z", modifiers: .command)
-            Button("Redo") { model.redo() }
+            Button("Redo last change") { model.redo() }
                 .keyboardShortcut("z", modifiers: [.command, .shift])
             Button("Split at playhead") { model.split() }
                 .keyboardShortcut("b", modifiers: .command)
