@@ -82,7 +82,7 @@ final class VoiceoverRecorder: ObservableObject {
         guard let recorder, let url = fileURL, let name = fileName else { throw MTEngineError.recordingFailed("Nothing was recorded.") }
         recorder.stop()
         cleanup()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        AudioSessionManager.activatePlayback()
         do {
             var asset = try await MediaImporter.probe(url, kind: .audio, displayName: displayName)
             asset.fileName = name
@@ -98,7 +98,7 @@ final class VoiceoverRecorder: ObservableObject {
         recorder?.stop()
         if let url = fileURL { try? FileManager.default.removeItem(at: url) }
         cleanup()
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        AudioSessionManager.activatePlayback()
     }
 
     private func cleanup() {

@@ -163,16 +163,18 @@ enum CompositionBuilder {
         }
 
         // Music, sounds, voiceovers, extracted audio: one track per lane (clips on a lane never overlap).
-        var laneTracks: [Int: AVMutableCompositionTrack] = [:]
+        var laneTracks: [Int: [AVMutableCompositionTrack]] = [:]
         for a in project.audio.sorted(by: { ($0.lane, $0.start) < ($1.lane, $1.start) }) where !a.muted && a.volume > 0.0001 {
             guard let media = project.asset(a.mediaID) else { continue }
             let url = store.mediaURL(for: media, in: project.id)
             guard let info = await loader.info(url), let audio = info.audio else { missing.append(media.displayName); continue }
+            // Clips on a lane never overlap; if one ever does, it gets its own track instead of pushing the other.
+            let at = CMTime.mt(a.start)
             let track: AVMutableCompositionTrack
-            if let t = laneTracks[a.lane] {
+            if let t = laneTracks[a.lane]?.first(where: { (cursors[$0.trackID] ?? .zero) <= at }) {
                 track = t
             } else if let t = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) {
-                laneTracks[a.lane] = t
+                laneTracks[a.lane, default: []].append(t)
                 track = t
             } else { continue }
             var plain = Clip(mediaID: a.mediaID, sourceStart: a.sourceStart, sourceDuration: a.sourceDuration)
@@ -235,19 +237,35 @@ enum CompositionBuilder {
             let target = CMTime.mt(segEnd) - at
             previousEnd = segEnd
             guard target > .zero else { continue }
-            var range = CMTimeRange.mt(start: sourceStart + seg.offset, duration: seg.length)
-            if limit.duration > .zero { range = range.intersection(limit) }
+            let requested = CMTimeRange.mt(start: sourceStart + seg.offset, duration: seg.length)
+            var range = requested
+            if limit.duration > .zero { range = requested.intersection(limit) }
             guard range.duration > CMTime(value: 1, timescale: 600) else { continue }
-            padTrack(track, to: at, cursors: &cursors)
+            var insertAt = at
+            var insertTarget = target
+            let late = (range.start - requested.start).seconds
+            let short = (requested.duration - range.duration).seconds
+            // Differences under 50 ms (encoder priming, a last frame's duration) are absorbed by the scale as before,
+            // so the picture never blinks to black at a cut.
+            if late > 0.05 || short > 0.05 {
+                // The source track starts late or ends early: keep the media where it belongs in time and leave a
+                // gap for the missing part, instead of stretching or shifting it.
+                let s = (insertAt.seconds + late / seg.rate)
+                let e = min(segEnd, s + range.duration.seconds / seg.rate)
+                insertAt = CMTime.mt(s)
+                insertTarget = CMTime.mt(e) - insertAt
+                guard insertTarget > .zero else { continue }
+            }
+            padTrack(track, to: insertAt, cursors: &cursors)
             do {
-                try track.insertTimeRange(range, of: source, at: at)
+                try track.insertTimeRange(range, of: source, at: insertAt)
             } catch {
                 throw MTEngineError.compositionFailed("A clip could not be added to the timeline.")
             }
-            if range.duration != target {
-                track.scaleTimeRange(CMTimeRange(start: at, duration: range.duration), toDuration: target)
+            if range.duration != insertTarget {
+                track.scaleTimeRange(CMTimeRange(start: insertAt, duration: range.duration), toDuration: insertTarget)
             }
-            cursors[track.trackID] = at + target
+            cursors[track.trackID] = insertAt + insertTarget
         }
     }
 

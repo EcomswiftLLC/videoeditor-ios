@@ -35,6 +35,7 @@ final class PlaybackController: ObservableObject {
 
     init(store: ProjectStore) {
         self.store = store
+        AudioSessionManager.activatePlayback()
         player.actionAtItemEnd = .pause
         player.automaticallyWaitsToMinimizeStalling = false
         let interval = CMTime(value: 1, timescale: 30)
@@ -155,6 +156,7 @@ final class PlaybackController: ObservableObject {
         guard player.currentItem != nil else { return }
         // At the end, play from the start (loop is off; this is a fresh play).
         if currentTime >= duration - 0.05 { seek(to: 0, precise: true) }
+        AudioSessionManager.activatePlayback()
         player.play()
         isPlaying = true
     }

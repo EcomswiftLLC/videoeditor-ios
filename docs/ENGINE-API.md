@@ -22,12 +22,14 @@ as is; the messages are plain and say what to do. Times are timeline seconds unl
 | `func create(name: String, aspect: AspectRatio) throws -> Project` | New empty project, saved. Empty name → "Project 29 Nov, 14:05". |
 | `func load(_ id: UUID) throws -> Project` | Decodes and repairs; throws `projectDamaged` / `projectNotFound`. |
 | `func save(_ project: Project)` | Saves now (off the main thread, atomic). Never overwrites a damaged project. |
+| `@Published private(set) var lastSaveError: String?` | Plain message when the last save failed (for example "There is not enough free storage…"); nil after a successful save. The unsaved copy is kept and retried by the next save / autosave / `flushPendingSaves()`. Show it as a banner. |
 | `func scheduleSave(_ project: Project)` | Coalesced autosave, 0.8 s after the last call. Call after every edit. |
 | `func flushPendingSaves()` | Writes pending autosaves now (scene going to background, editor closing). |
 | `func delete(_ id: UUID)` | Deletes the folder. |
 | `func duplicate(_ id: UUID) throws -> Project` | Copies the folder with media; name gets " copy". |
 | `func rename(_ id: UUID, to: String) throws` | Renames and saves. |
-| `func purgeUnusedMedia(_ project: Project) -> Project` | Call ONLY when the editor closes (after clearing history): deletes unused media files, returns the cleaned project. |
+| `func purgeUnusedMedia(_ project: Project) -> Project` | Call ONLY when the editor closes (after clearing history): drops unused media, deletes every file in media/ and luts/ that no asset refers to (undone imports, reversed copies, freeze frames, voiceovers, `.reverse-*` work folders), returns the cleaned project. The same orphan sweep runs at launch for every readable project (files younger than 10 minutes are left alone; damaged projects are never touched). |
+| `store.removeOrphanFiles(of: Project, minimumAge: TimeInterval = 0) -> Int` | The sweep itself (thread safe). |
 | `func isDamaged(_ id: UUID) -> Bool` | |
 | `static func defaultName(date:) -> String`, `static func folderSize(_ url:) -> Int64` | Helpers. |
 | `enum ImageFiles { downsampled(_:maxPixel:), orientedSize(_:), jpegData(_:quality:) }` | ImageIO helpers (thread safe). |
@@ -68,6 +70,7 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `func seek(to: Double, precise: Bool = true)` | Coalesced: one seek in flight, the latest target wins. Scrub with `precise: false`, then `true` on release. |
 | `func step(by frames: Int)` | ±1 frame. |
 | `struct PlayerSurface: UIViewRepresentable { init(player: AVPlayer) }` | The preview picture (resizeAspect). Give it the canvas aspect ratio frame. |
+| `AudioSessionManager.activatePlayback()` | Audio session `.playback` / `.moviePlayback` (plays with the silent switch on). PlaybackController calls it on init and on every `play()`, and VoiceoverRecorder calls it after stop/cancel; the UI only needs it for its own audio previews. |
 
 ## Composition — `CompositionBuilder.swift`, `MTCompositor.swift`, `FrameRenderer.swift`
 
@@ -102,14 +105,15 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `@Published private(set) var phase: Phase` | `.idle, .preparing, .exporting, .finished(URL), .failed(String), .cancelled`. |
 | `@Published private(set) var progress: Double` | 0...1. |
 | `var isRunning: Bool; availableResolutions; availableCodecs; canUseHEVC` | |
-| `func start(project: Project, store: ProjectStore)` | Runs the export (background task included). Call inside `RewardedGate.shared.requestExport { ... }`. |
+| `func start(project: Project, store: ProjectStore)` | Runs the export. Call inside `RewardedGate.shared.requestExport { ... }`. The controller itself calls `RewardedGate.shared.exportEnded()` on every finish (finished, failed, cancelled); a second call from the view is harmless. |
 | `func cancel()`, `func reset()` | |
 | `func estimatedSizeText(for project: Project) -> String` | |
 | `static func saveToPhotos(_ url: URL) async throws` | Add-only Photos permission, then saves. Throws `photosAccessDenied` / `photosSaveFailed`. Share with `ShareLink(item: url)`. |
 | `final class VideoExporter { func export(_ built:, settings:, to url:) async throws; var progress; func cancel() }` | Lower level (tests). |
 
-If iOS ends the background time, `phase` becomes `.failed(message)` with "The export stopped because Montara was in the
-background for too long…"; no partial file is kept.
+iOS does not allow GPU rendering in the background, so the export stops cleanly as soon as the app leaves the screen
+(or when the background task expires): `phase` becomes `.failed(message)` with "The export stopped because Montara left
+the screen…"; no partial file is kept. Progress is polled on a `.common` run-loop timer, so it moves during touches.
 
 ## Tools
 
@@ -117,8 +121,8 @@ background for too long…"; no partial file is kept.
 |---|---|
 | `ReverseRenderer.makeReversedCopy(of: MediaAsset, projectID:, store:, progress: @Sendable (Double) -> Void) async throws -> MediaAsset` | Reversed copy (picture and sound). Add to `project.media`, then set `clip.reversed = true; clip.reversedMediaID = asset.id`. Cancel the Task to stop (`reverseCancelled`). |
 | `FrameGrabber.grabFreezeFrame(project:, at time:, store:) async throws -> MediaAsset` | Photo of the exact frame at the playhead. Add to `project.media`, then `project.insertFreezeFrame(asset, at: time)`. |
-| `LUTLoader.importLUT(from url:, into projectID:, store:) throws -> LUTAsset` | Validates a .cube and copies it into luts/. Append to `project.luts`; set `visual.lutID`. Errors are `lutInvalid("…")`. |
-| `LUTLoader.parse(_ text:) throws -> LUTCube`, `LUTLoader.load(_ url:) throws -> LUTCube` | Parser. |
+| `LUTLoader.importLUTAsync(from url:, into projectID:, store:) async throws -> LUTAsset` | Preferred: validates a .cube off the main thread and copies it into luts/. Append to `project.luts`; set `visual.lutID`. Errors are `lutInvalid("…")`. (`importLUT` is the synchronous version.) |
+| `LUTLoader.parse(_ text:) throws -> LUTCube`, `LUTLoader.load(_ url:) throws -> LUTCube`, `LUTLoader.loadAsync(_:) async throws -> LUTCube` | Parser. DOMAIN_MIN/MAX describe the input range and are applied once, at render time. |
 | `CaptionGenerator.currentAvailability(locale:) -> CaptionAvailability` | `.available, .needsPermission, .denied, .notSupported(language:), .temporarilyUnavailable`; `.message` is the text to show. Hide/disable Auto captions unless available or needsPermission. |
 | `CaptionGenerator.requestAuthorization() async -> SFSpeechRecognizerAuthorizationStatus` | |
 | `CaptionGenerator.generate(project:, store:, locale:) async throws -> [CaptionLine]` | On-device only. Apply with `project.replaceCaptions(lines.map { ($0.text, $0.start, $0.end) })`. |
@@ -145,7 +149,8 @@ line height multiple; `backgroundColor` fills box/pill/underline.
 ## Known limits (tell people the truth)
 
 - Volume above 100 % depends on AVAudioMix; it is passed through but the system may cap it at 100 %.
-- Export continues in the background only as long as iOS allows (usually under a minute); then it stops cleanly.
+- Export stops when the app leaves the screen (iOS does not allow GPU rendering in the background); it says so plainly.
+- Audio trims are clamped to the free gap on their lane, so clips on one lane never overlap.
 - Captions need on-device recognition for the language; there is no server fallback.
 
 ## Model changes

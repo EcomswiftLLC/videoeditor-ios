@@ -393,6 +393,12 @@ extension Project {
         guard let i = audioIndex(of: id) else { return false }
         var a = audio[i]
         let media = mediaDuration(a.mediaID)
+        // Stay inside the free gap on this lane: never overlap the clip before or after.
+        let others = audio.enumerated().filter { $0.offset != i && $0.element.lane == a.lane }.map(\.element)
+        let leftLimit = others.filter { $0.start < a.start - TimeMath.epsilon }.map(\.end).max() ?? 0
+        let rightLimit = others.filter { $0.start >= a.end - TimeMath.epsilon }.map(\.start).min() ?? .greatestFiniteMagnitude
+        let startDelta = max(startDelta, leftLimit - a.start)
+        let endDelta = min(endDelta, rightLimit - a.end)
         let newSourceStart = (a.sourceStart + startDelta).clamped(0, a.sourceStart + a.sourceDuration - TimeMath.minimumDuration)
         let applied = newSourceStart - a.sourceStart
         a.start = TimeMath.quantize(max(0, a.start + applied))

@@ -31,7 +31,9 @@ enum Timeline {
         guard let t = current.transitionIn else { return 0 }
         let limit = min(previous.timelineDuration, current.timelineDuration) / 2
         let d = min(t.duration.clamped(Transition.minDuration, Transition.maxDuration), limit)
-        return d >= Transition.minDuration ? TimeMath.quantize(d) : 0
+        // Rounded down to the time grid, so clip i and clip i + 2 can never overlap by one tick.
+        let q = (d * Double(TimeMath.timescale) + 1e-9).rounded(.down) / Double(TimeMath.timescale)
+        return q >= Transition.minDuration - 1e-9 ? q : 0
     }
 
     static func mainLayout(_ clips: [Clip]) -> [MainSlot] {

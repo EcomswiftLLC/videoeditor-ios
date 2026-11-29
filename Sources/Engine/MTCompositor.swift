@@ -18,7 +18,20 @@ final class MTCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
         kCVPixelBufferMetalCompatibilityKey as String: true,
     ]
 
-    var sourcePixelBufferAttributes: [String: any Sendable]? { Self.pixelAttributes }
+    /// Source frames stay in the decoder's YUV formats (half the memory of BGRA, no conversion pass for 4K).
+    /// Nothing reads raw source bytes: every frame goes through CIImage(cvPixelBuffer:), which handles all of these.
+    private static let sourceAttributes: [String: any Sendable] = [
+        kCVPixelBufferPixelFormatTypeKey as String: [
+            kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+            kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+            kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange,
+            kCVPixelFormatType_32BGRA,
+        ],
+        kCVPixelBufferIOSurfacePropertiesKey as String: [String: String](),
+        kCVPixelBufferMetalCompatibilityKey as String: true,
+    ]
+
+    var sourcePixelBufferAttributes: [String: any Sendable]? { Self.sourceAttributes }
 
     var requiredPixelBufferAttributesForRenderContext: [String: any Sendable] { Self.pixelAttributes }
 

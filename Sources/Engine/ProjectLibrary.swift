@@ -79,8 +79,32 @@ struct ProjectStore: Equatable {
         do {
             try data.write(to: projectFile(project.id), options: [.atomic])
         } catch {
+            if MTEngineError.describe(error) == MTEngineError.notEnoughSpace.errorDescription { throw MTEngineError.notEnoughSpace }
             throw MTEngineError.saveFailed
         }
+    }
+
+    /// Deletes files in media/ and luts/ that no asset of `project` refers to (undone imports, reversed copies,
+    /// freeze frames, voiceovers) and leftover `.reverse-*` work folders. Only files older than `minimumAge` seconds
+    /// are touched, so a file being imported right now is never removed. Returns how many items were deleted.
+    @discardableResult
+    func removeOrphanFiles(of project: Project, minimumAge: TimeInterval = 0, now: Date = Date()) -> Int {
+        let fm = FileManager.default
+        var removed = 0
+        func sweep(_ folder: URL, keep: Set<String>) {
+            let keys: [URLResourceKey] = [.contentModificationDateKey]
+            guard let items = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys, options: []) else { return }
+            for item in items where !keep.contains(item.lastPathComponent) {
+                if minimumAge > 0 {
+                    let date = (try? item.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                    if now.timeIntervalSince(date) < minimumAge { continue }
+                }
+                if (try? fm.removeItem(at: item)) != nil { removed += 1 }
+            }
+        }
+        sweep(mediaFolder(project.id), keep: Set(project.media.map(\.fileName)))
+        sweep(lutFolder(project.id), keep: Set(project.luts.map(\.fileName)))
+        return removed
     }
 
     /// Best effort: pulls "name" out of a damaged file so the list can still show it.
@@ -116,12 +140,31 @@ final class ProjectLibrary: ObservableObject {
     private var pendingWork: [UUID: DispatchWorkItem] = [:]
     private var damaged: Set<UUID> = []
     private var thumbSignatures: [UUID: String] = [:]
+    /// A plain message when the last save failed (for example, not enough storage). Nil after a save succeeds.
+    /// The unsaved copy is kept and written again by the next save, autosave or `flushPendingSaves()`.
+    @Published private(set) var lastSaveError: String?
     /// Seconds between the last edit and the autosave.
     static let autosaveDelay: TimeInterval = 0.8
+    /// Orphan files younger than this are left alone at launch (an import may be writing them).
+    static let launchSweepMinimumAge: TimeInterval = 10 * 60
 
     init(store: ProjectStore = .default) {
         self.store = store
         reload()
+        sweepOrphansAtLaunch()
+    }
+
+    /// Removes files no project refers to any more (never in a damaged project).
+    private func sweepOrphansAtLaunch() {
+        let store = self.store
+        let ids = projects.filter { !$0.isDamaged }.map(\.id)
+        let age = Self.launchSweepMinimumAge
+        ioQueue.async {
+            for id in ids {
+                guard let p = try? store.read(id) else { continue }
+                store.removeOrphanFiles(of: p, minimumAge: age)
+            }
+        }
     }
 
     // MARK: Listing
@@ -207,14 +250,29 @@ final class ProjectLibrary: ObservableObject {
         let thumbKey = Self.thumbnailSignature(p)
         let needsThumb = thumbSignatures[p.id] != thumbKey || !FileManager.default.fileExists(atPath: store.thumbnailURL(p.id).path)
         thumbSignatures[p.id] = thumbKey
-        ioQueue.async {
-            try? store.write(p)
+        ioQueue.async { [weak self] in
+            do {
+                try store.write(p)
+                Task { @MainActor in self?.saveFinished(p, error: nil) }
+            } catch {
+                Task { @MainActor in self?.saveFinished(p, error: error) }
+            }
         }
         if needsThumb {
             Task.detached(priority: .utility) { [weak self] in
                 let ok = await ProjectThumbnailer.write(project: p, store: store)
                 if ok { await self?.thumbnailUpdated(p.id) }
             }
+        }
+    }
+
+    private func saveFinished(_ p: Project, error: Error?) {
+        if let error {
+            lastSaveError = MTEngineError.describe(error)
+            // Keep the copy for the next attempt unless a newer edit is already waiting.
+            if pending[p.id] == nil { pending[p.id] = p }
+        } else {
+            lastSaveError = nil
         }
     }
 
@@ -300,15 +358,17 @@ final class ProjectLibrary: ObservableObject {
     /// (after clearing undo history), never on save, so undo can always bring a deleted clip back.
     @discardableResult
     func purgeUnusedMedia(_ project: Project) -> Project {
+        guard !damaged.contains(project.id) else { return project }
         var p = project
         let unused = p.unusedMediaIDs
-        guard !unused.isEmpty else { return p }
-        let files = p.media.filter { unused.contains($0.id) }.map { store.mediaURL(for: $0, in: p.id) }
-        p.media.removeAll { unused.contains($0.id) }
-        save(p)
-        ioQueue.async {
-            for f in files { try? FileManager.default.removeItem(at: f) }
+        let store = self.store
+        if !unused.isEmpty {
+            p.media.removeAll { unused.contains($0.id) }
+            save(p)
         }
+        // Runs after the save above (same serial queue): also removes files no asset refers to at all.
+        let snapshot = p
+        ioQueue.async { store.removeOrphanFiles(of: snapshot) }
         return p
     }
 

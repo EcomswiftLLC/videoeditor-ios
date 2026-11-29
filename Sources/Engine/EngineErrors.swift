@@ -67,7 +67,7 @@ enum MTEngineError: LocalizedError, Equatable {
         case .exportCancelled:
             return "The export was cancelled."
         case .exportStoppedInBackground:
-            return "The export stopped because Montara was in the background for too long. Keep Montara open while it exports, then try again."
+            return "The export stopped because Montara left the screen. iOS does not let apps render video in the background, so keep Montara open while it exports, then try again."
         case .exportUnavailable(let detail):
             return detail
         case .photosAccessDenied:

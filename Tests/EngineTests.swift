@@ -654,3 +654,118 @@ final class SampleAndPlaybackTests: XCTestCase {
         XCTAssertFalse(playback.isPlaying)
     }
 }
+
+final class AuditFixTests: XCTestCase {
+    func testTrimAudioStaysInsideTheLaneGap() {
+        var p = Project(name: "Music")
+        let song = MediaAsset(kind: .audio, fileName: "song.m4a", displayName: "Song", duration: 30, hasAudio: true)
+        p.media.append(song)
+        let id = p.addAudio(song, role: .music, at: 0, maxDuration: 10)
+        let right = try? XCTUnwrap(p.splitAudio(id, at: 4))
+        XCTAssertNotNil(right)
+        // Drag the left part's end handle far to the right: it stops at the right part's start.
+        XCTAssertFalse(p.trimAudio(id, startDelta: 0, endDelta: 5), "no room to extend")
+        XCTAssertEqual(p.audio.first { $0.id == id }?.end ?? 0, 4, accuracy: 1e-9)
+        // Trim the right part's start handle to the left: it stops at the left part's end.
+        if let right { _ = p.trimAudio(right, startDelta: -3, endDelta: 0) }
+        let r = p.audio.first { $0.id == right }
+        XCTAssertEqual(r?.start ?? 0, 4, accuracy: 1e-9)
+        // With a gap, extending works up to the neighbour.
+        if let right { _ = p.moveAudio(right, start: 6, lane: 0) }
+        XCTAssertTrue(p.trimAudio(id, startDelta: 0, endDelta: 5))
+        XCTAssertEqual(p.audio.first { $0.id == id }?.end ?? 0, 6, accuracy: 1e-9)
+    }
+
+    func testTransitionRoundsDownSoClipsNeverOverlapTwoBack() {
+        var a = Clip(mediaID: UUID(), sourceDuration: 1)
+        a.transitionIn = nil
+        var b = Clip(mediaID: UUID(), sourceDuration: 1)
+        b.transitionIn = Transition(kind: .crossDissolve, duration: 0.123456)
+        XCTAssertEqual(Timeline.effectiveTransition(previous: a, current: b), 74.0 / 600, accuracy: 1e-12)
+        // Odd lengths: clip i + 2 never starts before clip i ends.
+        let clips: [Clip] = [0.2013, 0.2047, 0.2031, 0.2059, 0.2023].map { d in
+            var c = Clip(mediaID: UUID(), sourceDuration: d)
+            c.transitionIn = Transition(kind: .crossDissolve, duration: 2)
+            return c
+        }
+        let slots = Timeline.mainLayout(clips)
+        for i in 2..<slots.count { XCTAssertGreaterThanOrEqual(slots[i].start, slots[i - 2].end - 1e-12) }
+    }
+
+    func testBuilderLeavesGapForShortSourceAndSeparatesOverlaps() async throws {
+        let store = ProjectStore(root: TestMedia.tempDir())
+        var p = Project(name: "Audio")
+        let wavURL = TestMedia.tempDir().appendingPathComponent("short.wav")
+        try TestMedia.makeWAV(at: wavURL, seconds: 1) { i in sin(Double(i) * 0.05) * 0.4 }
+        let wav = try await MediaImporter.importLocalFile(wavURL, kind: .audio, displayName: "Short", into: p.id, store: store)
+        p.media.append(wav)
+        // Ask for 1.5 s from a 1 s file: the sound keeps its timing and the rest is silence, not a slowed stretch.
+        p.audio.append(AudioClip(mediaID: wav.id, lane: 0, start: 0, sourceDuration: 1.5))
+        // An overlapping clip on the same lane (only possible from old files) must not push the first one.
+        p.audio.append(AudioClip(mediaID: wav.id, lane: 0, start: 0.5, sourceDuration: 1))
+        let built = try await CompositionBuilder.build(p, store: store, purpose: .preview)
+        let first = try XCTUnwrap(built.layout.audioLane[p.audio[0].id])
+        let second = try XCTUnwrap(built.layout.audioLane[p.audio[1].id])
+        XCTAssertNotEqual(first, second)
+        let track = try XCTUnwrap(built.composition.tracks(withMediaType: .audio).first { $0.trackID == first } as? AVCompositionTrack)
+        let seg = try XCTUnwrap(track.segment(forTrackTime: .mt(0.5)))
+        XCTAssertEqual(seg.timeMapping.target.start.seconds, 0, accuracy: 0.002)
+        XCTAssertEqual(seg.timeMapping.target.duration.seconds, 1, accuracy: 0.03, "not stretched to 1.5 s")
+    }
+
+    func testOrphanFilesAreRemovedReferencedOnesKept() throws {
+        let store = ProjectStore(root: TestMedia.tempDir())
+        var p = Project(name: "Orphans")
+        try store.prepare(p.id)
+        let kept = MediaAsset(kind: .photo, fileName: "kept.jpg", displayName: "Kept", duration: 0)
+        p.media.append(kept)
+        p.luts.append(LUTAsset(fileName: "kept.cube", displayName: "Look", dimension: 2))
+        for name in ["kept.jpg", "undone-import.mov", "old-voiceover.m4a"] {
+            try Data([1, 2, 3]).write(to: store.mediaFolder(p.id).appendingPathComponent(name))
+        }
+        try Data([1]).write(to: store.lutFolder(p.id).appendingPathComponent("kept.cube"))
+        try Data([1]).write(to: store.lutFolder(p.id).appendingPathComponent("removed.cube"))
+        let work = store.mediaFolder(p.id).appendingPathComponent(".reverse-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        XCTAssertEqual(store.removeOrphanFiles(of: p, minimumAge: 3600), 0, "fresh files are left alone at launch")
+        XCTAssertEqual(store.removeOrphanFiles(of: p), 4)
+        let media = try FileManager.default.contentsOfDirectory(atPath: store.mediaFolder(p.id).path)
+        XCTAssertEqual(media, ["kept.jpg"])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: store.lutFolder(p.id).path), ["kept.cube"])
+    }
+
+    @MainActor
+    func testSaveFailureIsReportedAndRetried() async throws {
+        let store = ProjectStore(root: TestMedia.tempDir())
+        let library = ProjectLibrary(store: store)
+        var p = try library.create(name: "Blocked", aspect: .square1x1)
+        // A folder where the project file should be makes the write fail.
+        let file = store.projectFile(p.id)
+        try FileManager.default.removeItem(at: file)
+        try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+        try Data([1]).write(to: file.appendingPathComponent("blocker"))
+        p.name = "Renamed"
+        library.save(p)
+        for _ in 0..<100 where library.lastSaveError == nil { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertNotNil(library.lastSaveError)
+        XCTAssertEqual(try library.load(p.id).name, "Renamed", "the unsaved copy is kept")
+        try FileManager.default.removeItem(at: file)
+        library.flushPendingSaves()
+        for _ in 0..<100 where library.lastSaveError != nil { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertNil(library.lastSaveError)
+        XCTAssertEqual(try store.read(p.id).name, "Renamed")
+    }
+
+    func testLUTDomainIsAppliedOnce() async throws {
+        var lines = ["LUT_3D_SIZE 2", "DOMAIN_MIN 0 0 0", "DOMAIN_MAX 2 2 2"]
+        for b in 0..<2 { for g in 0..<2 { for r in 0..<2 { lines.append("\(r).0 \(g).0 \(b).0") } } }
+        let url = TestMedia.tempDir().appendingPathComponent("domain.cube")
+        try lines.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
+        let cube = try await LUTLoader.loadAsync(url)
+        let floats = cube.data.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
+        XCTAssertEqual(floats[4], 1, "output values are used as written, not divided by the domain")
+        XCTAssertEqual(cube.domainMax, [2, 2, 2])
+        let asset = try await LUTLoader.importLUTAsync(from: url, into: UUID(), store: ProjectStore(root: TestMedia.tempDir()))
+        XCTAssertEqual(asset.dimension, 2)
+    }
+}

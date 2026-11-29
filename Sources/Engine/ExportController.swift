@@ -195,12 +195,19 @@ final class ExportController: ObservableObject {
     private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     private var stoppedInBackground = false
     private var task: Task<Void, Never>?
+    private var backgroundObserver: NSObjectProtocol?
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.settingsKey), let s = try? JSONDecoder().decode(ExportSettings.self, from: data) {
             settings = ExportCapabilities.supported(s)
         } else {
             settings = ExportCapabilities.supported(ExportSettings())
+        }
+        // iOS does not let apps use the GPU in the background, so an export cannot continue there: stop it
+        // cleanly the moment the app leaves the screen and say why.
+        backgroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification,
+                                                                    object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.stopForBackground() }
         }
     }
 
@@ -263,6 +270,17 @@ final class ExportController: ObservableObject {
         progress = 0
     }
 
+    deinit {
+        if let backgroundObserver { NotificationCenter.default.removeObserver(backgroundObserver) }
+    }
+
+    private func stopForBackground() {
+        guard isRunning else { return }
+        stoppedInBackground = true
+        exporter?.cancel()
+        task?.cancel()
+    }
+
     private func finish(_ result: Phase) {
         timer?.invalidate()
         timer = nil
@@ -270,24 +288,29 @@ final class ExportController: ObservableObject {
         phase = result
         exporter = nil
         task = nil
+        // Idempotent; the gate never depends on the view seeing every phase change.
+        RewardedGate.shared.exportEnded()
         endBackgroundTask()
     }
 
     private func startPolling() {
         timer?.invalidate()
-        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
-            Task { @MainActor in
+        let t = Timer(timeInterval: 0.2, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated {
                 guard let self, let e = self.exporter else { return }
                 self.progress = max(self.progress, min(0.99, e.progress))
             }
         }
+        // .common so progress keeps moving while the person scrolls or touches the screen.
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
     }
 
     private func beginBackgroundTask() {
         endBackgroundTask()
         backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Montara export") { [weak self] in
-            // iOS is about to suspend the app: stop cleanly, keep no partial file, tell the person.
-            Task { @MainActor in
+            // Runs on the main thread. End the task before returning, or iOS may end the app.
+            MainActor.assumeIsolated {
                 guard let self else { return }
                 self.stoppedInBackground = true
                 self.exporter?.cancel()

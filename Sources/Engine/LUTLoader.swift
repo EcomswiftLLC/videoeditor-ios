@@ -69,15 +69,20 @@ enum LUTLoader {
             throw MTEngineError.lutInvalid("it has \(values.count / 4) colour values but \(expected) were expected.")
         }
         guard zip(domainMax, domainMin).allSatisfy({ $0 > $1 }) else { throw MTEngineError.lutInvalid("DOMAIN_MAX must be larger than DOMAIN_MIN.") }
-        // Values are normalized to 0...1 output.
-        let lo = Float(domainMin.min() ?? 0), hi = Float(domainMax.max() ?? 1)
-        if lo != 0 || hi != 1 {
-            for i in stride(from: 0, to: values.count, by: 4) {
-                for c in 0..<3 { values[i + c] = (values[i + c] - lo) / max(1e-6, hi - lo) }
-            }
-        }
+        // DOMAIN_MIN/MAX describe the INPUT range; output values are used as written. The renderer maps input colours
+        // into the domain before the lookup (FrameRenderer.applyColor), so the domain is applied exactly once.
         let data = values.withUnsafeBufferPointer { Data(buffer: $0) }
         return LUTCube(title: title, dimension: size, domainMin: domainMin, domainMax: domainMax, data: data)
+    }
+
+    /// `load` off the main thread.
+    static func loadAsync(_ url: URL) async throws -> LUTCube {
+        try await Task.detached(priority: .userInitiated) { try load(url) }.value
+    }
+
+    /// `importLUT` off the main thread (parsing a 65³ cube takes a moment). Prefer this from the UI.
+    static func importLUTAsync(from url: URL, into projectID: UUID, store: ProjectStore) async throws -> LUTAsset {
+        try await Task.detached(priority: .userInitiated) { try importLUT(from: url, into: projectID, store: store) }.value
     }
 
     /// Validates a .cube file and copies it into the project's luts/ folder. Add the result to `project.luts`.
