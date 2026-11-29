@@ -16,8 +16,8 @@ struct TimelineMetrics: Equatable {
     func audioY(_ lane: Int) -> CGFloat { audioTop + CGFloat(lane) * laneStep }
     var contentHeight: CGFloat { audioTop + CGFloat(audioLanes) * laneStep }
 
-    static func make(_ project: Project, wide: Bool) -> TimelineMetrics {
-        TimelineMetrics(mainHeight: wide ? 64 : 56, laneHeight: wide ? 40 : 34,
+    static func make(_ project: Project, wide: Bool, large: Bool = false) -> TimelineMetrics {
+        TimelineMetrics(mainHeight: large ? 72 : (wide ? 64 : 56), laneHeight: large ? 48 : (wide ? 40 : 34),
                         overlayLanes: (project.overlays.map(\.lane).max() ?? -1) + 1,
                         audioLanes: (project.audio.map(\.lane).max() ?? -1) + 1)
     }
@@ -29,6 +29,8 @@ struct EditorTimeline: View {
     @ObservedObject var model: EditorModel
     @ObservedObject var playback: PlaybackController
     let wide: Bool
+    /// iPad-size timeline: taller lanes.
+    var large: Bool = false
 
     @State private var scrubStart: Double?
     @State private var zoomStart: CGFloat?
@@ -40,7 +42,7 @@ struct EditorTimeline: View {
 
     var body: some View {
         GeometryReader { geo in
-            let metrics = TimelineMetrics.make(model.project, wide: wide)
+            let metrics = TimelineMetrics.make(model.project, wide: wide, large: large)
             let center = geo.size.width / 2
             let pps = model.pointsPerSecond
             let available = max(0, geo.size.height - Self.rulerHeight - 8)
@@ -470,7 +472,8 @@ private struct MainRibbon: View {
                           times: thumbTimes, thumbWidth: thumbWidth, height: height)
                     .offset(x: -CGFloat(leadIn) * pps)
             }
-            LinearGradient(colors: [.clear, .black.opacity(0.55)], startPoint: .center, endPoint: .bottom)
+            LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .center, endPoint: .bottom)
+            durationLabel
             badges
             if selected { keyframeMarks }
         }
@@ -495,23 +498,46 @@ private struct MainRibbon: View {
         }
     }
 
-    private var badges: some View {
-        HStack(spacing: 4) {
-            if !clip.speed.isNormal {
-                Text(clip.speed.curve?.title ?? String(format: "%.2g×", clip.speed.rate))
-            }
-            if clip.reversed { Image(systemName: "backward.fill") }
-            if clip.audio.muted { Image(systemName: "speaker.slash.fill") }
-            if clip.visual.hasColorWork { Image(systemName: "camera.filters") }
-            if CGFloat(duration) * pps > 70 {
-                Text(TimeMath.format(duration))
-            }
+    private var hasBadges: Bool {
+        !clip.speed.isNormal || clip.reversed || clip.audio.muted || clip.visual.hasColorWork
+    }
+
+    /// Length in a small dark pill, bottom left (only when there is room).
+    @ViewBuilder private var durationLabel: some View {
+        if CGFloat(duration) * pps > 64 {
+            Text(TimeMath.format(duration))
+                .font(.system(size: 10, weight: .semibold).monospacedDigit())
+                .foregroundStyle(MT.Palette.pearl)
+                .lineLimit(1)
+                .padding(.horizontal, 5)
+                .padding(.vertical, 2)
+                .background(MT.Palette.ink.opacity(0.72), in: Capsule())
+                .padding(.leading, selected ? 16 : 5)
+                .padding(.bottom, 4)
         }
-        .font(.system(size: 10, weight: .semibold).monospacedDigit())
-        .foregroundStyle(MT.Palette.pearl)
-        .lineLimit(1)
-        .padding(.horizontal, selected ? 16 : 6)
-        .padding(.bottom, 4)
+    }
+
+    /// Speed, reverse, mute and colour marks together in the top right corner.
+    @ViewBuilder private var badges: some View {
+        if hasBadges && CGFloat(duration) * pps > 40 {
+            HStack(spacing: 3) {
+                if !clip.speed.isNormal {
+                    Text(clip.speed.curve?.title ?? String(format: "%.2g×", clip.speed.rate))
+                }
+                if clip.reversed { Image(systemName: "backward.fill") }
+                if clip.audio.muted { Image(systemName: "speaker.slash.fill") }
+                if clip.visual.hasColorWork { Image(systemName: "camera.filters") }
+            }
+            .font(.system(size: 9, weight: .semibold).monospacedDigit())
+            .foregroundStyle(MT.Palette.pearl)
+            .lineLimit(1)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 2)
+            .background(MT.Palette.ink.opacity(0.72), in: Capsule())
+            .padding(.trailing, selected ? 16 : 4)
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+        }
     }
 
     private var keyframeMarks: some View {

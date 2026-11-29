@@ -26,6 +26,11 @@ struct EditorView: View {
             }
         }
         .background(MT.Palette.ink.ignoresSafeArea())
+        .overlay(alignment: .top) {
+            SaveErrorBanner(library: model.library)
+                .padding(.top, 58)
+                .padding(.horizontal, MT.Space.m)
+        }
         .background(EditorKeyboardShortcuts(model: model))
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .preferredColorScheme(.dark)
@@ -46,6 +51,42 @@ struct EditorView: View {
     }
 }
 
+/// Shows the library's last save error (plain message) with a retry; disappears after a successful save.
+private struct SaveErrorBanner: View {
+    @ObservedObject var library: ProjectLibrary
+
+    var body: some View {
+        if let message = library.lastSaveError {
+            HStack(alignment: .top, spacing: MT.Space.s) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(MT.Palette.warning)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Your latest changes are not saved yet")
+                        .font(MT.Font.headline)
+                        .foregroundStyle(MT.Palette.pearl)
+                    Text(message)
+                        .font(MT.Font.caption)
+                        .foregroundStyle(MT.Palette.mist)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Button("Try again") { library.flushPendingSaves() }
+                    .font(MT.Font.callout.weight(.semibold))
+                    .foregroundStyle(MT.Palette.iris)
+                    .frame(minHeight: 44)
+            }
+            .padding(12)
+            .frame(maxWidth: 560)
+            .mtGlass(radius: MT.Radius.control)
+            .accessibilityElement(children: .contain)
+            .onAppear {
+                UIAccessibility.post(notification: .announcement, argument: "Your latest changes are not saved yet. \(message)")
+            }
+        }
+    }
+}
+
 // MARK: - Layouts
 
 private struct EditorCompactLayout: View {
@@ -55,14 +96,15 @@ private struct EditorCompactLayout: View {
     let close: () -> Void
 
     var body: some View {
-        let drawerHeight = min(340, max(220, size.height * 0.38))
+        // The preview keeps at least about 42 % of the height; the drawer content scrolls.
+        let drawerHeight = min(340, max(190, size.height * 0.58 - 236))
         VStack(spacing: 0) {
             EditorTopBar(model: model, close: close)
             PreviewStage(model: model, playback: model.playback)
                 .frame(maxHeight: .infinity)
             TransportBar(model: model, playback: model.playback, wide: false)
             EditorTimeline(model: model, playback: model.playback, wide: false)
-                .frame(height: model.panel == nil ? min(230, max(150, size.height * 0.26)) : 132)
+                .frame(height: model.panel == nil ? min(230, max(150, size.height * 0.26)) : 118)
             if let panel = model.panel {
                 PanelDrawer(model: model, panel: panel)
                     .frame(height: drawerHeight)
@@ -103,7 +145,7 @@ private struct EditorWideLayout: View {
             }
             .frame(maxHeight: .infinity)
             Rectangle().fill(MT.Palette.line).frame(height: 1)
-            EditorTimeline(model: model, playback: model.playback, wide: !short)
+            EditorTimeline(model: model, playback: model.playback, wide: !short, large: !short && size.width >= 900 && size.height >= 700)
                 .frame(height: short ? max(118, size.height * 0.3) : min(300, max(132, size.height * 0.32)))
         }
     }
@@ -340,22 +382,25 @@ private struct ToolStrip: View {
 
 struct ToolButton: View {
     let tool: EditorTool
+    /// Inspector tiles (iPad and landscape): bigger icon on a raised tile.
+    var large: Bool = false
 
     var body: some View {
         Button(action: tool.action) {
-            VStack(spacing: 5) {
+            VStack(spacing: large ? 8 : 5) {
                 Image(systemName: tool.symbol)
-                    .font(.system(size: 19, weight: .regular))
-                    .frame(height: 24)
+                    .font(.system(size: large ? 23 : 19, weight: .regular))
+                    .frame(height: large ? 28 : 24)
                 Text(tool.title)
-                    .font(.caption2.weight(.medium))
+                    .font((large ? Font.caption : Font.caption2).weight(.medium))
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
             }
             .foregroundStyle(tool.active ? MT.Palette.iris : MT.Palette.pearl)
-            .frame(width: 70, height: 58)
-            .background(tool.active ? MT.Palette.iris.opacity(0.14) : Color.clear,
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .frame(maxWidth: large ? .infinity : 70)
+            .frame(width: large ? nil : 70, height: large ? 80 : 58)
+            .background(tool.active ? MT.Palette.iris.opacity(0.14) : (large ? MT.Palette.raised.opacity(0.7) : Color.clear),
+                        in: RoundedRectangle(cornerRadius: large ? 14 : 12, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -454,9 +499,9 @@ private struct InspectorColumn: View {
             .padding(.horizontal, MT.Space.m)
             .padding(.top, MT.Space.s)
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 4)], spacing: 6) {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                     ForEach(model.tools) { tool in
-                        ToolButton(tool: tool)
+                        ToolButton(tool: tool, large: true)
                     }
                 }
                 .padding(MT.Space.s)
