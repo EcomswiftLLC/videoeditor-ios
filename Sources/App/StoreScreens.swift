@@ -39,9 +39,9 @@ enum StoreScreens {
         case "captions":
             // Captions added as caption items (the same items Auto captions makes), styled with the shared caption style.
             let lines: [(String, Double, Double)] = [
-                ("Golden hour by the water", 0.4, 2.6),
-                ("Every minute the light changes", 2.8, 5.0),
-                ("Worth the early start", 5.2, 7.4),
+                ("The city after dark", 0.4, 2.8),
+                ("Then the first light of morning", 3.0, 5.4),
+                ("Out to the coast", 5.6, 8.0),
             ]
             var style = TextStyle.captionDefault
             style.size = 0.042
@@ -79,8 +79,15 @@ private struct SeededHome: View {
                 ("City at dusk", .square1x1),
                 ("Weekend reel", .portrait9x16),
             ]
-            for (name, aspect) in seeds {
-                _ = try? await DebugProjects.make(in: library, name: name, aspect: aspect)
+            for (index, seed) in seeds.enumerated() {
+                guard var p = try? await DebugProjects.make(in: library, name: seed.0, aspect: seed.1) else { continue }
+                // Each project opens on a different clip, so the library shows different pictures.
+                let k = p.mainTrack.isEmpty ? 0 : (seeds.count - 1 - index) % p.mainTrack.count
+                if k > 0 {
+                    p.mainTrack = Array(p.mainTrack[k...]) + Array(p.mainTrack[..<k])
+                    p.mainTrack[0].transitionIn = nil
+                    library.save(p)
+                }
             }
             library.flushPendingSaves()
             // Thumbnails are written in the background after each save.
