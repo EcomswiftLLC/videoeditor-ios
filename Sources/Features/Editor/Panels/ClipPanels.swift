@@ -283,7 +283,6 @@ struct LooksPanel: View {
 struct LUTPanel: View {
     @ObservedObject var model: EditorModel
     @State private var showImporter = false
-    @State private var importing = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: MT.Space.m) {
@@ -291,7 +290,7 @@ struct LUTPanel: View {
             Button {
                 showImporter = true
             } label: {
-                if importing {
+                if model.lutImporting {
                     HStack(spacing: MT.Space.s) {
                         ProgressView().tint(MT.Palette.pearl)
                         Text("Importing the LUT")
@@ -301,7 +300,7 @@ struct LUTPanel: View {
                 }
             }
             .buttonStyle(.mtSecondaryWide)
-            .disabled(importing)
+            .disabled(model.lutImporting)
             if let c = model.selectedClip {
                 if !model.project.luts.isEmpty {
                     MTChipFlow {
@@ -327,23 +326,7 @@ struct LUTPanel: View {
     }
 
     private func importLUT(_ url: URL) {
-        importing = true
-        let projectID = model.project.id, store = model.store
-        Task {
-            defer { importing = false }
-            do {
-                // Parsing and copying run off the main thread.
-                let lut = try await LUTLoader.importLUTAsync(from: url, into: projectID, store: store)
-                let hasClip = model.selectedClip != nil
-                model.edit("Import LUT") { p in
-                    p.luts.append(lut)
-                    return true
-                }
-                if hasClip { model.editClip("LUT") { $0.visual.lutID = lut.id; $0.visual.lutIntensity = 1 } }
-            } catch {
-                model.show(MTEngineError.describe(error))
-            }
-        }
+        model.importLUT(url)
     }
 }
 

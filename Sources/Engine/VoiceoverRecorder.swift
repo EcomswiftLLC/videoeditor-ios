@@ -34,7 +34,7 @@ final class VoiceoverRecorder: ObservableObject {
         guard await Self.requestPermission() else { throw MTEngineError.microphoneDenied }
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .spokenAudio, options: [.defaultToSpeaker, .allowBluetooth])
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
             try session.setActive(true)
         } catch {
             throw MTEngineError.recordingFailed("The microphone could not be started.")
@@ -61,6 +61,7 @@ final class VoiceoverRecorder: ObservableObject {
         fileURL = url
         fileName = name
         isRecording = true
+        AudioSessionManager.recordingStarted()
         elapsed = 0
         meterTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
@@ -102,6 +103,7 @@ final class VoiceoverRecorder: ObservableObject {
     }
 
     private func cleanup() {
+        if isRecording { AudioSessionManager.recordingEnded() }
         meterTimer?.invalidate()
         meterTimer = nil
         recorder = nil

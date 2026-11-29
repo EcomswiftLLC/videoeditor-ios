@@ -769,3 +769,80 @@ final class AuditFixTests: XCTestCase {
         XCTAssertEqual(asset.dimension, 2)
     }
 }
+
+final class SecondAuditTests: XCTestCase {
+    @MainActor
+    func testOlderFailedSaveNeverOverwritesNewerEditsAndDeletedStaysDeleted() async throws {
+        let store = ProjectStore(root: TestMedia.tempDir())
+        let library = ProjectLibrary(store: store)
+        var p = try library.create(name: "Original", aspect: .square1x1)
+        let file = store.projectFile(p.id)
+        func block() throws {
+            try FileManager.default.removeItem(at: file)
+            try FileManager.default.createDirectory(at: file, withIntermediateDirectories: true)
+            try Data([1]).write(to: file.appendingPathComponent("blocker"))
+        }
+        func unblock() throws { try FileManager.default.removeItem(at: file) }
+        func settle() async throws { for _ in 0..<25 { try await Task.sleep(nanoseconds: 20_000_000) } }
+
+        // Two failing saves: only the newest may come back as the pending copy.
+        try block()
+        p.name = "Older"
+        library.save(p)
+        p.name = "Newer"
+        library.save(p)
+        try await settle()
+        XCTAssertNotNil(library.lastSaveError)
+        XCTAssertEqual(try library.load(p.id).name, "Newer")
+
+        // A failed save while a newer autosave is waiting keeps the newer edit.
+        p.name = "Failing"
+        library.save(p)
+        p.name = "Waiting"
+        library.scheduleSave(p)
+        try await settle()
+        XCTAssertEqual(try library.load(p.id).name, "Waiting")
+        try unblock()
+        library.flushPendingSaves()
+        try await settle()
+        XCTAssertNil(library.lastSaveError)
+        XCTAssertFalse(library.hasPendingSave(p.id))
+        XCTAssertEqual(try store.read(p.id).name, "Waiting")
+
+        // A save that fails after the project was deleted does not bring it back.
+        try block()
+        p.name = "Gone"
+        library.save(p)
+        library.delete(p.id)
+        try await settle()
+        XCTAssertFalse(library.hasPendingSave(p.id))
+        XCTAssertThrowsError(try library.load(p.id))
+        library.scheduleSave(p)
+        XCTAssertFalse(library.hasPendingSave(p.id), "saves of a deleted project are ignored")
+    }
+
+    func testImportedFilesAreMarkedNew() async throws {
+        let store = ProjectStore(root: TestMedia.tempDir())
+        let src = TestMedia.tempDir().appendingPathComponent("old.wav")
+        try TestMedia.makeWAV(at: src, seconds: 0.5) { _ in 0 }
+        try FileManager.default.setAttributes([.modificationDate: Date(timeIntervalSinceNow: -86_400)], ofItemAtPath: src.path)
+        let id = UUID()
+        let asset = try await MediaImporter.importLocalFile(src, kind: .audio, displayName: "Old", into: id, store: store)
+        var p = Project(name: "Fresh")
+        p.id = id
+        // Not referenced yet (the import has not reached the project): the launch sweep must leave it alone.
+        XCTAssertEqual(store.removeOrphanFiles(of: p, minimumAge: ProjectLibrary.launchSweepMinimumAge), 0)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.mediaURL(for: asset, in: id).path))
+    }
+
+    func testPlaybackDoesNotTakeTheSessionWhileRecording() {
+        AudioSessionManager.recordingStarted()
+        XCTAssertTrue(AudioSessionManager.isRecording)
+        AudioSessionManager.activatePlayback()
+        XCTAssertNotEqual(AVAudioSession.sharedInstance().category, .playback, "recording keeps its session")
+        AudioSessionManager.recordingEnded()
+        XCTAssertFalse(AudioSessionManager.isRecording)
+        AudioSessionManager.activatePlayback()
+        XCTAssertEqual(AVAudioSession.sharedInstance().category, .playback)
+    }
+}

@@ -84,6 +84,12 @@ struct ProjectStore: Equatable {
         }
     }
 
+    /// Marks a file copied or moved into media/ or luts/ as new (copies keep the source's old date, which would make
+    /// the age-limited orphan sweep treat a fresh import as old).
+    static func touch(_ url: URL) {
+        try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: url.path)
+    }
+
     /// Deletes files in media/ and luts/ that no asset of `project` refers to (undone imports, reversed copies,
     /// freeze frames, voiceovers) and leftover `.reverse-*` work folders. Only files older than `minimumAge` seconds
     /// are touched, so a file being imported right now is never removed. Returns how many items were deleted.
@@ -140,13 +146,21 @@ final class ProjectLibrary: ObservableObject {
     private var pendingWork: [UUID: DispatchWorkItem] = [:]
     private var damaged: Set<UUID> = []
     private var thumbSignatures: [UUID: String] = [:]
+    /// Per-project save counter: only the newest save's result may restore an unsaved copy.
+    private var saveSequence: [UUID: Int] = [:]
+    /// Pending copies put back after a failed save, with the save number they came from.
+    private var restoredFromSave: [UUID: Int] = [:]
+    private var deletedIDs: Set<UUID> = []
+    /// Projects open in the editor (the launch sweep never touches them). Read from the sweep queue.
+    private let openIDs = LockedIDs()
+    private let sweepQueue = DispatchQueue(label: "montara.orphan-sweep", qos: .background)
     /// A plain message when the last save failed (for example, not enough storage). Nil after a save succeeds.
     /// The unsaved copy is kept and written again by the next save, autosave or `flushPendingSaves()`.
     @Published private(set) var lastSaveError: String?
     /// Seconds between the last edit and the autosave.
     static let autosaveDelay: TimeInterval = 0.8
     /// Orphan files younger than this are left alone at launch (an import may be writing them).
-    static let launchSweepMinimumAge: TimeInterval = 10 * 60
+    nonisolated static let launchSweepMinimumAge: TimeInterval = 10 * 60
 
     init(store: ProjectStore = .default) {
         self.store = store
@@ -154,18 +168,24 @@ final class ProjectLibrary: ObservableObject {
         sweepOrphansAtLaunch()
     }
 
-    /// Removes files no project refers to any more (never in a damaged project).
+    /// Removes files no project refers to any more (never in a damaged project or one open in the editor).
+    /// Runs on its own background queue, so saves (and `flushPendingSaves`) never wait for it.
     private func sweepOrphansAtLaunch() {
         let store = self.store
         let ids = projects.filter { !$0.isDamaged }.map(\.id)
         let age = Self.launchSweepMinimumAge
-        ioQueue.async {
-            for id in ids {
+        let open = openIDs
+        sweepQueue.async {
+            for id in ids where !open.contains(id) {
                 guard let p = try? store.read(id) else { continue }
                 store.removeOrphanFiles(of: p, minimumAge: age)
             }
         }
     }
+
+    /// The editor calls these when it opens and closes a project.
+    func editorOpened(_ id: UUID) { openIDs.insert(id) }
+    func editorClosed(_ id: UUID) { openIDs.remove(id) }
 
     // MARK: Listing
 
@@ -239,10 +259,13 @@ final class ProjectLibrary: ObservableObject {
 
     /// Saves now (the write runs off the main thread, atomically). Damaged projects are never overwritten.
     func save(_ project: Project) {
-        guard !damaged.contains(project.id) else { return }
+        guard !damaged.contains(project.id), !deletedIDs.contains(project.id) else { return }
         pendingWork[project.id]?.cancel()
         pendingWork[project.id] = nil
         pending[project.id] = nil
+        restoredFromSave[project.id] = nil
+        let seq = (saveSequence[project.id] ?? 0) + 1
+        saveSequence[project.id] = seq
         var p = project
         p.modifiedAt = Date()
         upsert(summary(for: p))
@@ -253,9 +276,9 @@ final class ProjectLibrary: ObservableObject {
         ioQueue.async { [weak self] in
             do {
                 try store.write(p)
-                Task { @MainActor in self?.saveFinished(p, error: nil) }
+                Task { @MainActor in self?.saveFinished(p, sequence: seq, error: nil) }
             } catch {
-                Task { @MainActor in self?.saveFinished(p, error: error) }
+                Task { @MainActor in self?.saveFinished(p, sequence: seq, error: error) }
             }
         }
         if needsThumb {
@@ -266,15 +289,30 @@ final class ProjectLibrary: ObservableObject {
         }
     }
 
-    private func saveFinished(_ p: Project, error: Error?) {
+    private func saveFinished(_ p: Project, sequence: Int, error: Error?) {
+        // A project deleted meanwhile stays deleted.
+        guard !deletedIDs.contains(p.id) else { return }
+        let newest = sequence == saveSequence[p.id]
         if let error {
             lastSaveError = MTEngineError.describe(error)
-            // Keep the copy for the next attempt unless a newer edit is already waiting.
-            if pending[p.id] == nil { pending[p.id] = p }
+            // Keep the copy for the next attempt, but only when it is the newest save and no newer edit is waiting:
+            // an older failed save must never come back over newer edits.
+            if newest && pending[p.id] == nil {
+                pending[p.id] = p
+                restoredFromSave[p.id] = sequence
+            }
         } else {
-            lastSaveError = nil
+            if newest { lastSaveError = nil }
+            // A copy restored from an older failed save is now superseded by what was written.
+            if let restored = restoredFromSave[p.id], restored <= sequence {
+                pending[p.id] = nil
+                restoredFromSave[p.id] = nil
+            }
         }
     }
+
+    /// True while an unsaved copy is waiting.
+    func hasPendingSave(_ id: UUID) -> Bool { pending[id] != nil }
 
     private func thumbnailUpdated(_ id: UUID) {
         guard let i = projects.firstIndex(where: { $0.id == id }) else { return }
@@ -285,8 +323,9 @@ final class ProjectLibrary: ObservableObject {
 
     /// Coalesced autosave: writes `autosaveDelay` seconds after the last call for this project.
     func scheduleSave(_ project: Project) {
-        guard !damaged.contains(project.id) else { return }
+        guard !damaged.contains(project.id), !deletedIDs.contains(project.id) else { return }
         pending[project.id] = project
+        restoredFromSave[project.id] = nil
         pendingWork[project.id]?.cancel()
         let id = project.id
         let work = DispatchWorkItem { [weak self] in
@@ -312,6 +351,8 @@ final class ProjectLibrary: ObservableObject {
         pendingWork[id]?.cancel()
         pendingWork[id] = nil
         pending[id] = nil
+        restoredFromSave[id] = nil
+        deletedIDs.insert(id)
         damaged.remove(id)
         projects.removeAll { $0.id == id }
         let folder = store.folder(id)
@@ -366,9 +407,11 @@ final class ProjectLibrary: ObservableObject {
             p.media.removeAll { unused.contains($0.id) }
             save(p)
         }
-        // Runs after the save above (same serial queue): also removes files no asset refers to at all.
+        // Runs after the save above (same serial queue): also removes files no asset refers to at all. Files younger
+        // than 10 minutes are kept, so work that finished while the editor was closing never loses its file.
         let snapshot = p
-        ioQueue.async { store.removeOrphanFiles(of: snapshot) }
+        let age = Self.launchSweepMinimumAge
+        ioQueue.async { store.removeOrphanFiles(of: snapshot, minimumAge: age) }
         return p
     }
 
@@ -444,4 +487,13 @@ enum ImageFiles {
         guard CGImageDestinationFinalize(dest) else { return nil }
         return data as Data
     }
+}
+
+/// A thread-safe set of project ids.
+final class LockedIDs: @unchecked Sendable {
+    private let lock = NSLock()
+    private var ids: Set<UUID> = []
+    func insert(_ id: UUID) { lock.lock(); ids.insert(id); lock.unlock() }
+    func remove(_ id: UUID) { lock.lock(); ids.remove(id); lock.unlock() }
+    func contains(_ id: UUID) -> Bool { lock.lock(); defer { lock.unlock() }; return ids.contains(id) }
 }

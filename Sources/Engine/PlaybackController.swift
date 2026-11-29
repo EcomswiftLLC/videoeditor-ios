@@ -35,7 +35,6 @@ final class PlaybackController: ObservableObject {
 
     init(store: ProjectStore) {
         self.store = store
-        AudioSessionManager.activatePlayback()
         player.actionAtItemEnd = .pause
         player.automaticallyWaitsToMinimizeStalling = false
         let interval = CMTime(value: 1, timescale: 30)

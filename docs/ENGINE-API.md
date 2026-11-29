@@ -29,7 +29,9 @@ as is; the messages are plain and say what to do. Times are timeline seconds unl
 | `func duplicate(_ id: UUID) throws -> Project` | Copies the folder with media; name gets " copy". |
 | `func rename(_ id: UUID, to: String) throws` | Renames and saves. |
 | `func purgeUnusedMedia(_ project: Project) -> Project` | Call ONLY when the editor closes (after clearing history): drops unused media, deletes every file in media/ and luts/ that no asset refers to (undone imports, reversed copies, freeze frames, voiceovers, `.reverse-*` work folders), returns the cleaned project. The same orphan sweep runs at launch for every readable project (files younger than 10 minutes are left alone; damaged projects are never touched). |
-| `store.removeOrphanFiles(of: Project, minimumAge: TimeInterval = 0) -> Int` | The sweep itself (thread safe). |
+| `store.removeOrphanFiles(of: Project, minimumAge: TimeInterval = 0) -> Int` | The sweep itself (thread safe). The close-time sweep also keeps files younger than 10 minutes; imports, LUT copies and reversed copies are stamped with the current date. |
+| `func editorOpened(_ id: UUID)`, `func editorClosed(_ id: UUID)` | The editor reports which project is open; the launch sweep (on its own background queue) skips it. |
+| `func hasPendingSave(_ id: UUID) -> Bool` | An unsaved copy is waiting. Failed saves are numbered per project: only the newest failed save is kept for retry, never over a newer edit, and a deleted project is never saved again. |
 | `func isDamaged(_ id: UUID) -> Bool` | |
 | `static func defaultName(date:) -> String`, `static func folderSize(_ url:) -> Int64` | Helpers. |
 | `enum ImageFiles { downsampled(_:maxPixel:), orientedSize(_:), jpegData(_:quality:) }` | ImageIO helpers (thread safe). |
@@ -70,7 +72,7 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `func seek(to: Double, precise: Bool = true)` | Coalesced: one seek in flight, the latest target wins. Scrub with `precise: false`, then `true` on release. |
 | `func step(by frames: Int)` | ±1 frame. |
 | `struct PlayerSurface: UIViewRepresentable { init(player: AVPlayer) }` | The preview picture (resizeAspect). Give it the canvas aspect ratio frame. |
-| `AudioSessionManager.activatePlayback()` | Audio session `.playback` / `.moviePlayback` (plays with the silent switch on). PlaybackController calls it on init and on every `play()`, and VoiceoverRecorder calls it after stop/cancel; the UI only needs it for its own audio previews. |
+| `AudioSessionManager.activatePlayback()` | Audio session `.playback` / `.moviePlayback` (plays with the silent switch on). PlaybackController calls it on every `play()` (not on init, so opening the editor never stops the person's music); VoiceoverRecorder calls it after stop/cancel. It does nothing while a voiceover records (`AudioSessionManager.isRecording`), so preview playback during a recording keeps the microphone (`.playAndRecord`, speaker and Bluetooth). |
 
 ## Composition — `CompositionBuilder.swift`, `MTCompositor.swift`, `FrameRenderer.swift`
 

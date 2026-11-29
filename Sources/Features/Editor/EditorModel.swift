@@ -88,6 +88,8 @@ final class EditorModel: ObservableObject {
     @Published private(set) var redoLabel: String?
     @Published var notice: String?
     @Published var busy: BusyState?
+    /// True while a .cube file is being imported (Close and Export wait for it).
+    @Published private(set) var lutImporting = false
     @Published var showExport = false
     @Published var isEditingText = false
     @Published var countdown: Int?
@@ -110,6 +112,16 @@ final class EditorModel: ObservableObject {
     private var voiceoverStart: Double = 0
     private var didClose = false
 
+    /// Work that writes files into the project is running: Close and Export are disabled until it ends.
+    var isWorking: Bool { busy != nil || lutImporting }
+
+    /// After Close, late results of cancelled work must not edit the project: their files are deleted instead.
+    private func discardAfterClose(_ assets: [MediaAsset]) -> Bool {
+        guard didClose else { return false }
+        for a in assets { try? FileManager.default.removeItem(at: store.mediaURL(for: a, in: project.id)) }
+        return true
+    }
+
     static let minPPS: CGFloat = 8
     static let maxPPS: CGFloat = 400
 
@@ -131,6 +143,7 @@ final class EditorModel: ObservableObject {
             panel = setup.panel
         }
         playback.update(project: p)
+        library.editorOpened(p.id)
     }
 
     // MARK: Reading the selection
@@ -223,6 +236,7 @@ final class EditorModel: ObservableObject {
     /// Applies one recorded edit. Returns false when nothing changed (no undo step then).
     @discardableResult
     func edit(_ label: String, coalesce: String? = nil, _ change: (inout Project) -> Bool) -> Bool {
+        guard !didClose else { return false }
         var next = project
         guard change(&next), next != project else { return false }
         history.record(project, label: label, coalesceKey: coalesce)
@@ -680,6 +694,7 @@ final class EditorModel: ObservableObject {
 
     private func finishImport(_ result: MediaImportResult, target: ImportTarget) {
         busy = nil
+        if discardAfterClose(result.assets) { return }
         let t = playhead
         var newSelection: Selection?
         if !result.assets.isEmpty {
@@ -799,6 +814,7 @@ final class EditorModel: ObservableObject {
             do {
                 let asset = try await FrameGrabber.grabFreezeFrame(project: p0, at: t, store: store)
                 self.busy = nil
+                if self.discardAfterClose([asset]) { return }
                 var newID: UUID?
                 self.edit("Freeze frame") { p in
                     p.media.append(asset)
@@ -831,6 +847,7 @@ final class EditorModel: ObservableObject {
                     }
                 }
                 self.busy = nil
+                if self.discardAfterClose([asset]) { return }
                 self.edit("Reverse") { p in
                     p.media.append(asset)
                     switch sel {
@@ -932,6 +949,7 @@ final class EditorModel: ObservableObject {
         Task {
             do {
                 let asset = try await self.recorder.stop(displayName: "Voiceover \(number)")
+                if self.discardAfterClose([asset]) { return }
                 var newID: UUID?
                 self.edit("Record voiceover") { p in
                     p.media.append(asset)
@@ -993,6 +1011,48 @@ final class EditorModel: ObservableObject {
         history.clear()
         _ = library.purgeUnusedMedia(project)
         library.flushPendingSaves()
+        library.editorClosed(project.id)
+    }
+
+    // MARK: LUT import
+
+    /// Imports a .cube file off the main thread. The LUT is applied to the clip that was selected when the import
+    /// started (if any), never to whatever happens to be selected when it finishes.
+    func importLUT(_ url: URL) {
+        guard !lutImporting else { return }
+        lutImporting = true
+        let projectID = project.id, store = self.store
+        let target = selection
+        Task {
+            defer { self.lutImporting = false }
+            do {
+                let lut = try await LUTLoader.importLUTAsync(from: url, into: projectID, store: store)
+                if self.didClose {
+                    try? FileManager.default.removeItem(at: store.lutURL(for: lut, in: projectID))
+                    return
+                }
+                self.edit("Import LUT") { p in
+                    p.luts.append(lut)
+                    switch target {
+                    case .main(let id):
+                        _ = p.updateMain(id) { $0.visual.lutID = lut.id; $0.visual.lutIntensity = 1 }
+                    case .overlay(let id):
+                        _ = p.updateOverlay(id) { item in
+                            if case .media(var c) = item.content {
+                                c.visual.lutID = lut.id
+                                c.visual.lutIntensity = 1
+                                item.content = .media(c)
+                            }
+                        }
+                    case .audio, .none:
+                        break
+                    }
+                    return true
+                }
+            } catch {
+                if !self.didClose { self.show(MTEngineError.describe(error)) }
+            }
+        }
     }
 }
 

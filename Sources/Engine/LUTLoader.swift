@@ -95,6 +95,7 @@ enum LUTLoader {
         let dest = store.lutFolder(projectID).appendingPathComponent(fileName)
         do {
             try FileManager.default.copyItem(at: url, to: dest)
+            ProjectStore.touch(dest)
         } catch {
             throw MTEngineError.copyFailed(url.lastPathComponent)
         }

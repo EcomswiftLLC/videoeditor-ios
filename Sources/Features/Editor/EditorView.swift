@@ -159,7 +159,7 @@ private struct EditorTopBar: View {
 
     var body: some View {
         HStack(spacing: MT.Space.s) {
-            MTIconButton(symbol: "xmark", label: "Close", action: close)
+            MTIconButton(symbol: "xmark", label: "Close", disabled: model.isWorking, action: close)
                 .accessibilityHint(Text("Saves the project and returns to your projects."))
                 .hoverEffect(.highlight)
             Spacer(minLength: MT.Space.s)
@@ -189,8 +189,8 @@ private struct EditorTopBar: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(model.project.mainTrack.isEmpty && model.project.overlays.isEmpty)
-            .opacity(model.project.mainTrack.isEmpty && model.project.overlays.isEmpty ? 0.4 : 1)
+            .disabled((model.project.mainTrack.isEmpty && model.project.overlays.isEmpty) || model.isWorking)
+            .opacity((model.project.mainTrack.isEmpty && model.project.overlays.isEmpty) || model.isWorking ? 0.4 : 1)
             .hoverEffect(.lift)
             .accessibilityLabel(Text("Export"))
         }
@@ -292,7 +292,7 @@ private struct ShortEditorBar: View {
 
     var body: some View {
         HStack(spacing: MT.Space.s) {
-            MTIconButton(symbol: "xmark", label: "Close", action: close)
+            MTIconButton(symbol: "xmark", label: "Close", disabled: model.isWorking, action: close)
                 .accessibilityHint(Text("Saves the project and returns to your projects."))
             Text("\(TimeMath.format(playback.currentTime)) / \(TimeMath.format(playback.duration))")
                 .font(MT.Font.readout)
@@ -335,7 +335,7 @@ private struct ShortEditorBar: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled(model.project.mainTrack.isEmpty && model.project.overlays.isEmpty)
+            .disabled((model.project.mainTrack.isEmpty && model.project.overlays.isEmpty) || model.isWorking)
             .accessibilityLabel(Text("Export"))
         }
         .padding(.horizontal, MT.Space.m)
@@ -537,6 +537,7 @@ private struct EditorKeyboardShortcuts: View {
                 model.showExport = true
             }
             .keyboardShortcut("e", modifiers: .command)
+            .disabled(model.isWorking)
         }
         .disabled(model.isEditingText || model.showExport)
         .opacity(0)

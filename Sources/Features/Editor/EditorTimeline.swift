@@ -407,14 +407,24 @@ private struct MoveActions: ViewModifier {
     let enabled: Bool
     let model: EditorModel
 
+    private var isAudio: Bool {
+        if case .audio = selection { return true }
+        return false
+    }
+
     func body(content: Content) -> some View {
         if enabled {
             content
                 .accessibilityAction(named: Text("Move to playhead")) { model.moveItem(selection, to: model.playhead) }
                 .accessibilityAction(named: Text("Move earlier 0.1 s")) { model.moveItem(selection, by: -0.1) }
                 .accessibilityAction(named: Text("Move later 0.1 s")) { model.moveItem(selection, by: 0.1) }
-                .accessibilityAction(named: Text("Layer up")) { model.moveItem(selection, laneDelta: 1) }
-                .accessibilityAction(named: Text("Layer down")) { model.moveItem(selection, laneDelta: -1) }
+                .accessibilityAction(named: Text(isAudio ? "Move to lane above" : "Bring forward")) {
+                    // Overlays: a higher lane draws on top. Audio: lanes are listed top to bottom.
+                    model.moveItem(selection, laneDelta: isAudio ? -1 : 1)
+                }
+                .accessibilityAction(named: Text(isAudio ? "Move to lane below" : "Send backward")) {
+                    model.moveItem(selection, laneDelta: isAudio ? 1 : -1)
+                }
         } else {
             content
         }

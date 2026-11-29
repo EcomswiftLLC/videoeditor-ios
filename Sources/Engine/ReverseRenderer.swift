@@ -48,6 +48,7 @@ enum ReverseRenderer {
             } else {
                 try? fm.removeItem(at: output)
                 try fm.moveItem(at: videoOut, to: output)
+                ProjectStore.touch(output)
             }
             progress(1)
         } catch {

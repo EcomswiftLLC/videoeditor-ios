@@ -133,6 +133,7 @@ enum MediaImporter {
         let dest = store.mediaFolder(projectID).appendingPathComponent(fileName)
         do {
             if move { try FileManager.default.moveItem(at: url, to: dest) } else { try FileManager.default.copyItem(at: url, to: dest) }
+            ProjectStore.touch(dest)
         } catch {
             throw MTEngineError.copyFailed(displayName)
         }
