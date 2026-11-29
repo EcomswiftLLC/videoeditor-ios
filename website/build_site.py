@@ -336,7 +336,7 @@ def build_index():
   </section>
 </main>
 """ + footer("").replace("</body>", HERO_JS + "\n</body>")
-    (OUT / "index.html").write_text(body, encoding="utf-8")
+    (OUT / "index.html").write_text(body, encoding="utf-8", newline="\n")
 
 
 # ----------------------------------------------------------------------------- support
@@ -386,7 +386,7 @@ def build_support():
 </main>
 """ + footer("../")
     (OUT / "support").mkdir(exist_ok=True)
-    (OUT / "support" / "index.html").write_text(body, encoding="utf-8")
+    (OUT / "support" / "index.html").write_text(body, encoding="utf-8", newline="\n")
 
 
 # ----------------------------------------------------------------------------- legal (markdown -> html)
@@ -471,7 +471,7 @@ def build_legal(src, folder, page, desc):
 </main>
 """ + footer("../")
     (OUT / folder).mkdir(exist_ok=True)
-    (OUT / folder / "index.html").write_text(body, encoding="utf-8")
+    (OUT / folder / "index.html").write_text(body, encoding="utf-8", newline="\n")
 
 
 def build_misc():
@@ -479,8 +479,8 @@ def build_misc():
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += [f"  <url><loc>{BASE}{u}</loc><lastmod>{UPDATED}</lastmod></url>" for u in urls]
     xml.append("</urlset>")
-    (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+    (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8", newline="\n")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8", newline="\n")
 
 
 def main():

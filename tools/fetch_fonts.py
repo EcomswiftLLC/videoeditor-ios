@@ -2,7 +2,8 @@
 
 Run: python tools/fetch_fonts.py
 Writes Sources/Resources/Fonts/*.ttf, Sources/Resources/Fonts/fonts.json (the FontCatalog manifest),
-Sources/Resources/Fonts/licences/<Family>-OFL.txt, and the UIAppFonts array of Sources/Resources/Info.plist.
+Sources/Resources/Fonts/licences/<Family>-OFL.txt, Sources/Resources/Fonts/OFL.txt (all
+copyright notices + the licence once, shown by the licences screen), and the UIAppFonts array of Sources/Resources/Info.plist.
 
 Families that google/fonts only ships as variable fonts are instanced to static weights with fontTools
 (a Modified Version under OFL 1.1 section 2). A family that declares a Reserved Font Name for its own name is never
@@ -91,7 +92,7 @@ def main():
     for fid, family, display, repo, src, axes, out in SPEC:
         if repo not in licences:
             licences[repo] = check_ofl(repo)
-            (LIC / f"{family.replace(' ', '')}-OFL.txt").write_text(licences[repo], encoding="utf-8")
+            (LIC / f"{family.replace(' ', '')}-OFL.txt").write_text(licences[repo], encoding="utf-8", newline="\n")
         key = repo + "/" + src
         if key not in cache:
             cache[key] = fetch(RAW + repo + "/" + quote(src))
@@ -116,14 +117,23 @@ def main():
         manifest.append(dict(id=fid, family=family, postScriptName=ps, displayName=display, file=fname, licence=LICENCE))
         files.append(fname)
         print(f"{fname:48s} {ps:40s} {path.stat().st_size // 1024} KB")
-    (FONTS / "fonts.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    # OFL.txt: every family's copyright notice, then the licence text once (the licences screen shows this file).
+    notices, body = [], ""
+    for repo, text in licences.items():
+        head, _, rest = text.partition("This Font Software is licensed")
+        notices.append(head.strip())
+        body = body or "This Font Software is licensed" + rest
+    nl = chr(10)
+    (FONTS / "OFL.txt").write_text("Fonts bundled with Montara, each under the SIL Open Font License, Version 1.1." + nl * 2
+                                   + (nl * 2).join(notices) + nl * 2 + body.strip() + nl, encoding="utf-8", newline="\n")
+    (FONTS / "fonts.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     # UIAppFonts: XcodeGen copies resources flat into the bundle root, so plain file names are correct.
     raw = PLIST.read_text(encoding="utf-8")
     block = "\t<key>UIAppFonts</key>\n\t<array>\n" + "".join(f"\t\t<string>{f}</string>\n" for f in files) + "\t</array>\n"
     raw2 = re.sub(r"\t<key>UIAppFonts</key>\n\t<array>.*?</array>\n", lambda _: block, raw, count=1, flags=re.S)
     if raw2 == raw and block not in raw:
         sys.exit("UIAppFonts block not found in Info.plist")
-    PLIST.write_text(raw2, encoding="utf-8")
+    PLIST.write_text(raw2, encoding="utf-8", newline="\n")
     plistlib.loads(raw2.encode("utf-8"))  # still valid
     total = sum((FONTS / f).stat().st_size for f in files)
     print(f"{len(files)} fonts, {total / 1e6:.2f} MB, manifest + UIAppFonts written")

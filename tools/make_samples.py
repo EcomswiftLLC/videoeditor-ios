@@ -238,7 +238,7 @@ def main():
         "photos": [{"file": ph["file"], "title": ph["title"]} for ph in PHOTOS],
         "music": [{"file": MUSIC["file"], "title": MUSIC["title"]}],
     }
-    (OUT / "samples.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "samples.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     total = 0
     table = ["| File | What it shows | Creator | Source | Licence | Changes | Pixels | Duration | Bytes |",
@@ -268,8 +268,16 @@ def main():
             "None of the clips or photos shows an identifiable face, a logo, a brand or legible text "
             "(clay-hands and coffee-pour show hands and an arm only). The Pexels pages carry no editorial-only flag.\n\n")
     foot = f"\n\nTotal: {total / 1e6:.1f} MB. Rebuild with `python tools/make_samples.py`.\n"
-    (OUT / "credits.md").write_text(head + body + foot, encoding="utf-8")
-    DOC.write_text(head + body + foot, encoding="utf-8")
+    (OUT / "credits.md").write_text(head + body + foot, encoding="utf-8", newline="\n")
+    # credits.txt: plain lines for the in-app licences screen (credits.md is excluded from the app bundle).
+    plain = ["Sample clips and photos from Pexels, used under the Pexels License (pexels.com/license). Thank you to:"]
+    for kind, m, path, dur, px in rows:
+        if kind == "music":
+            continue
+        plain.append(f"{m['title']}: {m['creator']}, pexels.com/{'video' if kind == 'video' else 'photo'}/{m['id']}")
+    plain.append(f"Music \"{MUSIC['title']}\": an original composition by Ecom Swift LLC.")
+    (OUT / "credits.txt").write_text("\n".join(plain) + "\n", encoding="utf-8", newline="\n")
+    DOC.write_text(head + body + foot, encoding="utf-8", newline="\n")
     for kind, m, path, dur, px in rows:
         print(f"{path.name:26s} {px:16s} {'' if dur is None else f'{dur:5.2f}s'} {path.stat().st_size / 1e6:5.2f} MB")
     print(f"total {total / 1e6:.2f} MB")
