@@ -83,7 +83,9 @@ final class FrameRenderer: @unchecked Sendable {
         let bg: CIImage
         switch plan.background {
         case .color(let c): bg = CIImage(color: CIColor(cgColor: c.cgColor)).cropped(to: canvas)
-        case .blur: bg = blurredFill(colored, canvas: canvas)
+        case .blur:
+            // A keyed clip would blur its own green screen into the background: use black behind it instead.
+            bg = m.visual.chromaKey == nil ? blurredFill(colored, canvas: canvas) : CIImage(color: .black).cropped(to: canvas)
         }
         let transform = m.placement.transform(at: local)
         let placed = place(keyed, transform: transform, canvas: canvas, fitScale: fitScale(keyed.extent.size, canvas: canvas.size, mode: m.visual.fit))
