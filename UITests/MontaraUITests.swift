@@ -134,10 +134,22 @@ final class FirstRunUITests: XCTestCase {
         pause.tap()
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
 
+        // Scrub: drag the timeline to the left, so the playhead lands well inside the edit.
+        let timeline = app.otherElements["timeline"]
+        if timeline.waitForExistence(timeout: 5) {
+            let from = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25))
+            let to = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.25))
+            from.press(forDuration: 0.1, thenDragTo: to)
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        }
+        screenshot(app, "first-run-before-split")
+
         // Split at the playhead, then undo it.
         let split = app.buttons["Split"]
         XCTAssertTrue(split.waitForExistence(timeout: 10), "the tool bar has no Split")
         split.tap()
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        screenshot(app, "first-run-after-split")
         let undo = app.buttons["Undo"]
         XCTAssertTrue(undo.waitForExistence(timeout: 5))
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: undo)

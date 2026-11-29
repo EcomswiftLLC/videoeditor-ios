@@ -78,6 +78,8 @@ struct EditorTimeline: View {
             }
             .clipped()
             .contentShape(Rectangle())
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("timeline")
             .gesture(scrubGesture(minOffset: minOffset))
             .simultaneousGesture(zoomGesture)
             .onAppear {
