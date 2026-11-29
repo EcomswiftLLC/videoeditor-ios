@@ -1,7 +1,7 @@
 """Attaches the newest processed build to the 1.0 version. Does NOT submit for review."""
 from asc import api, pages
 
-APP_ID = "6839258428"
+APP_ID = "6840748277"
 versions = list(pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS"))
 vid = versions[0]["id"]
 status, data = api("GET", f"/v1/builds?filter[app]={APP_ID}&sort=-uploadedDate&limit=5")

@@ -2,7 +2,7 @@
 import sys
 from asc import api, pages
 
-APP_ID = "6839258428"
+APP_ID = "6840748277"
 vers = list(pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS&include=build"))
 v = vers[0]
 vid = v["id"]

@@ -3,7 +3,7 @@ from pathlib import Path
 
 from asc import api, pages
 
-APP_ID = "6839258428"
+APP_ID = "6840748277"
 L = Path("docs/store/listing")
 t = lambda n: (L / n).read_text(encoding="utf-8").strip()
 vid = list(pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS"))[0]["id"]

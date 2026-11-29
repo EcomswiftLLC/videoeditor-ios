@@ -29,7 +29,7 @@ TRANSITIONS AND SPEED
 - Reverse a clip, or freeze the frame at the playhead
 
 MUSIC, VOICEOVER AND BEATS
-- Add music and sound from your files, with volume, fades and volume keyframes
+- Add music and sound from your files, with volume and fades
 - Record a voiceover straight onto the timeline
 - Detect the beats of a song and see them as markers to cut on
 - Detach a clip's audio to edit it on its own

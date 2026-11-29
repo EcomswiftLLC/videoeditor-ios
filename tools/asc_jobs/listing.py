@@ -1,4 +1,4 @@
-"""Fills the App Store Connect listing for Clarivo from docs/store/listing/*.txt.
+"""Fills the App Store Connect listing for Montara from docs/store/listing/*.txt.
 
 Run from CI: python tools/asc.py job tools/asc_jobs/listing.py   (see .github/workflows/asc.yml, mode=job)
 Each step prints what it did and keeps going if one step fails, so one run shows every problem at once.
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from asc import api, pages
 
-APP_ID = "6839258428"
+APP_ID = "6840748277"
 ROOT = Path(".")
 LIST = ROOT / "docs" / "store" / "listing"
 
@@ -43,7 +43,7 @@ if info:
     info_id = info["id"]
     st, _ = api("PATCH", f"/v1/appInfos/{info_id}", {"data": {"type": "appInfos", "id": info_id, "relationships": {
         "primaryCategory": {"data": {"type": "appCategories", "id": "PHOTO_AND_VIDEO"}},
-        "secondaryCategory": {"data": {"type": "appCategories", "id": "GRAPHICS_AND_DESIGN"}},
+        "secondaryCategory": {"data": {"type": "appCategories", "id": "ENTERTAINMENT"}},
     }}})
     print("categories status", st)
     locs = list(pages(f"/v1/appInfos/{info_id}/appInfoLocalizations"))
@@ -52,7 +52,7 @@ if info:
         st, _ = api("PATCH", f"/v1/appInfoLocalizations/{loc['id']}", {"data": {"type": "appInfoLocalizations", "id": loc["id"], "attributes": {
             "name": text("name.txt"),
             "subtitle": text("subtitle.txt"),
-            "privacyPolicyUrl": "https://ecomswiftllc.github.io/clarivo/privacy/",
+            "privacyPolicyUrl": "https://ecomswiftllc.github.io/montara/privacy/",
         }}})
         print("info localization status", st)
 
@@ -91,8 +91,8 @@ if version:
             "description": text("description.txt"),
             "keywords": text("keywords.txt"),
             "promotionalText": text("promo.txt"),
-            "marketingUrl": "https://ecomswiftllc.github.io/clarivo/",
-            "supportUrl": "https://ecomswiftllc.github.io/clarivo/support/",
+            "marketingUrl": "https://ecomswiftllc.github.io/montara/",
+            "supportUrl": "https://ecomswiftllc.github.io/montara/support/",
         }}})
         print("version localization status", st)
 

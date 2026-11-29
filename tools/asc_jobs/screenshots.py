@@ -11,7 +11,7 @@ import requests
 
 from asc import api, pages
 
-APP_ID = "6839258428"
+APP_ID = "6840748277"
 SETS = [
     ("APP_IPHONE_67", Path("design/store/iphone69")),
     ("APP_IPAD_PRO_3GEN_129", Path("design/store/ipad13")),
