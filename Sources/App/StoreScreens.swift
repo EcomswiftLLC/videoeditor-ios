@@ -86,6 +86,8 @@ private struct SeededHome: View {
                 if k > 0 {
                     p.mainTrack = Array(p.mainTrack[k...]) + Array(p.mainTrack[..<k])
                     p.mainTrack[0].transitionIn = nil
+                    // Let the first thumbnail finish, so the new one is written last.
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
                     library.save(p)
                 }
             }
