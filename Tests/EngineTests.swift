@@ -616,8 +616,10 @@ final class SampleAndPlaybackTests: XCTestCase {
         let out = TestMedia.tempDir().appendingPathComponent("sample.mp4")
         try await VideoExporter().export(export, settings: settings, to: out)
         let asset = AVURLAsset(url: out)
-        XCTAssertEqual(try await asset.load(.duration).seconds, p.duration, accuracy: 1.0 / 24 + 0.001)
-        XCTAssertFalse(try await asset.loadTracks(withMediaType: .audio).isEmpty, "music is mixed in")
+        let exported = try await asset.load(.duration).seconds
+        XCTAssertEqual(exported, p.duration, accuracy: 1.0 / 24 + 0.001)
+        let audioTracks = try await asset.loadTracks(withMediaType: .audio)
+        XCTAssertFalse(audioTracks.isEmpty, "music is mixed in")
     }
 
     @MainActor
