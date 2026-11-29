@@ -23,7 +23,7 @@ struct TimelineMetrics: Equatable {
     }
 }
 
-/// The CapCut-style timeline: a fixed champagne playhead in the centre with the edit scrolling under it.
+/// The timeline: a fixed champagne playhead in the centre with the edit scrolling under it.
 /// Drag sideways to scrub, up and down to see more lanes, pinch to zoom.
 struct EditorTimeline: View {
     @ObservedObject var model: EditorModel

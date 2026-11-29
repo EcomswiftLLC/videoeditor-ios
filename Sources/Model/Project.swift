@@ -94,7 +94,7 @@ enum AspectRatio: String, Codable, CaseIterable, Identifiable {
     /// Where the ratio is usually posted. Plain descriptions, no platform logos.
     var useHint: String {
         switch self {
-        case .portrait9x16: return "Stories, Reels and Shorts"
+        case .portrait9x16: return "Vertical video for phones"
         case .square1x1: return "Square feed posts"
         case .portrait4x5: return "Portrait feed posts"
         case .landscape16x9: return "Widescreen and TV"
