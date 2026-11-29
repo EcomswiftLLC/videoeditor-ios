@@ -49,11 +49,11 @@ enum SampleProject {
     }
 
     static func manifest(bundle: Bundle = .main) -> SampleManifest {
-        if let url = url(for: "samples.json", bundle: bundle), let data = try? Data(contentsOf: url), let m = SampleManifest.parse(data) {
+        if let manifestURL = Self.url(for: "samples.json", bundle: bundle), let data = try? Data(contentsOf: manifestURL), let m = SampleManifest.parse(data) {
             var checked = m
-            checked.videos = m.videos.filter { url(for: $0.file, bundle: bundle) != nil }
-            checked.photos = m.photos.filter { url(for: $0.file, bundle: bundle) != nil }
-            checked.music = m.music.filter { url(for: $0.file, bundle: bundle) != nil }
+            checked.videos = m.videos.filter { Self.url(for: $0.file, bundle: bundle) != nil }
+            checked.photos = m.photos.filter { Self.url(for: $0.file, bundle: bundle) != nil }
+            checked.music = m.music.filter { Self.url(for: $0.file, bundle: bundle) != nil }
             return checked
         }
         var m = SampleManifest()
