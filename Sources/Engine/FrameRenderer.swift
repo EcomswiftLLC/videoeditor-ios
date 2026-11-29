@@ -191,15 +191,20 @@ final class FrameRenderer: @unchecked Sendable {
     func blurredFill(_ image: CIImage, canvas: CGRect) -> CIImage {
         let e = image.extent
         guard e.width > 0, e.height > 0 else { return CIImage(color: .black).cropped(to: canvas) }
-        let s = max(canvas.width / e.width, canvas.height / e.height) * 1.08
+        // Blur a copy at 1/8 of the canvas size, then scale it up: the same look for a fraction of the work.
+        let down: CGFloat = 8
+        let small = CGRect(x: 0, y: 0, width: max(2, canvas.width / down), height: max(2, canvas.height / down))
+        let s = max(small.width / e.width, small.height / e.height) * 1.08
         let t = CGAffineTransform(translationX: -e.midX, y: -e.midY)
             .concatenating(CGAffineTransform(scaleX: s, y: s))
-            .concatenating(CGAffineTransform(translationX: canvas.midX, y: canvas.midY))
-        let radius = max(canvas.width, canvas.height) * 0.035
-        return image.transformed(by: t).clampedToExtent()
-            .applyingGaussianBlur(sigma: Double(radius))
+            .concatenating(CGAffineTransform(translationX: small.midX, y: small.midY))
+        let sigma = Double(max(small.width, small.height)) * 0.035
+        let blurred = image.transformed(by: t).clampedToExtent()
+            .applyingGaussianBlur(sigma: sigma)
+            .cropped(to: small)
             .applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: -0.45])
-            .cropped(to: canvas)
+        let up = CGAffineTransform(scaleX: canvas.width / small.width, y: canvas.height / small.height)
+        return blurred.clampedToExtent().transformed(by: up).cropped(to: canvas)
     }
 
     // MARK: Colour

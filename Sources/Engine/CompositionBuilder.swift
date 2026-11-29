@@ -479,7 +479,7 @@ actor BlackFiller {
 
     static var url: URL {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
-        return caches.appendingPathComponent("Montara/filler-black-v1.mov")
+        return caches.appendingPathComponent("Montara/filler-black-v2.mov")
     }
 
     func track() async throws -> (track: AVAssetTrack, range: CMTimeRange) {
@@ -533,14 +533,14 @@ actor BlackFiller {
             for i in stride(from: 3, to: bytes, by: 4) { p[i] = 255 }
         }
         CVPixelBufferUnlockBaseAddress(black, [])
-        let frames = 30
-        for i in 0..<frames {
+        // Two frames are enough: the track is stretched to any length and every frame is the same.
+        for i in 0..<2 {
             var waited = 0
             while !input.isReadyForMoreMediaData && waited < 400 {
                 try await Task.sleep(nanoseconds: 5_000_000)
                 waited += 1
             }
-            if !adaptor.append(black, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: 30)) { break }
+            if !adaptor.append(black, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: 2)) { break }
         }
         input.markAsFinished()
         writer.endSession(atSourceTime: CMTime(value: 1, timescale: 1))

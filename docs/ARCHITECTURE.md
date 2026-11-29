@@ -39,6 +39,8 @@ See the doc comments in `Sources/Model/*.swift`. Key rules:
 
 ## Engine API (what the UI calls)
 
+Exact, current signatures (kept up to date by the engine): **docs/ENGINE-API.md**. Summary:
+
 ```swift
 @MainActor final class ProjectLibrary: ObservableObject          // Home screen list
     @Published var projects: [ProjectSummary]                   // id, name, modifiedAt, duration, aspect, thumbnail URL
