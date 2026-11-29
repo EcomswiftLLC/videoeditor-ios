@@ -1,0 +1,5 @@
+// Production AdMob ids for Montara (iOS). Filled in once the AdMob app and units exist.
+// Debug.xcconfig keeps Google's public test ids. release.yml refuses to ship test ids.
+ADMOB_APP_ID = 
+ADMOB_BANNER_UNIT_ID = 
+ADMOB_REWARDED_UNIT_ID = 
