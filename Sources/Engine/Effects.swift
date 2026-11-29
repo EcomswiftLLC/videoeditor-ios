@@ -65,6 +65,7 @@ enum Motion {
     /// `progress` 0 = fully hidden, 1 = at rest. Exits run the same curve backwards.
     static func preset(_ preset: MotionPreset, progress p: Double, entering: Bool) -> MotionState {
         var s = MotionState.rest
+        guard p < 1 else { return s }
         let e = Easing.easeOut.apply(p)
         let dir: Double = entering ? 1 : -1
         switch preset {

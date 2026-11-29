@@ -1,6 +1,7 @@
 import Foundation
 import CoreImage
 import CoreVideo
+import CoreMedia
 import Metal
 import UIKit
 
