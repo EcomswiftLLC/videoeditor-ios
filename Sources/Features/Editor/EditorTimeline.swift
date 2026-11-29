@@ -148,7 +148,7 @@ struct EditorTimeline: View {
                 }
                 if horizontal == true, let start = scrubStart {
                     let t = start - Double(v.translation.width / model.pointsPerSecond)
-                    playback.seek(to: t, precise: false)
+                    playback.seek(to: min(t, lastFrameTime), precise: false)
                 } else {
                     verticalOffset = (verticalStart + v.translation.height).clamped(minOffset, 0)
                 }
@@ -158,12 +158,15 @@ struct EditorTimeline: View {
                     // A short flick carries on a little, like a scroll view.
                     let extra = (v.predictedEndTranslation.width - v.translation.width) * 0.35
                     let t = start - Double((v.translation.width + extra) / model.pointsPerSecond)
-                    playback.seek(to: t, precise: true)
+                    playback.seek(to: min(t, lastFrameTime), precise: true)
                 }
                 horizontal = nil
                 scrubStart = nil
             }
     }
+
+    /// Scrubbing stops on the last frame, not after it (which shows black).
+    private var lastFrameTime: Double { max(0, playback.duration - 1.0 / 30.0) }
 
     private var zoomGesture: some Gesture {
         MagnifyGesture()

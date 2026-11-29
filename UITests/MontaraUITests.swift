@@ -137,9 +137,9 @@ final class FirstRunUITests: XCTestCase {
         // Scrub: drag the timeline to the left, so the playhead lands well inside the edit.
         let timeline = app.otherElements["timeline"]
         if timeline.waitForExistence(timeout: 5) {
-            let from = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.7, dy: 0.25))
-            let to = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.25))
-            from.press(forDuration: 0.1, thenDragTo: to)
+            let from = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.25))
+            let to = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
+            from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
             RunLoop.current.run(until: Date().addingTimeInterval(1))
         }
         screenshot(app, "first-run-before-split")
