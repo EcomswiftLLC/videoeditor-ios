@@ -1,0 +1,50 @@
+{
+  "title": "Weekend reel",
+  "aspect": "9:16",
+  "videos": [
+    {
+      "file": "city-night.mp4",
+      "title": "City lights"
+    },
+    {
+      "file": "golden-field.mp4",
+      "title": "Golden hour"
+    },
+    {
+      "file": "ocean-aerial.mp4",
+      "title": "Open water"
+    },
+    {
+      "file": "mountain-clouds.mp4",
+      "title": "Above the clouds"
+    },
+    {
+      "file": "clay-hands.mp4",
+      "title": "Clay"
+    },
+    {
+      "file": "coffee-pour.mp4",
+      "title": "Morning pour"
+    },
+    {
+      "file": "bokeh-lights.mp4",
+      "title": "Light play"
+    }
+  ],
+  "photos": [
+    {
+      "file": "desert-dunes.jpg",
+      "title": "Dunes"
+    },
+    {
+      "file": "mountain-lake.jpg",
+      "title": "Still lake"
+    }
+  ],
+  "music": [
+    {
+      "file": "night-edit-100bpm.m4a",
+      "title": "Night Edit (100 BPM)"
+    }
+  ]
+}

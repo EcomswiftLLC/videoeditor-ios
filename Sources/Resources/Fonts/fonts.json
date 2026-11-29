@@ -1,0 +1,114 @@
+[
+  {
+    "id": "bricolage-semibold",
+    "family": "Bricolage Grotesque",
+    "postScriptName": "BricolageGrotesque-SemiBold",
+    "displayName": "Bricolage",
+    "file": "BricolageGrotesque-SemiBold.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "bricolage-extrabold",
+    "family": "Bricolage Grotesque",
+    "postScriptName": "BricolageGrotesqueCondensed-ExtraBold",
+    "displayName": "Bricolage Heavy",
+    "file": "BricolageGrotesqueCondensed-ExtraBold.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "playfair",
+    "family": "Playfair Display",
+    "postScriptName": "PlayfairDisplay-Regular",
+    "displayName": "Playfair",
+    "file": "PlayfairDisplay-VF.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "playfair-italic",
+    "family": "Playfair Display",
+    "postScriptName": "PlayfairDisplay-Italic",
+    "displayName": "Playfair Italic",
+    "file": "PlayfairDisplay-Italic-VF.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "dmserif",
+    "family": "DM Serif Display",
+    "postScriptName": "DMSerifDisplay-Regular",
+    "displayName": "DM Serif",
+    "file": "DMSerifDisplay-Regular.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "bebas",
+    "family": "Bebas Neue",
+    "postScriptName": "BebasNeue-Regular",
+    "displayName": "Bebas Neue",
+    "file": "BebasNeue-Regular.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "anton",
+    "family": "Anton",
+    "postScriptName": "Anton-Regular",
+    "displayName": "Anton",
+    "file": "Anton-Regular.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "archivo-black",
+    "family": "Archivo Black",
+    "postScriptName": "ArchivoBlack-Regular",
+    "displayName": "Archivo Black",
+    "file": "ArchivoBlack-Regular.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "syne-bold",
+    "family": "Syne",
+    "postScriptName": "Syne-Bold",
+    "displayName": "Syne",
+    "file": "Syne-Bold.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "unbounded-semibold",
+    "family": "Unbounded",
+    "postScriptName": "Unbounded-SemiBold",
+    "displayName": "Unbounded",
+    "file": "Unbounded-SemiBold.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "righteous",
+    "family": "Righteous",
+    "postScriptName": "Righteous-Regular",
+    "displayName": "Righteous",
+    "file": "Righteous-Regular.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "space-mono",
+    "family": "Space Mono",
+    "postScriptName": "SpaceMono-Bold",
+    "displayName": "Space Mono",
+    "file": "SpaceMono-Bold.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "caveat-bold",
+    "family": "Caveat",
+    "postScriptName": "Caveat-Bold",
+    "displayName": "Caveat",
+    "file": "Caveat-Bold.ttf",
+    "licence": "SIL Open Font License 1.1"
+  },
+  {
+    "id": "pacifico",
+    "family": "Pacifico",
+    "postScriptName": "Pacifico-Regular",
+    "displayName": "Pacifico",
+    "file": "Pacifico-Regular.ttf",
+    "licence": "SIL Open Font License 1.1"
+  }
+]

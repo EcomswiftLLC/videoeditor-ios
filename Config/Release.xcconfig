@@ -1,5 +1,5 @@
-// Production AdMob ids for Montara (iOS). Filled in once the AdMob app and units exist.
+// Production AdMob ids for Montara (iOS), AdMob app "Video Editor & Maker: Montara" (created 2026-11-29).
 // Debug.xcconfig keeps Google's public test ids. release.yml refuses to ship test ids.
-ADMOB_APP_ID = 
-ADMOB_BANNER_UNIT_ID = 
-ADMOB_REWARDED_UNIT_ID = 
+ADMOB_APP_ID = ca-app-pub-8621573128492952~6072500935
+ADMOB_BANNER_UNIT_ID = ca-app-pub-8621573128492952/5868099764
+ADMOB_REWARDED_UNIT_ID = ca-app-pub-8621573128492952/9485453134

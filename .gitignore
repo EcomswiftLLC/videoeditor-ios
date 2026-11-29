@@ -11,3 +11,4 @@ build/
 Package.resolved
 design/_scratch/
 ci/
+design/.cache/

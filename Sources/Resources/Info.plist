@@ -61,6 +61,20 @@
 	<string>Your data is used to show you more relevant ads. You can use Montara fully without allowing this. Your videos are never shared.</string>
 	<key>UIAppFonts</key>
 	<array>
+		<string>BricolageGrotesque-SemiBold.ttf</string>
+		<string>BricolageGrotesqueCondensed-ExtraBold.ttf</string>
+		<string>PlayfairDisplay-VF.ttf</string>
+		<string>PlayfairDisplay-Italic-VF.ttf</string>
+		<string>DMSerifDisplay-Regular.ttf</string>
+		<string>BebasNeue-Regular.ttf</string>
+		<string>Anton-Regular.ttf</string>
+		<string>ArchivoBlack-Regular.ttf</string>
+		<string>Syne-Bold.ttf</string>
+		<string>Unbounded-SemiBold.ttf</string>
+		<string>Righteous-Regular.ttf</string>
+		<string>SpaceMono-Bold.ttf</string>
+		<string>Caveat-Bold.ttf</string>
+		<string>Pacifico-Regular.ttf</string>
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP_ID)</string>

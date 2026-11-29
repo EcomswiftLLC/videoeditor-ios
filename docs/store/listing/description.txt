@@ -1,0 +1,55 @@
+Montara is a video editor for iPhone and iPad with a real multi-track timeline. Cut your clips, layer picture in picture, titles and stickers, add music and voiceover, and export a clean video with no watermark. It is free, there is no account, and your projects stay on your device.
+
+A REAL TIMELINE
+- Split, trim, duplicate, reorder and delete clips, then step through frame by frame
+- A main track plus overlay lanes for video, photos, text and stickers, and separate lanes for music, sound and voiceover
+- Undo and redo every step, and your project saves itself as you edit
+- Formats for every screen: 9:16, 1:1, 4:5, 16:9 and 21:9, with a colour or blurred background
+
+PICTURE IN PICTURE AND KEYFRAMES
+- Place videos and photos on top of each other, then move, scale, rotate and fade them
+- Animate any of it with keyframes and easing
+- Blend modes and a green screen (chroma key) tool to remove a background colour
+- Crop, rotate and flip any clip
+
+TITLES, STICKERS AND CAPTIONS
+- Text with bundled open-licence fonts, outlines, shadows, boxes and pills
+- Entrance and exit animations such as rise, pop, typewriter and word by word
+- Original shape stickers: arrows, bubbles, hearts, sparkles and more
+- Auto captions turn the speech in your video into timed text on your device, when your device supports on-device recognition for your language. Edit the words, then style every caption at once
+
+COLOUR AND LOOKS
+- Original looks made for Montara, with an intensity slider
+- Exposure, contrast, saturation, temperature, tint, highlights, shadows, vignette, sharpness, fade and grain
+- Import your own .cube LUTs
+
+TRANSITIONS AND SPEED
+- Dissolves, fades, slides, pushes, wipes, zooms, iris, blur and spin
+- Constant speed from 0.25x to 4x, or speed curves for montage and slow-motion moments
+- Reverse a clip, or freeze the frame at the playhead
+
+MUSIC, VOICEOVER AND BEATS
+- Add music and sound from your files, with volume, fades and volume keyframes
+- Record a voiceover straight onto the timeline
+- Detect the beats of a song and see them as markers to cut on
+- Detach a clip's audio to edit it on its own
+
+EXPORT
+- 720p, 1080p, or 4K on devices that support it, at 24, 30 or 60 fps, in H.264 or HEVC
+- See the estimated file size before you export
+- Save to Photos or share. No watermark, ever
+
+START IN SECONDS
+- Open the sample project to see every tool at work, or start from your own videos and photos
+
+FREE, WITH ADS
+Montara is free. A banner appears on the Home screen, and a short ad plays before each export. If no ad is available, the export still goes ahead. There are no in-app purchases and no sign-up.
+
+YOUR VIDEOS STAY YOURS
+Editing, captions and voiceover recording all happen on your device. Montara does not upload your videos, photos or recordings. The microphone is used only when you record a voiceover, and Photos access only to save your exports.
+
+Questions or ideas: support@ecomswiftllc.com
+Privacy policy: https://ecomswiftllc.github.io/montara/privacy/
+Terms of use: https://ecomswiftllc.github.io/montara/terms/
+
+Montara is made by Ecom Swift LLC.
