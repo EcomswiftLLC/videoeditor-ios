@@ -80,7 +80,13 @@ enum MT {
         }
         /// SF Pro Display semibold (tracking -0.8 via `mtDisplay`).
         static func display(_ size: CGFloat = 34) -> SwiftUI.Font {
-            .system(size: scaled(size, .largeTitle, cap: 1.5), weight: .semibold)
+            let s = scaled(size, .largeTitle, cap: 1.5)
+            if let name = displayEntry?.postScriptName { return .custom(name, fixedSize: s) }
+            return .system(size: s, weight: .semibold)
+        }
+        /// Bricolage Grotesque (SIL OFL) when the build bundles it; the system font otherwise.
+        static let displayEntry: FontEntry? = FontCatalog.bundled.first {
+            $0.family.localizedCaseInsensitiveContains("Bricolage") && !$0.postScriptName.localizedCaseInsensitiveContains("Condensed")
         }
         /// SF Pro semibold (tracking -0.4 via `mtTitle`).
         static func title(_ size: CGFloat = 22) -> SwiftUI.Font {

@@ -5,11 +5,14 @@ import UIKit
 struct MontaraApp: App {
     @StateObject private var appState = AppState()
     @StateObject private var ads = AdsManager.shared
+    @StateObject private var library = ProjectLibrary()
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         MTAppearance.configure()
         ReviewPromptTracker.shared.recordSession()
+        // Finished exports from an earlier session are no longer being saved or shared.
+        ExportCapabilities.sweepExports()
     }
 
     var body: some Scene {
@@ -17,12 +20,16 @@ struct MontaraApp: App {
             RootView()
                 .environmentObject(appState)
                 .environmentObject(ads)
+                .environmentObject(library)
                 .preferredColorScheme(.dark)
                 .tint(MT.Palette.iris)
         }
         .onChange(of: scenePhase) { old, new in
             if old == .background && new != .background { appState.returnedFromBackground() }
-            if new == .background { appState.wentToBackground() }
+            if new == .background {
+                appState.wentToBackground()
+                library.flushPendingSaves()
+            }
         }
     }
 }
@@ -48,20 +55,53 @@ final class AppState: ObservableObject {
     }
 }
 
-/// Placeholder root until the Features layer lands (UI agent replaces this file's RootView).
+/// Chooses between the welcome screen and Home, and starts ads only once the person is past the welcome screen.
+/// Launch is never blocked by ads.
 struct RootView: View {
-    var body: some View {
-        VStack(spacing: MT.Space.m) {
-            MontaraMark().frame(width: 72, height: 72)
-            Text("Montara").cvDisplayPlaceholder()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .mtScreen()
-    }
-}
+    @EnvironmentObject private var appState: AppState
+    @EnvironmentObject private var ads: AdsManager
+    @EnvironmentObject private var library: ProjectLibrary
+    @State private var adsStarted = false
 
-private extension Text {
-    func cvDisplayPlaceholder() -> some View { self.font(MT.Font.display(34)).foregroundStyle(MT.Palette.pearl) }
+    var body: some View {
+        ZStack {
+            #if DEBUG
+            if let screen = DebugScreens.requested {
+                DebugScreens.view(for: screen, library: library)
+            } else {
+                content
+            }
+            #else
+            content
+            #endif
+        }
+        .mtScreen()
+        .task(id: appState.hasOnboarded) { await startAdsWhenReady() }
+        .onChange(of: ads.adsReady) { _, ready in
+            if ready { RewardedGate.shared.preloadIfPossible() }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if appState.hasOnboarded {
+            HomeView().transition(.opacity)
+        } else {
+            OnboardingView().transition(.opacity)
+        }
+    }
+
+    private func startAdsWhenReady() async {
+        if AppFlags.noAds { return }
+        #if DEBUG
+        if DebugScreens.requested != nil { return }
+        #endif
+        guard appState.hasOnboarded, !adsStarted else { return }
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        guard !Task.isCancelled, !adsStarted else { return }
+        adsStarted = true
+        await ads.start()
+    }
 }
 
 enum AppFlags {

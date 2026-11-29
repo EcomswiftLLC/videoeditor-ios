@@ -1,0 +1,157 @@
+import XCTest
+import UIKit
+
+/// Opens each debug screen on a device rotated to landscape and saves a screenshot of it. Each test fails when the
+/// window does not end up wider than it is tall, so a rotation that silently did not happen never passes.
+/// Run by the `ipad-landscape` and `iphone-landscape` CI jobs.
+final class LandscapeUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = true
+    }
+
+    /// The simulator hands back its portrait frame buffer with a landscape picture lying on its side, so turn it upright.
+    private func uprightScreenshot() -> UIImage {
+        let source: UIImage = XCUIScreen.main.screenshot().image
+        let sourceFormat = UIGraphicsImageRendererFormat()
+        sourceFormat.scale = source.scale
+        let image: UIImage = UIGraphicsImageRenderer(size: source.size, format: sourceFormat).image { _ in source.draw(at: .zero) }
+        guard image.size.height > image.size.width else { return image }
+        let size = CGSize(width: image.size.height, height: image.size.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.translateBy(x: 0, y: size.height)
+            context.cgContext.rotate(by: -.pi / 2)
+            image.draw(at: .zero)
+        }
+    }
+
+    private func check(_ screen: String, settle: TimeInterval = 8, file: StaticString = #filePath, line: UInt = #line) {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mtScreen", screen, "-mtNoAds", "YES"]
+        XCUIDevice.shared.orientation = .landscapeLeft
+        app.launch()
+        XCUIDevice.shared.orientation = .landscapeLeft
+
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 30), "No app window for \(screen)", file: file, line: line)
+        let deadline = Date().addingTimeInterval(12)
+        while Date() < deadline, window.frame.width <= window.frame.height {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+        }
+        RunLoop.current.run(until: Date().addingTimeInterval(settle))
+
+        let frame = window.frame
+        let shot = XCTAttachment(image: uprightScreenshot())
+        shot.name = "landscape-\(screen)"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        XCTAssertGreaterThan(frame.width, frame.height, "\(screen): window is \(Int(frame.width))x\(Int(frame.height)), not landscape", file: file, line: line)
+        XCTAssertTrue(app.state == .runningForeground, "\(screen): app left the foreground", file: file, line: line)
+        app.terminate()
+    }
+
+    func testOnboarding() { check("onboarding") }
+    func testHome() { check("home") }
+    func testNewProject() { check("new-project") }
+    func testEditor() { check("editor", settle: 14) }
+    func testEditorText() { check("editor-text", settle: 14) }
+    func testEditorAudio() { check("editor-audio", settle: 14) }
+    func testEditorColor() { check("editor-color", settle: 14) }
+    func testEditorTransitions() { check("editor-transitions", settle: 14) }
+    func testExport() { check("export", settle: 14) }
+    func testSettings() { check("settings") }
+    func testLicences() { check("licenses") }
+}
+
+/// Walks the real first-run path in portrait: welcome, Get started, Home, Settings and back, then the sample project
+/// opens in the editor, plays and pauses, splits, undoes and closes.
+final class FirstRunUITests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    private func screenshot(_ app: XCUIApplication, _ name: String) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testWelcomeHomeSettingsAndEditor() {
+        XCUIDevice.shared.orientation = .portrait
+        addUIInterruptionMonitor(withDescription: "System alert") { alert in
+            for label in ["Ask App Not to Track", "Don’t Allow", "Don't Allow", "Not Now", "OK"] where alert.buttons[label].exists {
+                alert.buttons[label].tap()
+                return true
+            }
+            return false
+        }
+        let app = XCUIApplication()
+        // The launch argument overrides the stored value, so every run starts on the welcome screen.
+        app.launchArguments = ["-mt.hasOnboarded", "NO", "-mtNoAds", "YES"]
+        app.launch()
+
+        let getStarted = app.buttons["Get started"]
+        XCTAssertTrue(getStarted.waitForExistence(timeout: 30), "Welcome screen has no Get started button")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'stay on your device'")).firstMatch.exists,
+                      "the privacy line is missing")
+        getStarted.tap()
+
+        let newProject = app.buttons["New project"]
+        XCTAssertTrue(newProject.waitForExistence(timeout: 20), "Home has no New project button")
+        XCTAssertTrue(app.buttons["Settings"].exists, "Home has no Settings button")
+
+        app.buttons["Settings"].tap()
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10), "Settings has no Done button")
+        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Rate this app'")).firstMatch.exists,
+                      "Settings has no Rate this app row")
+        app.buttons["Done"].tap()
+        XCTAssertTrue(newProject.waitForExistence(timeout: 10))
+
+        let sample = app.buttons["Try the sample project"]
+        XCTAssertTrue(sample.waitForExistence(timeout: 10), "Home has no sample project button")
+        sample.tap()
+
+        let play = app.buttons["Play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 90), "the editor did not open")
+        XCTAssertTrue(app.buttons["Export"].exists, "the editor has no Export button")
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        screenshot(app, "first-run-editor")
+
+        // Play for a moment, then pause with the playhead inside the first clip.
+        play.tap()
+        let pause = app.buttons["Pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 10), "Play did not start playback")
+        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        pause.tap()
+        XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
+
+        // Split at the playhead, then undo it.
+        let split = app.buttons["Split"]
+        XCTAssertTrue(split.waitForExistence(timeout: 10), "the tool bar has no Split")
+        split.tap()
+        let undo = app.buttons["Undo"]
+        XCTAssertTrue(undo.waitForExistence(timeout: 5))
+        expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: undo)
+        waitForExpectations(timeout: 10)
+        undo.tap()
+        screenshot(app, "first-run-after-undo")
+
+        // The banner never shows inside the editor.
+        XCTAssertFalse(app.descendants(matching: .any)["Advertisement"].exists, "an ad element is inside the editor")
+
+        app.buttons["Close"].tap()
+        XCTAssertTrue(newProject.waitForExistence(timeout: 15), "closing the editor did not return to Home")
+    }
+
+    /// The editor never contains an ad.
+    func testNoBannerInEditor() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mtScreen", "editor", "-mtNoAds", "YES"]
+        app.launch()
+        XCTAssertTrue(app.buttons["Export"].waitForExistence(timeout: 90), "the editor did not open")
+        XCTAssertFalse(app.descendants(matching: .any)["Advertisement"].exists, "an ad element is inside the editor")
+    }
+}

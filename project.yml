@@ -32,7 +32,6 @@ targets:
       - path: Sources
         excludes:
           - "**/.gitkeep"
-          - "Resources/Samples/credits.md"
     dependencies:
       - package: GoogleMobileAds
         product: GoogleMobileAds

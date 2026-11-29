@@ -1,0 +1,426 @@
+import SwiftUI
+import UIKit
+
+/// The editor screen. iPhone portrait: preview, transport, timeline, tool bar, and a drawer for the open tool.
+/// iPad and landscape: preview on the left, an inspector column on the right, the timeline across the bottom.
+struct EditorView: View {
+    @StateObject private var model: EditorModel
+    @Environment(\.horizontalSizeClass) private var hSize
+    @Environment(\.scenePhase) private var scenePhase
+    let onClose: () -> Void
+
+    init(project: Project, library: ProjectLibrary, setup: EditorSetup? = nil, onClose: @escaping () -> Void) {
+        _model = StateObject(wrappedValue: EditorModel(project: project, library: library, setup: setup))
+        self.onClose = onClose
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let wide = geo.size.width > geo.size.height || (hSize == .regular && geo.size.width >= 700)
+            Group {
+                if wide {
+                    EditorWideLayout(model: model, size: geo.size, close: close)
+                } else {
+                    EditorCompactLayout(model: model, size: geo.size, close: close)
+                }
+            }
+        }
+        .background(MT.Palette.ink.ignoresSafeArea())
+        .background(EditorKeyboardShortcuts(model: model))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .preferredColorScheme(.dark)
+        .sheet(isPresented: $model.showExport) {
+            ExportView(project: model.project, store: model.store)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background {
+                model.playback.pause()
+                model.library.flushPendingSaves()
+            }
+        }
+    }
+
+    private func close() {
+        model.close()
+        onClose()
+    }
+}
+
+// MARK: - Layouts
+
+private struct EditorCompactLayout: View {
+    @ObservedObject var model: EditorModel
+    let size: CGSize
+    let close: () -> Void
+
+    var body: some View {
+        let drawerHeight = min(340, max(220, size.height * 0.38))
+        VStack(spacing: 0) {
+            EditorTopBar(model: model, close: close)
+            PreviewStage(model: model, playback: model.playback)
+                .frame(maxHeight: .infinity)
+            TransportBar(model: model, playback: model.playback, wide: false)
+            EditorTimeline(model: model, playback: model.playback, wide: false)
+                .frame(height: model.panel == nil ? min(230, max(150, size.height * 0.26)) : 132)
+            if let panel = model.panel {
+                PanelDrawer(model: model, panel: panel)
+                    .frame(height: drawerHeight)
+                    .transition(.move(edge: .bottom))
+            } else {
+                ToolStrip(model: model)
+            }
+        }
+        .animation(.easeOut(duration: 0.22), value: model.panel)
+    }
+}
+
+private struct EditorWideLayout: View {
+    @ObservedObject var model: EditorModel
+    let size: CGSize
+    let close: () -> Void
+
+    var body: some View {
+        let inspector = min(MT.Layout.editorInspector, size.width * 0.38)
+        VStack(spacing: 0) {
+            EditorTopBar(model: model, close: close)
+            HStack(spacing: 0) {
+                VStack(spacing: 0) {
+                    PreviewStage(model: model, playback: model.playback)
+                    TransportBar(model: model, playback: model.playback, wide: true)
+                }
+                Rectangle().fill(MT.Palette.line).frame(width: 1)
+                InspectorColumn(model: model)
+                    .frame(width: inspector)
+            }
+            .frame(maxHeight: .infinity)
+            Rectangle().fill(MT.Palette.line).frame(height: 1)
+            EditorTimeline(model: model, playback: model.playback, wide: true)
+                .frame(height: min(300, max(132, size.height * 0.32)))
+        }
+    }
+}
+
+// MARK: - Bars
+
+private struct EditorTopBar: View {
+    @ObservedObject var model: EditorModel
+    let close: () -> Void
+
+    var body: some View {
+        HStack(spacing: MT.Space.s) {
+            MTIconButton(symbol: "xmark", label: "Close", action: close)
+                .accessibilityHint(Text("Saves the project and returns to your projects."))
+                .hoverEffect(.highlight)
+            Spacer(minLength: MT.Space.s)
+            Text(model.project.name)
+                .font(MT.Font.headline)
+                .foregroundStyle(MT.Palette.pearl)
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: MT.Space.s)
+            MTIconButton(symbol: "arrow.uturn.backward", label: "Undo", disabled: !model.canUndo) { model.undo() }
+                .accessibilityHint(Text(model.undoLabel ?? ""))
+                .hoverEffect(.highlight)
+            MTIconButton(symbol: "arrow.uturn.forward", label: "Redo", disabled: !model.canRedo) { model.redo() }
+                .accessibilityHint(Text(model.redoLabel ?? ""))
+                .hoverEffect(.highlight)
+            Button {
+                model.playback.pause()
+                model.showExport = true
+            } label: {
+                Text("Export")
+                    .font(MT.Font.headline)
+                    .foregroundStyle(MT.Palette.onIris)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .background(MT.Palette.iris, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(model.project.mainTrack.isEmpty && model.project.overlays.isEmpty)
+            .opacity(model.project.mainTrack.isEmpty && model.project.overlays.isEmpty ? 0.4 : 1)
+            .hoverEffect(.lift)
+            .accessibilityLabel(Text("Export"))
+        }
+        .padding(.horizontal, MT.Space.m)
+        .padding(.vertical, 6)
+    }
+}
+
+private struct TransportBar: View {
+    @ObservedObject var model: EditorModel
+    @ObservedObject var playback: PlaybackController
+    let wide: Bool
+
+    var body: some View {
+        ZStack {
+            HStack {
+                Text("\(TimeMath.format(playback.currentTime)) / \(TimeMath.format(playback.duration))")
+                    .font(MT.Font.readout)
+                    .foregroundStyle(MT.Palette.pearl)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(Text("Time"))
+                    .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
+                Spacer()
+                if wide {
+                    MTIconButton(symbol: "minus.magnifyingglass", label: "Zoom out timeline") {
+                        model.setZoom(model.pointsPerSecond / 1.5)
+                    }
+                    MTIconButton(symbol: "plus.magnifyingglass", label: "Zoom in timeline") {
+                        model.setZoom(model.pointsPerSecond * 1.5)
+                    }
+                }
+                keyframeButton
+            }
+            HStack(spacing: MT.Space.m) {
+                if wide {
+                    MTIconButton(symbol: "backward.frame.fill", label: "Previous frame") { playback.step(by: -1) }
+                        .hoverEffect(.highlight)
+                }
+                Button {
+                    playback.toggle()
+                } label: {
+                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(MT.Palette.ink)
+                        .frame(width: 50, height: 50)
+                        .background(MT.Palette.pearl, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .hoverEffect(.lift)
+                .accessibilityLabel(Text(playback.isPlaying ? "Pause" : "Play"))
+                if wide {
+                    MTIconButton(symbol: "forward.frame.fill", label: "Next frame") { playback.step(by: 1) }
+                        .hoverEffect(.highlight)
+                }
+            }
+        }
+        .padding(.horizontal, MT.Space.m)
+        .padding(.vertical, 6)
+    }
+
+    private var keyframeButton: some View {
+        let available = model.selectedPlacement != nil && model.localTime != nil
+        let on = model.keyframeAtPlayhead
+        return Button {
+            model.toggleKeyframe()
+        } label: {
+            Image(systemName: on ? "diamond.fill" : "diamond")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(on ? MT.Palette.champagne : MT.Palette.pearl)
+                .frame(width: 44, height: 44)
+                .background(MT.Palette.deep.opacity(0.7), in: Circle())
+                .overlay(Circle().strokeBorder(on ? MT.Palette.champagne.opacity(0.6) : MT.Palette.line, lineWidth: 1))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!available)
+        .opacity(available ? 1 : 0.35)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(Text(on ? "Remove keyframe" : "Add keyframe"))
+        .accessibilityHint(Text(available ? "At the playhead, for the selected item." : "Select a clip or overlay under the playhead first."))
+    }
+}
+
+/// Horizontal tool bar (iPhone portrait).
+private struct ToolStrip: View {
+    @ObservedObject var model: EditorModel
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if let sel = model.selection {
+                Button {
+                    model.selection = nil
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).frame(height: 24)
+                        Text("Back").font(.caption2.weight(.medium))
+                    }
+                    .foregroundStyle(MT.Palette.mist)
+                    .frame(width: 56, height: 58)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Deselect \(model.describe(sel))"))
+                Rectangle().fill(MT.Palette.line).frame(width: 1, height: 36)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 2) {
+                    ForEach(model.tools) { tool in
+                        ToolButton(tool: tool)
+                    }
+                }
+                .padding(.horizontal, MT.Space.s)
+            }
+        }
+        .padding(.vertical, 6)
+        .background(MT.Palette.ink)
+        .overlay(alignment: .top) { MTHairline() }
+    }
+}
+
+struct ToolButton: View {
+    let tool: EditorTool
+
+    var body: some View {
+        Button(action: tool.action) {
+            VStack(spacing: 5) {
+                Image(systemName: tool.symbol)
+                    .font(.system(size: 19, weight: .regular))
+                    .frame(height: 24)
+                Text(tool.title)
+                    .font(.caption2.weight(.medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            .foregroundStyle(tool.active ? MT.Palette.iris : MT.Palette.pearl)
+            .frame(width: 70, height: 58)
+            .background(tool.active ? MT.Palette.iris.opacity(0.14) : Color.clear,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .disabled(!tool.enabled)
+        .opacity(tool.enabled ? 1 : 0.35)
+        .hoverEffect(.highlight)
+        .accessibilityLabel(Text(tool.title))
+        .accessibilityAddTraits(tool.active ? .isSelected : [])
+    }
+}
+
+// MARK: - Panels host
+
+private struct PanelHeader: View {
+    let title: String
+    let done: () -> Void
+
+    var body: some View {
+        HStack {
+            Text(title).mtTitle(18).accessibilityAddTraits(.isHeader)
+            Spacer()
+            Button(action: done) {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(MT.Palette.onIris)
+                    .frame(width: 36, height: 36)
+                    .background(MT.Palette.iris, in: Circle())
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .hoverEffect(.highlight)
+            .accessibilityLabel(Text("Done"))
+        }
+        .padding(.leading, MT.Space.m)
+        .padding(.trailing, MT.Space.s)
+        .padding(.top, 6)
+    }
+}
+
+private struct PanelDrawer: View {
+    @ObservedObject var model: EditorModel
+    let panel: ToolPanel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Capsule().fill(MT.Palette.lineStrong).frame(width: 36, height: 4).padding(.top, 6).accessibilityHidden(true)
+            PanelHeader(title: panel.title) { model.closePanel() }
+            ToolPanelHost(model: model, panel: panel)
+        }
+        .background(
+            UnevenRoundedRectangle(topLeadingRadius: MT.Radius.panel, topTrailingRadius: MT.Radius.panel, style: .continuous)
+                .fill(MT.Palette.deep)
+                .ignoresSafeArea(edges: .bottom)
+        )
+    }
+}
+
+private struct InspectorColumn: View {
+    @ObservedObject var model: EditorModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let panel = model.panel {
+                PanelHeader(title: panel.title) { model.closePanel() }
+                ToolPanelHost(model: model, panel: panel)
+            } else {
+                toolGrid
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(MT.Palette.deep)
+    }
+
+    private var toolGrid: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(model.selection.map { model.describe($0) } ?? "Tools")
+                        .mtTitle(18)
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(model.selection == nil ? "Select something on the timeline to edit it." : "Choose a tool.")
+                        .font(MT.Font.caption)
+                        .foregroundStyle(MT.Palette.mist)
+                }
+                Spacer()
+                if let sel = model.selection {
+                    Button("Deselect") { model.selection = nil }
+                        .font(MT.Font.callout.weight(.semibold))
+                        .foregroundStyle(MT.Palette.iris)
+                        .frame(minHeight: 44)
+                        .accessibilityLabel(Text("Deselect \(model.describe(sel))"))
+                }
+            }
+            .padding(.horizontal, MT.Space.m)
+            .padding(.top, MT.Space.s)
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 72), spacing: 4)], spacing: 6) {
+                    ForEach(model.tools) { tool in
+                        ToolButton(tool: tool)
+                    }
+                }
+                .padding(MT.Space.s)
+            }
+        }
+    }
+}
+
+/// Hidden buttons that give the editor its keyboard shortcuts (they also appear in the iPad shortcut list).
+private struct EditorKeyboardShortcuts: View {
+    @ObservedObject var model: EditorModel
+
+    var body: some View {
+        ZStack {
+            Button("Play or pause") { model.playback.toggle() }
+                .keyboardShortcut(.space, modifiers: [])
+            Button("Undo") { model.undo() }
+                .keyboardShortcut("z", modifiers: .command)
+            Button("Redo") { model.redo() }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+            Button("Split at playhead") { model.split() }
+                .keyboardShortcut("b", modifiers: .command)
+            Button("Delete selection") { model.deleteSelection() }
+                .keyboardShortcut(.delete, modifiers: [])
+            Button("Previous frame") { model.playback.step(by: -1) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Next frame") { model.playback.step(by: 1) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+            Button("Duplicate selection") { model.duplicateSelection() }
+                .keyboardShortcut("d", modifiers: .command)
+            Button("Export video") {
+                model.playback.pause()
+                model.showExport = true
+            }
+            .keyboardShortcut("e", modifiers: .command)
+        }
+        .disabled(model.isEditingText || model.showExport)
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
