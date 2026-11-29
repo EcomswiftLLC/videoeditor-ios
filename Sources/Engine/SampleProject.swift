@@ -65,7 +65,7 @@ enum SampleProject {
             .map { SampleManifest.Item(file: $0.lastPathComponent, title: $0.deletingPathExtension().lastPathComponent) }
         }
         m.videos = scan(["mp4", "mov", "m4v"])
-        m.photos = scan(["jpg", "jpeg", "heic"])
+        m.photos = scan(["jpg", "jpeg", "heic", "png"])
         m.music = scan(["m4a", "mp3", "wav", "aac"])
         return m
     }

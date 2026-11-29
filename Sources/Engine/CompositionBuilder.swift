@@ -474,6 +474,8 @@ final class AssetLoader {
 actor BlackFiller {
     static let shared = BlackFiller()
     private var cached: (track: AVAssetTrack, range: CMTimeRange)?
+    /// An AVAssetTrack only weakly references its asset: keep the asset alive or inserts from the track fail.
+    private var asset: AVURLAsset?
 
     static var url: URL {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
@@ -492,6 +494,7 @@ actor BlackFiller {
             try? FileManager.default.removeItem(at: url)
             throw MTEngineError.compositionFailed("The background frames could not be prepared.")
         }
+        self.asset = asset
         cached = (track, range)
         return (track, range)
     }

@@ -568,3 +568,87 @@ final class ProgressBox: @unchecked Sendable {
     func set(_ x: Double) { lock.lock(); v = x; lock.unlock() }
     var value: Double { lock.lock(); defer { lock.unlock() }; return v }
 }
+
+final class SampleAndPlaybackTests: XCTestCase {
+    /// A folder laid out like the app bundle's Samples (two clips, a photo, a click-track "song").
+    private func sampleBundle() async throws -> Bundle {
+        let root = TestMedia.tempDir()
+        let samples = root.appendingPathComponent("Samples", isDirectory: true)
+        try FileManager.default.createDirectory(at: samples, withIntermediateDirectories: true)
+        try await TestMedia.makeVideo(at: samples.appendingPathComponent("a-harbour.mov"), seconds: 2)
+        try await TestMedia.makeVideo(at: samples.appendingPathComponent("b-street.mov"), seconds: 2) { i, n in (30, UInt8(200 * i / max(1, n - 1)), 90) }
+        try XCTUnwrap(TestMedia.pngData(width: 640, height: 480)).write(to: samples.appendingPathComponent("c-photo.png"))
+        _ = try TestMedia.clickTrack(at: samples.appendingPathComponent("d-music.wav"), seconds: 8, first: 0.2, interval: 0.5)
+        return try XCTUnwrap(Bundle(url: root))
+    }
+
+    func testSampleProjectBuildsRendersAndExports() async throws {
+        let bundle = try await sampleBundle()
+        let manifest = SampleProject.manifest(bundle: bundle)
+        XCTAssertEqual(manifest.videos.count, 2)
+        XCTAssertEqual(manifest.photos.count, 1)
+        XCTAssertEqual(manifest.music.count, 1)
+        let store = ProjectStore(root: TestMedia.tempDir())
+        let base = Project(name: manifest.title)
+        let p = try await SampleProject.populate(base, manifest: manifest, store: store, bundle: bundle)
+        XCTAssertEqual(p.mainTrack.count, 3, "two clips and the photo")
+        XCTAssertNotNil(p.mainTrack[1].transitionIn)
+        XCTAssertEqual(p.overlays.filter { $0.text != nil }.count, 1)
+        XCTAssertEqual(p.overlays.filter { $0.sticker != nil }.count, 1)
+        XCTAssertEqual(p.overlays.filter { $0.clip != nil }.count, 1, "picture in picture")
+        XCTAssertEqual(p.audio.count, 1)
+        XCTAssertFalse(p.audio[0].beats.isEmpty, "beat markers from Detect beats")
+
+        let built = try await CompositionBuilder.build(p, store: store, purpose: .preview)
+        let gen = AVAssetImageGenerator(asset: built.composition)
+        gen.videoComposition = built.videoComposition
+        gen.requestedTimeToleranceBefore = .zero
+        gen.requestedTimeToleranceAfter = .zero
+        var t = 0.05
+        while t < p.duration {
+            let image = try await gen.image(at: .mt(t)).image
+            XCTAssertEqual(image.width, Int(built.renderSize.width), "frame at \(t)")
+            t += 0.4
+        }
+
+        let settings = ExportSettings(resolution: .p720, fps: 24, codec: .h264)
+        let export = try await CompositionBuilder.build(p, store: store, purpose: .export(settings))
+        let out = TestMedia.tempDir().appendingPathComponent("sample.mp4")
+        try await VideoExporter().export(export, settings: settings, to: out)
+        let asset = AVURLAsset(url: out)
+        XCTAssertEqual(try await asset.load(.duration).seconds, p.duration, accuracy: 1.0 / 24 + 0.001)
+        XCTAssertFalse(try await asset.loadTracks(withMediaType: .audio).isEmpty, "music is mixed in")
+    }
+
+    @MainActor
+    func testPlaybackControllerBuildsAndSeeks() async throws {
+        var fx = try await TestProjectFixture.make()
+        fx.project.mainTrack = [fx.project.makeClip(for: fx.video)]
+        let playback = PlaybackController(store: fx.store)
+        playback.update(project: fx.project)
+        for _ in 0..<100 where playback.duration == 0 { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(playback.duration, 2, accuracy: 0.01)
+        XCTAssertNil(playback.errorMessage)
+        XCTAssertNotNil(playback.player.currentItem)
+        playback.seek(to: 1.2, precise: false)
+        playback.seek(to: 1.5, precise: true)
+        XCTAssertEqual(playback.currentTime, 1.5, accuracy: 1e-9)
+        for _ in 0..<60 { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertEqual(playback.player.currentTime().seconds, 1.5, accuracy: 0.05, "the latest seek target wins")
+
+        // A visual-only change keeps the same player item; a structural one replaces it.
+        let item = playback.player.currentItem
+        var p = fx.project
+        p.mainTrack[0].visual.adjustments.contrast = 0.4
+        playback.update(project: p)
+        XCTAssertTrue(playback.player.currentItem === item)
+        XCTAssertNotNil(p.splitMain(at: 1))
+        _ = p.updateMain(p.mainTrack[1].id) { $0.setSpeed(rate: 2) }
+        playback.update(project: p)
+        for _ in 0..<100 where playback.player.currentItem === item { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertFalse(playback.player.currentItem === item)
+        XCTAssertEqual(playback.duration, 1.5, accuracy: 0.01)
+        playback.step(by: 1)
+        XCTAssertFalse(playback.isPlaying)
+    }
+}
