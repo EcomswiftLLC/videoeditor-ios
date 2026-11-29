@@ -22,7 +22,9 @@ struct HomeView: View {
                     header
                     actions(wide: geo.size.width >= 600)
                     projectsSection(width: geo.size.width)
-                    MTInlineBanner()
+                    if !library.projects.isEmpty {
+                        MTInlineBanner()
+                    }
                 }
                 .padding(.horizontal, geo.size.width >= 600 ? MT.Space.xl : MT.Space.m)
                 .padding(.bottom, MT.Space.l)

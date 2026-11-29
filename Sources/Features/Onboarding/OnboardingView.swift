@@ -16,7 +16,7 @@ struct OnboardingView: View {
         Point(id: 0, symbol: "square.stack.3d.up", title: "A real timeline",
               text: "Cut, layer and grade on multiple tracks: text, stickers, picture in picture, music, voiceover, captions and colour looks."),
         Point(id: 1, symbol: "lock.shield", title: "Edits stay on your device",
-              text: "Your footage is edited on this iPhone or iPad and is never uploaded."),
+              text: "Your footage is edited on this iPhone or iPad. Montara never uploads your projects."),
         Point(id: 2, symbol: "checkmark.seal", title: "Free, with no watermark",
               text: "Montara is free with ads. A short ad may play before an export, and your videos never carry a watermark."),
     ]
@@ -73,7 +73,7 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, MT.Space.m)
                 .accessibilityAddTraits(.isHeader)
-            Text("A video editor for Reels, Shorts, Stories and films.")
+            Text("A video editor for vertical, square and widescreen videos.")
                 .font(MT.Font.callout)
                 .foregroundStyle(MT.Palette.mist)
                 .fixedSize(horizontal: false, vertical: true)

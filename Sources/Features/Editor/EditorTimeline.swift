@@ -385,6 +385,7 @@ private struct RibbonChrome: ViewModifier {
             .accessibilityAction(named: Text("Trim start earlier")) { model.nudgeTrim(selection, edge: .start, by: -0.1) }
             .accessibilityAction(named: Text("Trim end earlier")) { model.nudgeTrim(selection, edge: .end, by: -0.1) }
             .accessibilityAction(named: Text("Trim end later")) { model.nudgeTrim(selection, edge: .end, by: 0.1) }
+            .modifier(MoveActions(selection: selection, enabled: movable, model: model))
     }
 
     private var moveGesture: some Gesture {
@@ -395,6 +396,26 @@ private struct RibbonChrome: ViewModifier {
                 model.liveMove(selection, delta: Double(v.translation.width / pps), laneDelta: lanes)
             }
             .onEnded { _ in model.endGesture("Move") }
+    }
+}
+
+/// VoiceOver alternatives to dragging an overlay or audio clip.
+private struct MoveActions: ViewModifier {
+    let selection: Selection
+    let enabled: Bool
+    let model: EditorModel
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content
+                .accessibilityAction(named: Text("Move to playhead")) { model.moveItem(selection, to: model.playhead) }
+                .accessibilityAction(named: Text("Move earlier 0.1 s")) { model.moveItem(selection, by: -0.1) }
+                .accessibilityAction(named: Text("Move later 0.1 s")) { model.moveItem(selection, by: 0.1) }
+                .accessibilityAction(named: Text("Layer up")) { model.moveItem(selection, laneDelta: 1) }
+                .accessibilityAction(named: Text("Layer down")) { model.moveItem(selection, laneDelta: -1) }
+        } else {
+            content
+        }
     }
 }
 

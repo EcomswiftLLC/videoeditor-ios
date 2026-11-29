@@ -100,7 +100,7 @@ struct NewProjectSheet: View {
 
     private var addSection: some View {
         PanelSection(title: "Add videos and photos") {
-            PhotosPicker(selection: $items, maxSelectionCount: nil, selectionBehavior: .ordered, matching: .any(of: [.videos, .images])) {
+            PhotosPicker(selection: $items, maxSelectionCount: nil, selectionBehavior: .ordered, matching: .any(of: [.videos, .images]), preferredItemEncoding: .current) {
                 Label("Choose from Photos", systemImage: "photo.on.rectangle")
             }
             .buttonStyle(.mtPrimaryWide)

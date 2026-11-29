@@ -7,6 +7,7 @@ import UIKit
 struct ExportView: View {
     let project: Project
     let store: ProjectStore
+    var missingMedia: [String] = []
 
     @StateObject private var exporter = ExportController()
     @Environment(\.dismiss) private var dismiss
@@ -92,7 +93,7 @@ struct ExportView: View {
                 .foregroundStyle(MT.Palette.mist)
         }
         PanelSection(title: "Resolution") {
-            HStack(spacing: MT.Space.s) {
+            MTChipFlow {
                 ForEach(exporter.availableResolutions) { r in
                     MTChip(title: r.title, selected: exporter.settings.resolution == r) { exporter.settings.resolution = r }
                 }
@@ -102,14 +103,14 @@ struct ExportView: View {
                 .foregroundStyle(MT.Palette.mist)
         }
         PanelSection(title: "Frame rate") {
-            HStack(spacing: MT.Space.s) {
+            MTChipFlow {
                 ForEach(ExportSettings.frameRates, id: \.self) { fps in
                     MTChip(title: "\(fps) fps", selected: exporter.settings.fps == fps) { exporter.settings.fps = fps }
                 }
             }
         }
         PanelSection(title: "Format") {
-            HStack(spacing: MT.Space.s) {
+            MTChipFlow {
                 ForEach(exporter.availableCodecs) { c in
                     MTChip(title: c.title, selected: exporter.settings.codec == c) { exporter.settings.codec = c }
                 }
@@ -117,6 +118,9 @@ struct ExportView: View {
             Text(exporter.settings.codec.detail)
                 .font(MT.Font.caption)
                 .foregroundStyle(MT.Palette.mist)
+        }
+        if !missingMedia.isEmpty {
+            MissingMediaNote(names: missingMedia)
         }
         HStack {
             Text("Estimated file size").font(MT.Font.callout).foregroundStyle(MT.Palette.mist)

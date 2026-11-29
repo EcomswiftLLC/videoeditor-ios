@@ -167,6 +167,11 @@ struct PreviewStage: View {
             } else if let error = playback.errorMessage {
                 messageCard(error)
             }
+            if !playback.missingMedia.isEmpty {
+                MissingMediaNote(names: playback.missingMedia)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(MT.Space.s)
+            }
             if let busy = model.busy {
                 BusyCard(busy: busy) { model.cancelWork() }
             }
@@ -224,6 +229,32 @@ struct PreviewStage: View {
             .padding(MT.Space.m)
             .mtGlass(radius: MT.Radius.tile)
             .padding(MT.Space.m)
+    }
+}
+
+/// Calm note when some of the project's files are gone (those clips show black and play no sound).
+struct MissingMediaNote: View {
+    let names: [String]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: MT.Space.s) {
+            Image(systemName: "exclamationmark.triangle")
+                .foregroundStyle(MT.Palette.warning)
+                .accessibilityHidden(true)
+            Text(MissingMediaNote.message(names))
+                .font(MT.Font.caption)
+                .foregroundStyle(MT.Palette.pearl)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(10)
+        .mtGlass(radius: MT.Radius.control)
+        .accessibilityElement(children: .combine)
+    }
+
+    static func message(_ names: [String]) -> String {
+        let shown = names.prefix(3).map { "“\($0)”" }.joined(separator: ", ")
+        let more = names.count > 3 ? " and \(names.count - 3) more" : ""
+        return "Missing from this project: \(shown)\(more). Those parts show black and play no sound. Delete the clips and add the files again."
     }
 }
 

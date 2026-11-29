@@ -13,7 +13,7 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: MT.Space.l) {
-                    MTHeader(title: "Settings", subtitle: "Montara is free, with ads. Your projects are edited and stored on this device and never uploaded.")
+                    MTHeader(title: "Settings", subtitle: "Montara is free, with ads. Your projects are edited and stored on this device. Montara never uploads them.")
                         .padding(.top, MT.Space.s)
 
                     section("Privacy") {

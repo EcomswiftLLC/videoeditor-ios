@@ -20,7 +20,7 @@ struct AddMediaPanel: View {
             PanelNote(text: isOverlay
                       ? "The video or photo appears over your edit at the playhead. Drag it on the preview to place it, pinch to resize."
                       : "Clips go in at the playhead. Montara copies them into this project, so your originals stay untouched.")
-            PhotosPicker(selection: $items, maxSelectionCount: isOverlay ? 1 : nil, matching: .any(of: [.videos, .images])) {
+            PhotosPicker(selection: $items, maxSelectionCount: isOverlay ? 1 : nil, matching: .any(of: [.videos, .images]), preferredItemEncoding: .current) {
                 Label("Choose from Photos", systemImage: "photo.on.rectangle")
             }
             .buttonStyle(.mtPrimaryWide)
@@ -246,7 +246,7 @@ struct CaptionsPanel: View {
             PanelSection(title: "Auto captions") {
                 switch availability {
                 case .available?, .needsPermission?:
-                    PanelNote(text: "Montara listens to your project's sound on this device and adds timed captions. The audio is never uploaded.")
+                    PanelNote(text: "Montara listens to your project's sound on this device and adds timed captions. Montara never uploads the audio.")
                     Button {
                         model.generateCaptions()
                     } label: {

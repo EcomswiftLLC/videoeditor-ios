@@ -30,7 +30,7 @@ struct EditorView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $model.showExport) {
-            ExportView(project: model.project, store: model.store)
+            ExportView(project: model.project, store: model.store, missingMedia: model.playback.missingMedia)
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {

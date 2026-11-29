@@ -47,10 +47,14 @@ struct AnimationPanel: View {
             if let placement, let local {
                 let tr = placement.transform(at: local)
                 PanelNote(text: count == 0
-                          ? "Add a keyframe, move the playhead, then change position, size or opacity. Montara animates between them."
+                          ? "Position, size, rotation and opacity. Add a keyframe, move the playhead, then change them to animate. Positions are percent of the frame, 50 % is the centre."
                           : "Changes you make now set a keyframe at the playhead.")
                 PanelActionButton(title: model.keyframeAtPlayhead ? "Remove keyframe at playhead" : "Add keyframe at playhead",
                                   symbol: model.keyframeAtPlayhead ? "diamond.fill" : "diamond") { model.toggleKeyframe() }
+                ValueSlider(title: "Horizontal position", value: transformBinding(\.x, label: "Horizontal position", local: local, current: tr.x), range: -0.5...1.5,
+                            format: { "\(Int(($0 * 100).rounded())) %" }, onEnd: model.endContinuousEdit)
+                ValueSlider(title: "Vertical position", value: transformBinding(\.y, label: "Vertical position", local: local, current: tr.y), range: -0.5...1.5,
+                            format: { "\(Int(($0 * 100).rounded())) %" }, onEnd: model.endContinuousEdit)
                 ValueSlider(title: "Opacity", value: transformBinding(\.opacity, label: "Opacity", local: local, current: tr.opacity), range: 0...1,
                             onEnd: model.endContinuousEdit)
                 ValueSlider(title: "Size", value: transformBinding(\.scale, label: "Size", local: local, current: tr.scale), range: 0.1...3,

@@ -199,29 +199,67 @@ struct StrengthSlider: View {
 
 // MARK: - The Montara mark
 
-/// The brand mark: two staggered clip ribbons forming an "M" peak, cut by the champagne playhead.
+/// The brand mark, drawn with the app icon's geometry (tools/make_icon.py): two staggered clip ribbons, iris and
+/// pearl, rising as two peaks that read as an M, and a champagne playhead with a diamond cap standing in the valley.
+/// Where the ribbons cross, and where the playhead crosses them, a hairline is cut out, so it works on any background.
 struct MontaraMark: View {
     var color: Color = MT.Palette.iris
 
+    // Icon design units (1024 square). The mark occupies roughly x 140...884, y 160...820.
+    private static let ribbonA: [CGPoint] = [CGPoint(x: 200, y: 760), CGPoint(x: 392, y: 300), CGPoint(x: 521, y: 626)]
+    private static let ribbonB: [CGPoint] = [CGPoint(x: 452, y: 760), CGPoint(x: 648, y: 400), CGPoint(x: 824, y: 760)]
+    private static let ribbonWidth: CGFloat = 118
+    private static let gap: CGFloat = 16
+    private static let playX: CGFloat = 556
+    private static let playTop: CGFloat = 196
+    private static let playBottom: CGFloat = 860
+    private static let playWidth: CGFloat = 22
+    /// The square of design space shown (centred on the mark).
+    private static let box = CGRect(x: 120, y: 140, width: 784, height: 784)
+
     var body: some View {
-        Canvas { context, size in
+        Canvas { ctx, size in
             let side = min(size.width, size.height)
-            let ox = (size.width - side) / 2, oy = (size.height - side) / 2
-            func r(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> CGRect {
-                CGRect(x: ox + x * side, y: oy + y * side, width: w * side, height: h * side)
+            let k = side / Self.box.width
+            let ox = (size.width - side) / 2 - Self.box.minX * k
+            let oy = (size.height - side) / 2 - Self.box.minY * k
+            func pt(_ p: CGPoint) -> CGPoint { CGPoint(x: ox + p.x * k, y: oy + p.y * k) }
+            func line(_ pts: [CGPoint]) -> Path {
+                var path = Path()
+                path.addLines(pts.map(pt))
+                return path
             }
-            let bar = side * 0.17
-            // Left stem, left diagonal ribbon, right diagonal ribbon, right stem.
-            context.fill(Path(roundedRect: r(0.12, 0.22, 0.17, 0.62), cornerRadius: bar / 2), with: .color(MT.Palette.pearl))
-            context.fill(Path(roundedRect: r(0.71, 0.22, 0.17, 0.62), cornerRadius: bar / 2), with: .color(MT.Palette.pearl))
-            var left = Path(roundedRect: r(0.0, 0.0, 0.17, 0.48), cornerRadius: bar / 2)
-            left = left.applying(CGAffineTransform(translationX: -(ox + 0.085 * side), y: -oy).concatenating(CGAffineTransform(rotationAngle: -.pi / 5)).concatenating(CGAffineTransform(translationX: ox + 0.27 * side, y: oy + 0.2 * side)))
-            context.fill(left, with: .color(color))
-            var right = Path(roundedRect: r(0.0, 0.0, 0.17, 0.48), cornerRadius: bar / 2)
-            right = right.applying(CGAffineTransform(translationX: -(ox + 0.085 * side), y: -oy).concatenating(CGAffineTransform(rotationAngle: .pi / 5)).concatenating(CGAffineTransform(translationX: ox + 0.73 * side, y: oy + 0.2 * side)))
-            context.fill(right, with: .color(color.opacity(0.85)))
-            // The playhead.
-            context.fill(Path(roundedRect: r(0.485, 0.06, 0.03, 0.88), cornerRadius: side * 0.015), with: .color(MT.Palette.champagne))
+            func stroke(_ width: CGFloat) -> StrokeStyle { StrokeStyle(lineWidth: width * k, lineCap: .round, lineJoin: .round) }
+            func playhead(grow: CGFloat) -> Path {
+                var path = Path()
+                let w = (Self.playWidth + 2 * grow) * k
+                let x = ox + Self.playX * k
+                path.addRoundedRect(in: CGRect(x: x - w / 2, y: oy + (Self.playTop + 40 - grow) * k, width: w,
+                                               height: (Self.playBottom - Self.playTop - 40 + 2 * grow) * k),
+                                    cornerSize: CGSize(width: w / 2, height: w / 2))
+                let cap = (34 + grow * 1.41) * k
+                let cy = oy + (Self.playTop + 34) * k
+                path.move(to: CGPoint(x: x, y: cy - cap))
+                path.addLine(to: CGPoint(x: x + cap, y: cy))
+                path.addLine(to: CGPoint(x: x, y: cy + cap))
+                path.addLine(to: CGPoint(x: x - cap, y: cy))
+                path.closeSubpath()
+                return path
+            }
+            let a = line(Self.ribbonA), b = line(Self.ribbonB)
+            ctx.drawLayer { layer in
+                layer.stroke(a, with: .color(color), style: stroke(Self.ribbonWidth))
+                // The pearl ribbon passes over the iris one, separated by a cut hairline.
+                layer.blendMode = .destinationOut
+                layer.stroke(b, with: .color(.black), style: stroke(Self.ribbonWidth + 2 * Self.gap))
+                layer.blendMode = .normal
+                layer.stroke(b, with: .color(MT.Palette.pearl), style: stroke(Self.ribbonWidth))
+                // The playhead splits what it crosses.
+                layer.blendMode = .destinationOut
+                layer.fill(playhead(grow: Self.gap), with: .color(.black))
+                layer.blendMode = .normal
+                layer.fill(playhead(grow: 0), with: .color(MT.Palette.champagne))
+            }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)

@@ -520,6 +520,27 @@ final class EditorModel: ObservableObject {
         }
     }
 
+    /// Moves an overlay or audio clip in time and/or to another lane (VoiceOver actions and buttons).
+    func moveItem(_ sel: Selection, to start: Double? = nil, by delta: Double = 0, laneDelta: Int = 0) {
+        guard let r = project.range(of: sel) else { return }
+        let newStart = max(0, (start ?? r.start) + delta)
+        let moved = edit("Move", coalesce: "move-\(sel.id)") { p in
+            switch sel {
+            case .overlay(let id):
+                guard let i = p.overlayIndex(of: id) else { return false }
+                return p.moveOverlay(id, start: newStart, lane: max(0, p.overlays[i].lane + laneDelta))
+            case .audio(let id):
+                guard let i = p.audioIndex(of: id) else { return false }
+                return p.moveAudio(id, start: newStart, lane: max(0, p.audio[i].lane + laneDelta))
+            case .main:
+                return false
+            }
+        }
+        if moved, let r2 = project.range(of: sel) {
+            announce("Starts at \(TimeMath.spoken(r2.start))")
+        }
+    }
+
     // MARK: Live timeline gestures
 
     private func noteSnap(_ snapped: Bool, at time: Double?) {
