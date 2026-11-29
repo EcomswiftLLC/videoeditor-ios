@@ -78,6 +78,8 @@
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP_ID)</string>
+	<key>GADDelayAppMeasurementInit</key>
+	<true/>
 	<key>MTBannerAdUnitID</key>
 	<string>$(ADMOB_BANNER_UNIT_ID)</string>
 	<key>MTRewardedAdUnitID</key>
