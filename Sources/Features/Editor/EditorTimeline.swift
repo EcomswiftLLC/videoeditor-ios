@@ -80,10 +80,42 @@ struct EditorTimeline: View {
             .contentShape(Rectangle())
             .gesture(scrubGesture(minOffset: minOffset))
             .simultaneousGesture(zoomGesture)
-            .onAppear { model.fitZoom(width: geo.size.width) }
+            .onAppear {
+                model.fitZoom(width: geo.size.width)
+                reveal(model.selection, metrics: metrics, available: available, minOffset: minOffset)
+            }
             .onChange(of: playback.duration) { _, _ in model.fitZoom(width: geo.size.width) }
+            .onChange(of: model.selection) { _, sel in
+                reveal(sel, metrics: metrics, available: available, minOffset: minOffset)
+            }
+            .onChange(of: geo.size.height) { _, _ in
+                reveal(model.selection, metrics: metrics, available: available, minOffset: minOffset)
+            }
         }
         .background(MT.Palette.deep)
+    }
+
+    /// Scrolls the lanes so the selected item's row is in view (the drawer makes the timeline shorter).
+    private func reveal(_ sel: Selection?, metrics: TimelineMetrics, available: CGFloat, minOffset: CGFloat) {
+        guard let sel else { return }
+        var top: CGFloat = 0
+        var height = metrics.mainHeight
+        switch sel {
+        case .main:
+            top = 0
+        case .overlay(let id):
+            guard let i = model.project.overlayIndex(of: id) else { return }
+            top = metrics.overlayY(model.project.overlays[i].lane)
+            height = metrics.laneHeight
+        case .audio(let id):
+            guard let i = model.project.audioIndex(of: id) else { return }
+            top = metrics.audioY(model.project.audio[i].lane)
+            height = metrics.laneHeight
+        }
+        var target = verticalOffset.clamped(minOffset, 0)
+        if top + target < 0 { target = -top }
+        if top + height + target > available { target = available - top - height }
+        verticalOffset = target.clamped(minOffset, 0)
     }
 
     private var playheadAccessibility: some View {
@@ -270,12 +302,12 @@ struct TimelineContent: View, Equatable {
                 .frame(width: 22, height: 22)
                 .background(has ? MT.Palette.champagne : MT.Palette.raised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(MT.Palette.ink, lineWidth: 1.5))
-                .frame(width: 34, height: 44)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
-        .offset(x: x - 17, y: (metrics.mainHeight - 44) / 2)
+        .offset(x: x - 22, y: (metrics.mainHeight - 44) / 2)
     }
 
     private var addButton: some View {

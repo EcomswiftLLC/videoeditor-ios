@@ -124,7 +124,13 @@ final class FirstRunUITests: XCTestCase {
         play.tap()
         let pause = app.buttons["Pause"]
         XCTAssertTrue(pause.waitForExistence(timeout: 10), "Play did not start playback")
-        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
+        // Wait until the playhead has really moved (the first preview can take a moment on a simulator).
+        let time = app.staticTexts["Time"]
+        if time.waitForExistence(timeout: 5) {
+            expectation(for: NSPredicate(format: "NOT (value BEGINSWITH '0.0 seconds')"), evaluatedWith: time)
+            waitForExpectations(timeout: 30)
+        }
+        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         pause.tap()
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 10))
 

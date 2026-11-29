@@ -50,6 +50,7 @@ struct EditorView: View {
 
 private struct EditorCompactLayout: View {
     @ObservedObject var model: EditorModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let size: CGSize
     let close: () -> Void
 
@@ -70,7 +71,7 @@ private struct EditorCompactLayout: View {
                 ToolStrip(model: model)
             }
         }
-        .animation(.easeOut(duration: 0.22), value: model.panel)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: model.panel)
     }
 }
 
@@ -81,12 +82,20 @@ private struct EditorWideLayout: View {
 
     var body: some View {
         let inspector = min(MT.Layout.editorInspector, size.width * 0.38)
+        // iPhone landscape: one combined bar, so the preview keeps most of the height.
+        let short = size.height < 520
         VStack(spacing: 0) {
-            EditorTopBar(model: model, close: close)
+            if short {
+                ShortEditorBar(model: model, playback: model.playback, close: close)
+            } else {
+                EditorTopBar(model: model, close: close)
+            }
             HStack(spacing: 0) {
                 VStack(spacing: 0) {
                     PreviewStage(model: model, playback: model.playback)
-                    TransportBar(model: model, playback: model.playback, wide: true)
+                    if !short {
+                        TransportBar(model: model, playback: model.playback, wide: true)
+                    }
                 }
                 Rectangle().fill(MT.Palette.line).frame(width: 1)
                 InspectorColumn(model: model)
@@ -94,8 +103,8 @@ private struct EditorWideLayout: View {
             }
             .frame(maxHeight: .infinity)
             Rectangle().fill(MT.Palette.line).frame(height: 1)
-            EditorTimeline(model: model, playback: model.playback, wide: true)
-                .frame(height: min(300, max(132, size.height * 0.32)))
+            EditorTimeline(model: model, playback: model.playback, wide: !short)
+                .frame(height: short ? max(118, size.height * 0.3) : min(300, max(132, size.height * 0.32)))
         }
     }
 }
@@ -116,7 +125,7 @@ private struct EditorTopBar: View {
                 .font(MT.Font.headline)
                 .foregroundStyle(MT.Palette.pearl)
                 .lineLimit(1)
-                .truncationMode(.middle)
+                .truncationMode(.tail)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: MT.Space.s)
             MTIconButton(symbol: "arrow.uturn.backward", label: "Undo", disabled: !model.canUndo) { model.undo() }
@@ -202,7 +211,15 @@ private struct TransportBar: View {
         .padding(.vertical, 6)
     }
 
-    private var keyframeButton: some View {
+    private var keyframeButton: some View { KeyframeButton(model: model, playback: model.playback) }
+}
+
+/// Adds or removes a keyframe for the selected item at the playhead.
+private struct KeyframeButton: View {
+    @ObservedObject var model: EditorModel
+    @ObservedObject var playback: PlaybackController
+
+    var body: some View {
         let available = model.selectedPlacement != nil && model.localTime != nil
         let on = model.keyframeAtPlayhead
         return Button {
@@ -222,6 +239,65 @@ private struct TransportBar: View {
         .hoverEffect(.highlight)
         .accessibilityLabel(Text(on ? "Remove keyframe" : "Add keyframe"))
         .accessibilityHint(Text(available ? "At the playhead, for the selected item." : "Select a clip or overlay under the playhead first."))
+    }
+}
+
+/// Close, time, play, keyframe, undo, redo and Export in one row (iPhone landscape).
+private struct ShortEditorBar: View {
+    @ObservedObject var model: EditorModel
+    @ObservedObject var playback: PlaybackController
+    let close: () -> Void
+
+    var body: some View {
+        HStack(spacing: MT.Space.s) {
+            MTIconButton(symbol: "xmark", label: "Close", action: close)
+                .accessibilityHint(Text("Saves the project and returns to your projects."))
+            Text("\(TimeMath.format(playback.currentTime)) / \(TimeMath.format(playback.duration))")
+                .font(MT.Font.readout)
+                .foregroundStyle(MT.Palette.pearl)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityLabel(Text("Time"))
+                .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
+            Spacer(minLength: MT.Space.s)
+            MTIconButton(symbol: "backward.frame.fill", label: "Previous frame") { playback.step(by: -1) }
+            Button {
+                playback.toggle()
+            } label: {
+                Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(MT.Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .background(MT.Palette.pearl, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(playback.isPlaying ? "Pause" : "Play"))
+            MTIconButton(symbol: "forward.frame.fill", label: "Next frame") { playback.step(by: 1) }
+            Spacer(minLength: MT.Space.s)
+            KeyframeButton(model: model, playback: model.playback)
+            MTIconButton(symbol: "arrow.uturn.backward", label: "Undo", disabled: !model.canUndo) { model.undo() }
+                .accessibilityHint(Text(model.undoLabel ?? ""))
+            MTIconButton(symbol: "arrow.uturn.forward", label: "Redo", disabled: !model.canRedo) { model.redo() }
+                .accessibilityHint(Text(model.redoLabel ?? ""))
+            Button {
+                playback.pause()
+                model.showExport = true
+            } label: {
+                Text("Export")
+                    .font(MT.Font.headline)
+                    .foregroundStyle(MT.Palette.onIris)
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+                    .background(MT.Palette.iris, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(model.project.mainTrack.isEmpty && model.project.overlays.isEmpty)
+            .accessibilityLabel(Text("Export"))
+        }
+        .padding(.horizontal, MT.Space.m)
+        .padding(.vertical, 4)
     }
 }
 

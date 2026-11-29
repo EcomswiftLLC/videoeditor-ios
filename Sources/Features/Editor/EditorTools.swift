@@ -24,6 +24,7 @@ extension EditorModel {
     private var rootTools: [EditorTool] {
         [
             panelTool("Media", "photo.on.rectangle.angled", .addMedia),
+            actionTool("split", "Split", "scissors", enabled: !project.mainTrack.isEmpty) { [weak self] in self?.split() },
             panelTool("Audio", "music.note", .addAudio),
             panelTool("Text", "textformat", .addText),
             panelTool("Stickers", "star.circle", .addSticker),
@@ -31,7 +32,6 @@ extension EditorModel {
             panelTool("Captions", "captions.bubble", .captions),
             panelTool("Canvas", "aspectratio", .canvas),
             panelTool("Filters", "camera.filters", .looksAll, enabled: !project.mainTrack.isEmpty),
-            actionTool("split", "Split", "scissors", enabled: !project.mainTrack.isEmpty) { [weak self] in self?.split() },
             panelTool("Reorder", "arrow.left.arrow.right", .reorder, enabled: project.mainTrack.count > 1),
         ]
     }
@@ -51,7 +51,7 @@ extension EditorModel {
             panelTool("Reverse", "backward", .reverse, enabled: !isPhoto),
             actionTool("freeze", "Freeze frame", "snowflake") { [weak self] in self?.freezeFrame() },
             panelTool("Crop", "crop.rotate", .crop),
-            actionTool("fit", clip?.visual.fit == .fit ? "Fill" : "Fit", clip?.visual.fit == .fit ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left") { [weak self] in self?.toggleFit() },
+            actionTool("fit", clip?.visual.fit == .fit ? "Fill frame" : "Fit frame", clip?.visual.fit == .fit ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left") { [weak self] in self?.toggleFit() },
             panelTool("Adjust", "slider.horizontal.3", .adjust),
             panelTool("Looks", "camera.filters", .looks),
             panelTool("LUT", "cube", .lut),

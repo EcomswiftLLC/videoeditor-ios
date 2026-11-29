@@ -79,6 +79,8 @@ private struct DebugHome: View {
         .task {
             DebugProjects.reset(library)
             ready = true
+            // Builds without sample footage: make the test clips now, so the editor screens that follow open quickly.
+            if !SampleProject.isAvailable { await DebugProjects.warmTestMedia() }
         }
     }
 }
@@ -143,12 +145,25 @@ enum DebugProjects {
         return p
     }
 
+    static var testMediaFolder: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("MontaraDebugMedia", isDirectory: true)
+    }
+
+    static func warmTestMedia() async {
+        let dir = testMediaFolder
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for i in 0..<3 {
+            let url = dir.appendingPathComponent("test-clip-\(i).mov")
+            if !FileManager.default.fileExists(atPath: url.path) { try? await TestMediaWriter.writeClip(to: url, index: i) }
+        }
+    }
+
     /// A project made of clearly labelled generated clips ("Test clip (debug build)") with the same structure as the sample.
     @MainActor
     static func makeTestProject(in library: ProjectLibrary, name: String? = nil, aspect: AspectRatio? = nil) async throws -> Project {
         var p = try library.create(name: name ?? "Test project (debug build)", aspect: aspect ?? .portrait9x16)
         let store = library.store
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("MontaraDebugMedia", isDirectory: true)
+        let dir = testMediaFolder
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         var videos: [MediaAsset] = []
         for i in 0..<3 {
@@ -206,8 +221,9 @@ enum DebugProjects {
 
 /// Generated media for debug builds: every frame says "Test clip (debug build)".
 enum TestMediaWriter {
-    static func writeClip(to url: URL, index: Int, width: Int = 540, height: Int = 960, seconds: Double = 4, fps: Int32 = 30) async throws {
-        try? FileManager.default.removeItem(at: url)
+    static func writeClip(to target: URL, index: Int, width: Int = 540, height: Int = 960, seconds: Double = 4, fps: Int32 = 30) async throws {
+        // Written under a temporary name first, so a clip cut short by the app closing is never reused.
+        let url = target.deletingLastPathComponent().appendingPathComponent(".partial-\(UUID().uuidString).mov")
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [
             AVVideoCodecKey: AVVideoCodecType.h264,
@@ -260,6 +276,8 @@ enum TestMediaWriter {
         writer.endSession(atSourceTime: CMTime(value: CMTimeValue(count), timescale: fps))
         await writer.finishWriting()
         guard writer.status == .completed else { throw MTEngineError.copyFailed(url.lastPathComponent) }
+        try? FileManager.default.removeItem(at: target)
+        try FileManager.default.moveItem(at: url, to: target)
     }
 
     private static func labelImage(_ text: String, width: Int) -> CGImage? {

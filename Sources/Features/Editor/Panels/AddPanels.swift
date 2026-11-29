@@ -250,12 +250,12 @@ struct CaptionsPanel: View {
                     Button {
                         model.generateCaptions()
                     } label: {
-                        Label(model.project.captionCount > 0 ? "Make captions again" : "Generate captions", systemImage: "captions.bubble")
+                        Label("Generate captions", systemImage: "captions.bubble")
                     }
                     .buttonStyle(.mtPrimaryWide)
                     .disabled(model.project.mainTrack.isEmpty && model.project.audio.isEmpty)
                     if model.project.captionCount > 0 {
-                        PanelNote(text: "Making captions again replaces the current ones.")
+                        PanelNote(text: "Generating replaces the captions you have now.")
                     }
                 case .some(let other):
                     PanelNote(text: other.message ?? "Auto captions are not available on this device.")
