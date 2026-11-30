@@ -102,8 +102,9 @@ private struct EditorCompactLayout: View {
     let close: () -> Void
 
     var body: some View {
-        // The preview keeps at least about 42 % of the height; the drawer content scrolls.
-        let drawerHeight = min(340, max(190, size.height * 0.58 - 236))
+        // The preview keeps at least about 42 % of the height; the drawer content scrolls. On a 4.7-inch iPhone the drawer
+        // keeps 214 pt so a panel shows more than one row of choices.
+        let drawerHeight = min(340, max(214, size.height * 0.58 - 236))
         VStack(spacing: 0) {
             EditorTopBar(model: model, close: close)
             PreviewStage(model: model, playback: model.playback)

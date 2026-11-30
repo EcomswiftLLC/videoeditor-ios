@@ -12,6 +12,7 @@ struct ExportView: View {
     @StateObject private var exporter = ExportController()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var saveState: SaveState = .idle
     @State private var poster: UIImage?
     @State private var keepingAwake = false
@@ -107,7 +108,15 @@ struct ExportView: View {
 
     @ViewBuilder private var settings: some View {
         header(title: "Export video", subtitle: "Made on this device, with no watermark.")
-        posterCard
+        if shortHeight {
+            // iPhone in landscape: one line instead of the poster card, so the settings start above the fold.
+            Text("\(project.name), \(TimeMath.format(project.duration)) long, \(project.canvas.aspect.title)")
+                .font(MT.Font.callout)
+                .foregroundStyle(MT.Palette.pearl)
+                .lineLimit(2)
+        } else {
+            posterCard
+        }
         if exporter.phase == .cancelled {
             Text("The export was canceled. Nothing was saved.")
                 .font(MT.Font.callout)
@@ -161,17 +170,19 @@ struct ExportView: View {
     /// Export video stays pinned under the settings, so it is on screen on every device and orientation (a short
     /// iPad sheet in landscape used to hide it below the fold).
     private var exportBar: some View {
-        VStack(alignment: .leading, spacing: MT.Space.s) {
-            Button {
-                startExport()
-            } label: {
-                Label("Export video", systemImage: "square.and.arrow.up")
+        Group {
+            if shortHeight {
+                // iPhone in landscape: note and button side by side, so the bar takes one row of the short screen.
+                HStack(alignment: .center, spacing: MT.Space.m) {
+                    adNote.frame(maxWidth: .infinity, alignment: .leading)
+                    exportButton.buttonStyle(.mtPrimary)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: MT.Space.s) {
+                    exportButton.buttonStyle(.mtPrimaryWide)
+                    adNote
+                }
             }
-            .buttonStyle(.mtPrimaryWide)
-            Text("Montara is free. A short ad may play before your export starts.")
-                .font(MT.Font.caption)
-                .foregroundStyle(MT.Palette.mist)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, MT.Space.m)
         .padding(.top, MT.Space.s)
@@ -181,6 +192,23 @@ struct ExportView: View {
         .background(MT.Palette.ink.opacity(0.97).ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { MTHairline() }
     }
+
+    private var exportButton: some View {
+        Button {
+            startExport()
+        } label: {
+            Label("Export video", systemImage: "square.and.arrow.up")
+        }
+    }
+
+    private var adNote: some View {
+        Text("Montara is free. A short ad may play before your export starts.")
+            .font(MT.Font.caption)
+            .foregroundStyle(MT.Palette.mist)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var shortHeight: Bool { verticalSizeClass == .compact }
 
     private var showsExportBar: Bool { exporter.phase == .idle || exporter.phase == .cancelled }
 

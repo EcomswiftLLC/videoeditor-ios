@@ -137,9 +137,13 @@ class QAUITestCase: XCTestCase {
     func button(_ label: String, prefix: Bool = false) -> XCUIElement {
         let p = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
         let matches = app.buttons.matching(p)
-        // Skip zero-size matches: the editor's hidden keyboard-shortcut buttons share labels ("Export video").
+        // Several matches: the editor's hidden keyboard-shortcut buttons share labels ("Export video", "Next frame").
+        // Prefer the one that can be tapped, then any that has a size and sits in the window.
         if matches.count > 1 {
-            for b in matches.allElementsBoundByIndex where b.exists && b.frame.width > 1 && b.frame.height > 1 { return b }
+            let all = matches.allElementsBoundByIndex
+            for b in all where onScreen(b) { return b }
+            for b in all where inWindow(b) && b.frame.width > 1 && b.frame.height > 1 { return b }
+            for b in all where b.exists && b.frame.width > 1 && b.frame.height > 1 { return b }
         }
         let b = matches.firstMatch
         return b.exists ? b : element(label, prefix: prefix)
@@ -193,18 +197,27 @@ class QAUITestCase: XCTestCase {
     /// One scroll step toward an element: along the scroll view's long axis, forward first and back after six tries.
     func scrollToward(_ e: XCUIElement, in scroller: XCUIElement, attempt: Int) {
         let sf = scroller.frame
-        let horizontal = sf.width > sf.height * 1.6
+        // Only clearly wide strips count as horizontal: a short drawer or a landscape inspector is still vertical.
+        let horizontal = sf.width > sf.height * 3
         // Reading the frame of an element that does not exist (yet) fails the test, so only when it exists.
         let f = e.exists ? e.frame : .zero
         let known = f.minX.isFinite && f.minY.isFinite && f.width > 0 && f.height > 0
-        if horizontal {
-            if known && f.maxX <= sf.minX + 4 { scroller.swipeRight() }
-            else if known && f.minX >= sf.maxX - 4 { scroller.swipeLeft() }
-            else if attempt < 6 { scroller.swipeLeft() } else { scroller.swipeRight() }
-        } else {
-            if known && f.maxY <= sf.minY + 4 { scroller.swipeDown() }
-            else if known && f.minY >= sf.maxY - 4 { scroller.swipeUp() }
-            else if attempt < 6 { scroller.swipeUp() } else { scroller.swipeDown() }
+        // Where the element is known, scroll straight toward it (either axis: the timeline scrolls both ways).
+        if known && f.minY >= sf.maxY - 4 { scroller.swipeUp(); return }
+        if known && f.maxY <= sf.minY + 4 { scroller.swipeDown(); return }
+        if known && f.minX >= sf.maxX - 4 { scroller.swipeLeft(); return }
+        if known && f.maxX <= sf.minX + 4 { scroller.swipeRight(); return }
+        if known && f.maxY > sf.maxY { scroller.swipeUp(); return }
+        if known && f.minY < sf.minY { scroller.swipeDown(); return }
+        // Not known yet (a lazy cell that does not exist): the long axis forward first, then the other axis, then back.
+        // The aspect alone can mislead (a short vertical drawer on a small iPhone is wider than it is tall).
+        let forward: [() -> Void] = horizontal ? [scroller.swipeLeft, scroller.swipeUp] : [scroller.swipeUp, scroller.swipeLeft]
+        let back: [() -> Void] = horizontal ? [scroller.swipeRight, scroller.swipeDown] : [scroller.swipeDown, scroller.swipeRight]
+        switch attempt % 14 {
+        case 0..<4: forward[0]()
+        case 4..<7: forward[1]()
+        case 7..<11: back[0]()
+        default: back[1]()
         }
     }
 
@@ -237,8 +250,31 @@ class QAUITestCase: XCTestCase {
     func selectRibbon(_ prefix: String, file: StaticString = #filePath, line: UInt = #line) {
         let r = element(prefix, prefix: true)
         XCTAssertTrue(r.waitForExistence(timeout: 10), "no timeline item \(prefix)", file: file, line: line)
-        if onScreen(r) { r.tap() } else { r.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        let ribbon = button(prefix, prefix: true)
+        if onScreen(ribbon) {
+            ribbon.tap()
+        } else if let point = visiblePoint(of: ribbon, label: prefix) {
+            // A long ribbon whose middle is off screen: tap the part that shows (scrolling sideways would move the
+            // playhead, which later steps rely on).
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
+        } else {
+            // Not showing at all (a lower lane): scroll the timeline toward it.
+            tap(prefix, prefix: true, file: file, line: line)
+            return
+        }
         pause(0.5)
+    }
+
+    /// The centre of the part of an element that shows inside the scroll view holding it, if any of it does.
+    func visiblePoint(of e: XCUIElement, label: String) -> CGPoint? {
+        guard e.exists else { return nil }
+        let f = e.frame
+        guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0 else { return nil }
+        let holder = app.scrollViews.containing(NSPredicate(format: "label BEGINSWITH %@", label)).allElementsBoundByIndex.last
+        let area = (holder?.frame ?? app.windows.firstMatch.frame).intersection(app.windows.firstMatch.frame).insetBy(dx: 6, dy: 4)
+        let shown = f.intersection(area)
+        guard !shown.isNull, shown.width >= 12, shown.height >= 12 else { return nil }
+        return CGPoint(x: shown.midX, y: shown.midY)
     }
 
     func closePanel() {
@@ -648,7 +684,7 @@ final class FeatureUITests: QAUITestCase {
         // The system picker: pick the first two items and add them.
         answerSystemAlert(timeout: 2)
         // The picker's own photo and video cells (not the app's icons behind it).
-        let images = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH 'Video' OR label BEGINSWITH 'Live Photo'"))
+        let images = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '"))
         if images.firstMatch.waitForExistence(timeout: 45) {
             images.element(boundBy: 0).tap()
             if images.count > 1 { images.element(boundBy: 1).tap() }
