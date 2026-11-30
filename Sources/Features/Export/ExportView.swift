@@ -66,7 +66,7 @@ struct ExportView: View {
         case .exporting: return "exporting"
         case .finished: return "finished"
         case .failed: return "failed"
-        case .cancelled: return "cancelled"
+        case .cancelled: return "canceled"
         }
     }
     #endif
@@ -106,7 +106,7 @@ struct ExportView: View {
         header(title: "Export video", subtitle: "Made on this device, with no watermark.")
         posterCard
         if exporter.phase == .cancelled {
-            Text("The export was cancelled. Nothing was saved.")
+            Text("The export was canceled. Nothing was saved.")
                 .font(MT.Font.callout)
                 .foregroundStyle(MT.Palette.mist)
         }

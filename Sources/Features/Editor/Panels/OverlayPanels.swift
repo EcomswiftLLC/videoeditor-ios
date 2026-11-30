@@ -47,7 +47,7 @@ struct AnimationPanel: View {
             if let placement, let local {
                 let tr = placement.transform(at: local)
                 PanelNote(text: count == 0
-                          ? "Position, size, rotation and opacity. Add a keyframe, move the playhead, then change them to animate. Positions are percent of the frame, 50 % is the centre."
+                          ? "Position, size, rotation and opacity. Add a keyframe, move the playhead, then change them to animate. Positions are percent of the frame, 50 % is the center."
                           : "Changes you make now set a keyframe at the playhead.")
                 PanelActionButton(title: model.keyframeAtPlayhead ? "Remove keyframe at playhead" : "Add keyframe at playhead",
                                   symbol: model.keyframeAtPlayhead ? "diamond.fill" : "diamond") { model.toggleKeyframe() }
@@ -176,8 +176,8 @@ struct TextStylePanel: View {
             FontPicker(selected: style.fontID) { id in model.editTextStyle("Font") { $0.fontID = id } }
             ValueSlider(title: "Size", value: binding(\.size, "Text size"), range: 0.02...0.2,
                         format: { "\(Int(($0 * 1000).rounded()) / 10) %" }, onEnd: model.endContinuousEdit)
-            PanelSection(title: "Colour") {
-                SwatchRow(selected: style.color, allowsOpacity: true, title: "Text colour") { c in model.editTextStyle("Text colour") { $0.color = c } }
+            PanelSection(title: "Color") {
+                SwatchRow(selected: style.color, allowsOpacity: true, title: "Text color") { c in model.editTextStyle("Text color") { $0.color = c } }
             }
             alignmentRow
             backgroundSection
@@ -185,7 +185,7 @@ struct TextStylePanel: View {
                 ValueSlider(title: "Outline width", value: binding(\.strokeWidth, "Outline"), range: 0...12,
                             format: { String(format: "%.0f", $0) }, onEnd: model.endContinuousEdit)
                 if style.strokeWidth > 0 {
-                    SwatchRow(selected: style.strokeColor, title: "Outline colour") { c in model.editTextStyle("Outline colour") { $0.strokeColor = c } }
+                    SwatchRow(selected: style.strokeColor, title: "Outline color") { c in model.editTextStyle("Outline color") { $0.strokeColor = c } }
                 }
             }
             PanelSection(title: "Spacing") {
@@ -229,7 +229,7 @@ struct TextStylePanel: View {
         PanelSection(title: "Alignment") {
             HStack(spacing: MT.Space.s) {
                 alignButton(.leading, "text.alignleft", "Align left")
-                alignButton(.center, "text.aligncenter", "Centre")
+                alignButton(.center, "text.aligncenter", "Center")
                 alignButton(.trailing, "text.alignright", "Align right")
             }
         }
@@ -250,8 +250,8 @@ struct TextStylePanel: View {
                 }
             }
             if style.background != .none {
-                SwatchRow(selected: style.backgroundColor, allowsOpacity: true, title: "Background colour") { c in
-                    model.editTextStyle("Background colour") { $0.backgroundColor = c }
+                SwatchRow(selected: style.backgroundColor, allowsOpacity: true, title: "Background color") { c in
+                    model.editTextStyle("Background color") { $0.backgroundColor = c }
                 }
             }
         }

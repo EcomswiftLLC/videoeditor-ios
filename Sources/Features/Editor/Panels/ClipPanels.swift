@@ -286,7 +286,7 @@ struct LUTPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: MT.Space.m) {
-            PanelNote(text: "Import a colour lookup table (.cube) from Files. It is copied into this project.")
+            PanelNote(text: "Import a color lookup table (.cube) from Files. It is copied into this project.")
             Button {
                 showImporter = true
             } label: {
@@ -338,14 +338,14 @@ struct ChromaPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: MT.Space.m) {
             if let c = model.selectedClip {
-                PanelToggle(title: "Remove a background colour", isOn: Binding(get: { c.visual.chromaKey != nil },
+                PanelToggle(title: "Remove a background color", isOn: Binding(get: { c.visual.chromaKey != nil },
                                                                                set: { v in model.editClip("Chroma key") { $0.visual.chromaKey = v ? ChromaKey() : nil } }))
                 if let key = c.visual.chromaKey {
-                    PanelSection(title: "Key colour") {
+                    PanelSection(title: "Key color") {
                         HStack(spacing: MT.Space.s) {
                             MTChip(title: "Green", selected: key.color.sameColour(.chromaGreen)) { updateKey { $0.color = .chromaGreen } }
                             MTChip(title: "Blue", selected: key.color.sameColour(.chromaBlue)) { updateKey { $0.color = .chromaBlue } }
-                            ColorPicker("Custom key colour", selection: Binding(get: { key.color.color }, set: { v in updateKey { $0.color = RGBA(v) } }), supportsOpacity: false)
+                            ColorPicker("Custom key color", selection: Binding(get: { key.color.color }, set: { v in updateKey { $0.color = RGBA(v) } }), supportsOpacity: false)
                                 .labelsHidden()
                                 .frame(width: 44, height: 44)
                         }
@@ -360,7 +360,7 @@ struct ChromaPanel: View {
     }
 
     private func updateKey(_ change: (inout ChromaKey) -> Void) {
-        model.editClip("Key colour") { c in
+        model.editClip("Key color") { c in
             if var k = c.visual.chromaKey {
                 change(&k)
                 c.visual.chromaKey = k

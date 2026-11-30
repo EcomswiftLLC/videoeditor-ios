@@ -210,10 +210,10 @@ struct StickerPanel: View {
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
-            PanelSection(title: "Main colour") {
+            PanelSection(title: "Main color") {
                 SwatchRow(selected: current?.color ?? color) { picked in
                     if current != nil {
-                        model.editOverlay("Sticker colour") { item in
+                        model.editOverlay("Sticker color") { item in
                             if case .sticker(var s) = item.content { s.color = picked; item.content = .sticker(s) }
                         }
                     } else {
@@ -221,10 +221,10 @@ struct StickerPanel: View {
                     }
                 }
             }
-            PanelSection(title: "Second colour") {
-                SwatchRow(selected: current?.secondaryColor ?? secondary, title: "Second colour") { picked in
+            PanelSection(title: "Second color") {
+                SwatchRow(selected: current?.secondaryColor ?? secondary, title: "Second color") { picked in
                     if current != nil {
-                        model.editOverlay("Sticker colour") { item in
+                        model.editOverlay("Sticker color") { item in
                             if case .sticker(var s) = item.content { s.secondaryColor = picked; item.content = .sticker(s) }
                         }
                     } else {
@@ -294,7 +294,7 @@ struct CanvasPanel: View {
                 MTChip(title: "Blurred footage", systemImage: "drop", selected: model.project.canvas.background.isBlur) {
                     model.setBackground(.blur)
                 }
-                SwatchRow(selected: backgroundColor, title: "Background colour") { model.setBackground(.color($0)) }
+                SwatchRow(selected: backgroundColor, title: "Background color") { model.setBackground(.color($0)) }
                 PanelNote(text: "Shows where a clip does not fill the frame, for example a wide video in a tall frame.")
             }
         }

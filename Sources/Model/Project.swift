@@ -435,8 +435,8 @@ enum BlendMode: String, Codable, CaseIterable, Identifiable {
         case .darken: return "Darken"
         case .lighten: return "Lighten"
         case .difference: return "Difference"
-        case .colorDodge: return "Colour dodge"
-        case .colorBurn: return "Colour burn"
+        case .colorDodge: return "Color dodge"
+        case .colorBurn: return "Color burn"
         case .add: return "Add"
         }
     }

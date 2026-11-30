@@ -4,16 +4,16 @@ A REAL TIMELINE
 - Split, trim, duplicate, reorder and delete clips, then step through frame by frame
 - A main track plus overlay lanes for video, photos, text and stickers, and separate lanes for music, sound and voiceover
 - Undo and redo every step, and your project saves itself as you edit
-- Formats for every screen: 9:16, 1:1, 4:5, 16:9 and 21:9, with a colour or blurred background
+- Formats for every screen: 9:16, 1:1, 4:5, 16:9 and 21:9, with a color or blurred background
 
 PICTURE IN PICTURE AND KEYFRAMES
 - Place videos and photos on top of each other, then move, scale, rotate and fade them
 - Animate any of it with keyframes and easing
-- Blend modes and a green screen (chroma key) tool to remove a background colour
+- Blend modes and a green screen (chroma key) tool to remove a background color
 - Crop, rotate and flip any clip
 
 TITLES, STICKERS AND CAPTIONS
-- Text with bundled open-licence fonts, outlines, shadows, boxes and pills
+- Text with bundled open-license fonts, outlines, shadows, boxes and pills
 - Entrance and exit animations such as rise, pop, typewriter and word by word
 - Original shape stickers: arrows, bubbles, hearts, sparkles and more
 - Auto captions turn the speech in your video into timed text on your device, when your device supports on-device recognition for your language. Edit the words, then style every caption at once

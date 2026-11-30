@@ -60,13 +60,13 @@ enum LUTLoader {
                 continue
             }
             let nums = line.split(whereSeparator: { $0 == " " || $0 == "\t" }).compactMap { Float($0) }
-            guard nums.count == 3 else { throw MTEngineError.lutInvalid("a colour line does not have three numbers.") }
-            guard size > 0 else { throw MTEngineError.lutInvalid("colour values come before LUT_3D_SIZE.") }
+            guard nums.count == 3 else { throw MTEngineError.lutInvalid("a color line does not have three numbers.") }
+            guard size > 0 else { throw MTEngineError.lutInvalid("color values come before LUT_3D_SIZE.") }
             values.append(nums[0]); values.append(nums[1]); values.append(nums[2]); values.append(1)
         }
         guard size > 0 else { throw MTEngineError.lutInvalid("it has no LUT_3D_SIZE line.") }
         guard values.count / 4 == expected else {
-            throw MTEngineError.lutInvalid("it has \(values.count / 4) colour values but \(expected) were expected.")
+            throw MTEngineError.lutInvalid("it has \(values.count / 4) color values but \(expected) were expected.")
         }
         guard zip(domainMax, domainMin).allSatisfy({ $0 > $1 }) else { throw MTEngineError.lutInvalid("DOMAIN_MAX must be larger than DOMAIN_MIN.") }
         // DOMAIN_MIN/MAX describe the INPUT range; output values are used as written. The renderer maps input colours

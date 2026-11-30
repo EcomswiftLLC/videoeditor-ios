@@ -65,7 +65,7 @@ enum MTEngineError: LocalizedError, Equatable {
         case .exportFailed(let detail):
             return "The export did not finish. \(detail)"
         case .exportCancelled:
-            return "The export was cancelled."
+            return "The export was canceled."
         case .exportStoppedInBackground:
             return "The export stopped because Montara left the screen. iOS does not let apps render video in the background, so keep Montara open while it exports, then try again."
         case .exportUnavailable(let detail):
@@ -77,7 +77,7 @@ enum MTEngineError: LocalizedError, Equatable {
         case .reverseFailed(let detail):
             return "The reversed copy could not be made. \(detail)"
         case .reverseCancelled:
-            return "Reversing was cancelled."
+            return "Reversing was canceled."
         case .frameGrabFailed:
             return "The frame at the playhead could not be captured. Move the playhead a little and try again."
         case .lutInvalid(let detail):

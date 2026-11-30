@@ -244,7 +244,7 @@ final class FeatureUITests: QAUITestCase {
         if licences.exists {
             licences.tap()
             pause(1)
-            shot("licences")
+            shot("licenses")
             let back = app.navigationBars.buttons.firstMatch
             if back.exists { back.tap(); pause(0.5) }
         }

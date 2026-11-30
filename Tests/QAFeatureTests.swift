@@ -554,7 +554,7 @@ final class QAFeatureTests: XCTestCase {
         let exported = try await ExportInspector.frame(ExportInspector.generator(url), at: 1)
         QAReport.save(exported, name: "hdr-exported", in: self)
         let exportDiff = Self.gridDiff(Self.grid(exported), Self.grid(sdrImage))
-        XCTAssertLessThan(exportDiff, 0.15, "exported HDR footage keeps its colours")
+        XCTAssertLessThan(exportDiff, 0.15, "exported HDR footage keeps its colors")
 
         // Reverse an HDR clip: the reversed picture must match the forward one (audit item: colour loss).
         let revURL = TestMedia.tempDir().appendingPathComponent("hdr-reversed.mov")
@@ -567,7 +567,7 @@ final class QAFeatureTests: XCTestCase {
         let backward = try await Self.render(rp, store: store, at: rp.duration - 0.5)
         QAReport.save(backward, name: "hdr-reversed", in: self)
         let revDiff = Self.gridDiff(Self.grid(forward), Self.grid(backward))
-        XCTAssertLessThan(revDiff, 0.06, "a reversed HDR clip keeps its colours")
+        XCTAssertLessThan(revDiff, 0.06, "a reversed HDR clip keeps its colors")
         QAReport.record("hdr", ["previewDiff": diff, "exportDiff": exportDiff, "reverseDiff": revDiff, "transfer": facts.transfer,
                                 "hdrMean": [hdrMean.r, hdrMean.g, hdrMean.b], "sdrMean": [sdrMean.r, sdrMean.g, sdrMean.b]])
     }

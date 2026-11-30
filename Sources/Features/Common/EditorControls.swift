@@ -96,7 +96,7 @@ struct ValueSlider: View {
 struct SwatchRow: View {
     let selected: RGBA
     var allowsOpacity: Bool = false
-    var title: String = "Colour"
+    var title: String = "Color"
     let onPick: (RGBA) -> Void
 
     var body: some View {

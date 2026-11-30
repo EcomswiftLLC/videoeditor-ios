@@ -14,7 +14,7 @@ for SCREEN in $SCREENS; do
   xcrun simctl io "$DEST" screenshot "shots/$SCREEN.png" || true
 done
 # A clean status bar (9:41, full battery and signal), as on the store listing.
-xcrun simctl status_bar "$DEST" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
+xcrun simctl status_bar "$DEST" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 || true
 for SHOT in $STORE_SHOTS; do
   xcrun simctl terminate "$DEST" "$BUNDLE_ID" || true
   xcrun simctl launch "$DEST" "$BUNDLE_ID" -mtNoAds YES -mtScreen "shot-$SHOT" || true

@@ -449,7 +449,8 @@ private struct TrimHandle: View {
         }
         .frame(width: 28)
         .frame(maxHeight: .infinity)
-        .contentShape(Rectangle())
+        // 28 pt visible, 44 pt to touch (Apple's minimum target): the hit area reaches 8 pt past each side.
+        .contentShape(Rectangle().inset(by: -8))
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .global)
                 .onChanged { v in

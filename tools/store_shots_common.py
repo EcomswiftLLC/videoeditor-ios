@@ -10,7 +10,7 @@ Copy rules: describe only features that ship (docs/ENGINE-API.md, Sources/Model)
 ("where your device supports it"); no ratings, no competitor names, no "AI".
 Typeface: Bricolage Grotesque SemiBold (Sources/Resources/Fonts, SIL Open Font License 1.1).
 Palette (docs/DESIGN.md): ink #0E0F1C, deep #171929, pearl #F2F1FA, mist #A9ABC6, iris #B4A6FF, champagne #F4D9A8 (time
-only: here the playhead mark beside each capture).
+only; not used on the slides).
 """
 import sys
 from pathlib import Path
@@ -32,12 +32,12 @@ CHAMPAGNE = (244, 217, 168)
 # (capture name, headline, supporting line), in slide order.
 SLIDES = [
     ("editor", "Edit on a real timeline", "Video, overlays, text and audio, each on its own lane."),
-    ("timeline", "Split, trim and arrange", "Undo any step and move through your edit frame by frame."),
+    ("timeline", "Split, trim and arrange", "Undo any step and scrub to the exact frame."),
     ("pip", "Picture in picture, keyframed", "Move, scale, rotate and fade any layer over time."),
-    ("text", "Titles that move", "Open-licence fonts with entrance and exit animations."),
-    ("color", "Colour, looks and LUTs", "Original looks, fine adjustments and your own .cube files."),
+    ("text", "Titles that move", "Open-license fonts with entrance and exit animations."),
+    ("color", "Color, looks and LUTs", "Original looks, fine adjustments and your own .cube files."),
     ("transitions", "Smooth transitions", "Dissolves, slides, wipes, zooms and more between clips."),
-    ("captions", "Captions from your speech", "Made on your device, for languages it supports."),
+    ("captions", "Captions from your speech", "Made on your device, in supported languages."),
     ("audio", "Music, voiceover, beats", "Record a voiceover and cut on the beat markers."),
     ("export", "Export up to 4K, no watermark", "4K where your device supports it. One short ad per export."),
     ("home", "Your projects, autosaved", "Free, no account, and your videos stay on your device."),
@@ -156,10 +156,7 @@ def make_slide(W, H, shot_path, headline, caption, opts, brand=False, fit=False)
                                           opts["radius"] + 3, outline=PEARL + (54,), width=3)
     canvas.paste(rim, (0, 0), rim)
     canvas.paste(framed, (x, top), framed)
-    # the champagne playhead beside the capture's upper-right corner
-    px = x + sw + opts["mark_off"]
-    if px + opts["mark_cap"] < W - 8:
-        playhead(ImageDraw.Draw(canvas), px, top - opts["mark_cap"], top + opts["mark_len"], opts["mark_w"], opts["mark_cap"], CHAMPAGNE)
+    # No mark beside the capture: a floating line read as a stray artifact in review (design critique, QA pass).
     return canvas
 
 

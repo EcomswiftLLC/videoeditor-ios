@@ -41,7 +41,7 @@ struct SettingsView: View {
                         NavigationLink {
                             LicensesView()
                         } label: {
-                            MTRow(title: "Open-source and font licences", symbol: "doc.text")
+                            MTRow(title: "Open-source and font licenses", symbol: "doc.text")
                         }
                         .buttonStyle(.plain)
                         MTHairline()
@@ -113,7 +113,7 @@ struct LicensesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: MT.Space.l) {
-                MTHeader(title: "Licences", subtitle: "Montara is built with these fonts, libraries and sample clips. Thank you to their authors.", size: 28)
+                MTHeader(title: "Licenses", subtitle: "Montara is built with these fonts, libraries and sample clips. Thank you to their authors.", size: 28)
                     .padding(.top, MT.Space.s)
                 if !fonts.isEmpty {
                     card(title: "Fonts") {
@@ -128,7 +128,7 @@ struct LicensesView: View {
                         Text("These fonts are used under the SIL Open Font License, Version 1.1. They may be used, studied, modified and redistributed freely, as long as they are not sold by themselves.")
                             .font(MT.Font.caption).foregroundStyle(MT.Palette.mist).fixedSize(horizontal: false, vertical: true)
                         if let oflText {
-                            DisclosureGroup("Full licence text") {
+                            DisclosureGroup("Full license text") {
                                 Text(oflText).font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .textSelection(.enabled)
