@@ -74,23 +74,14 @@ enum MT {
     }
 
     enum Font {
-        /// Sizes follow the person's text size setting, capped so a headline never outgrows the screen.
-        private static func scaled(_ size: CGFloat, _ style: UIFont.TextStyle, cap: CGFloat) -> CGFloat {
-            min(UIFontMetrics(forTextStyle: style).scaledValue(for: size), size * cap)
-        }
-        /// SF Pro Display semibold (tracking -0.8 via `mtDisplay`).
-        static func display(_ size: CGFloat = 34) -> SwiftUI.Font {
-            let s = scaled(size, .largeTitle, cap: 1.5)
+        /// Display face at an already scaled size (`mtDisplay` does the scaling).
+        static func display(fixed s: CGFloat) -> SwiftUI.Font {
             if let name = displayEntry?.postScriptName { return .custom(name, fixedSize: s) }
             return .system(size: s, weight: .semibold)
         }
         /// Bricolage Grotesque (SIL OFL) when the build bundles it; the system font otherwise.
         static let displayEntry: FontEntry? = FontCatalog.bundled.first {
             $0.family.localizedCaseInsensitiveContains("Bricolage") && !$0.postScriptName.localizedCaseInsensitiveContains("Condensed")
-        }
-        /// SF Pro semibold (tracking -0.4 via `mtTitle`).
-        static func title(_ size: CGFloat = 22) -> SwiftUI.Font {
-            .system(size: scaled(size, .title2, cap: 1.6), weight: .semibold)
         }
         static let headline = SwiftUI.Font.system(.headline).weight(.semibold)
         static let body = SwiftUI.Font.system(.body)
@@ -132,11 +123,33 @@ extension View {
     }
 
     func mtDisplay(_ size: CGFloat = 34) -> some View {
-        font(MT.Font.display(size)).tracking(-0.8).foregroundStyle(MT.Palette.pearl)
+        modifier(MTScaledFont(kind: .display, size: size)).tracking(-0.8).foregroundStyle(MT.Palette.pearl)
     }
 
     func mtTitle(_ size: CGFloat = 22) -> some View {
-        font(MT.Font.title(size)).tracking(-0.4).foregroundStyle(MT.Palette.pearl)
+        modifier(MTScaledFont(kind: .title, size: size)).tracking(-0.4).foregroundStyle(MT.Palette.pearl)
+    }
+}
+
+/// Display and title type that follows the text size setting live, inside each screen's Dynamic Type limit.
+/// `@ScaledMetric` reads the SwiftUI environment, so a change in Settings (or the audit's size sweep) re-renders the
+/// heading at once; the cap keeps a headline from outgrowing the screen.
+struct MTScaledFont: ViewModifier {
+    enum Kind { case display, title }
+    let kind: Kind
+    let base: CGFloat
+    @ScaledMetric private var scaledSize: CGFloat
+
+    init(kind: Kind, size: CGFloat) {
+        self.kind = kind
+        self.base = size
+        _scaledSize = ScaledMetric(wrappedValue: size, relativeTo: kind == .display ? .largeTitle : .title2)
+    }
+
+    func body(content: Content) -> some View {
+        let s = min(scaledSize, base * (kind == .display ? 1.5 : 1.6))
+        let font: SwiftUI.Font = kind == .display ? MT.Font.display(fixed: s) : .system(size: s, weight: .semibold)
+        return content.font(font)
     }
 }
 

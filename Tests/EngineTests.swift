@@ -836,6 +836,8 @@ final class SecondAuditTests: XCTestCase {
     }
 
     func testPlaybackDoesNotTakeTheSessionWhileRecording() {
+        // Start from the recorder's category, as VoiceoverRecorder sets it (other tests may have left `.playback`).
+        try? AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
         AudioSessionManager.recordingStarted()
         XCTAssertTrue(AudioSessionManager.isRecording)
         AudioSessionManager.activatePlayback()

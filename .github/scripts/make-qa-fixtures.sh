@@ -59,17 +59,17 @@ ffmpeg -v error -y $(source_or_pattern golden30.mp4 1080 1920 30 8) -i "$MUSIC" 
 
 # HLG HDR (10-bit HEVC, BT.2020) and the same picture in SDR for colour comparisons.
 if ffmpeg -v error -y $(source_or_pattern golden30.mp4 1080 1920 30 8) -i "$MUSIC" -t 6 -map 0:v:0 -map 1:a:0 \
-  -vf "scale=1080:1920,zscale=tin=bt709:t=arib-std-b67:pin=bt709:p=bt2020:min=bt709:m=bt2020nc:rin=tv:r=tv,format=yuv420p10le" \
+  -vf "scale=1080:1920,zscale=tin=bt709:t=arib-std-b67:pin=bt709:p=bt2020:min=bt709:m=bt2020nc:rin=tv:r=tv,format=yuv420p10le,setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc" \
   -c:v libx265 -preset ultrafast -crf 22 -tag:v hvc1 -profile:v main10 \
   -x265-params "log-level=error:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc" \
   -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc $AUD "$OUT/hdr_hlg.mov"; then
   note "hdr_hlg.mov ok (zscale BT.709 -> HLG BT.2020 conversion)"
 else
   ffmpeg -v error -y $(source_or_pattern golden30.mp4 1080 1920 30 8) -i "$MUSIC" -t 6 -map 0:v:0 -map 1:a:0 \
-    -vf "scale=1080:1920,format=yuv420p10le" -c:v libx265 -preset ultrafast -crf 22 -tag:v hvc1 -profile:v main10 \
+    -vf "scale=1080:1920,format=yuv420p10le,setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc" -c:v libx265 -preset ultrafast -crf 22 -tag:v hvc1 -profile:v main10 \
     -x265-params "log-level=error:colorprim=bt2020:transfer=arib-std-b67:colormatrix=bt2020nc" \
     -color_primaries bt2020 -color_trc arib-std-b67 -colorspace bt2020nc $AUD "$OUT/hdr_hlg.mov" \
-    && note "hdr_hlg.mov ok (tags only: this ffmpeg has no zscale)"
+    && note "hdr_hlg.mov ok (HLG tags on the SDR picture: this ffmpeg has no zscale)"
 fi
 ffmpeg -v error -y $(source_or_pattern golden30.mp4 1080 1920 30 8) -t 6 -an -vf "scale=1080:1920,format=yuv420p" \
   -c:v libx264 -preset veryfast -crf 20 -color_primaries bt709 -color_trc bt709 -colorspace bt709 "$OUT/hdr_sdr_ref.mov" && note "hdr_sdr_ref.mov ok"

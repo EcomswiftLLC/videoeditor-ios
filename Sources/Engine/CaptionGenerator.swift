@@ -92,7 +92,8 @@ enum CaptionGenerator {
         let audioURL = try await exportAudio(project: project, store: store)
         defer { try? FileManager.default.removeItem(at: audioURL) }
         try Task.checkCancellation()
-        let words = try await recognize(audioURL, recognizer: recognizer)
+        let seconds = (try? await AVURLAsset(url: audioURL).load(.duration).seconds) ?? 0
+        let words = try await recognize(audioURL, recognizer: recognizer, stallTimeout: stallTimeout(forAudioSeconds: seconds))
         try Task.checkCancellation()
         let lines = makeLines(words: words)
         guard !lines.isEmpty else { throw MTEngineError.captionsNoSpeech }
@@ -156,7 +157,15 @@ enum CaptionGenerator {
         }
     }
 
-    static func recognize(_ url: URL, recognizer: SFSpeechRecognizer) async throws -> [TimedWord] {
+    /// How long recognition may run without an answer before Montara gives up and says so: on-device recognition is
+    /// faster than real time, so three times the sound's length (at least a minute) only trips when the speech service
+    /// has stalled (seen when its model is still installing). Without it the panel would wait on "Making captions" forever.
+    static func stallTimeout(forAudioSeconds seconds: Double) -> TimeInterval {
+        let s = seconds.isFinite && seconds > 0 ? seconds : 0
+        return max(60, s * 3)
+    }
+
+    static func recognize(_ url: URL, recognizer: SFSpeechRecognizer, stallTimeout: TimeInterval) async throws -> [TimedWord] {
         let request = SFSpeechURLRecognitionRequest(url: url)
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = false
@@ -182,6 +191,11 @@ enum CaptionGenerator {
                     }
                 }
                 once.set(task)
+                DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + stallTimeout) {
+                    guard once.claim() else { return }
+                    once.cancel()
+                    cont.resume(throwing: MTEngineError.captionsUnavailableNow)
+                }
             }
         } onCancel: {
             once.cancel()

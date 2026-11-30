@@ -151,4 +151,57 @@ final class QARegressionTests: XCTestCase {
         let saved = try library.load(m.project.id)
         XCTAssertEqual(saved.audio.count, 1, "the music added before Close is saved")
     }
+
+    /// A stalled speech service no longer leaves the captions panel on "Making captions" forever: recognition gives up
+    /// after three times the sound's length (at least a minute) with a plain "try again" message.
+    func testCaptionRecognitionHasAStallTimeout() {
+        XCTAssertEqual(CaptionGenerator.stallTimeout(forAudioSeconds: 5), 60)
+        XCTAssertEqual(CaptionGenerator.stallTimeout(forAudioSeconds: 120), 360)
+        XCTAssertEqual(CaptionGenerator.stallTimeout(forAudioSeconds: .nan), 60)
+        XCTAssertEqual(CaptionGenerator.stallTimeout(forAudioSeconds: -1), 60)
+        XCTAssertEqual(MTEngineError.captionsUnavailableNow.errorDescription, "Speech recognition is not available right now. Try again in a moment.")
+    }
+
+    /// Reversing keeps every frame on the source's own timing (4K HEVC footage used to lose about one frame in nine,
+    /// which made the reversed clip stutter and freeze for its last second).
+    func testReverseKeepsEveryFrame() async throws {
+        let src = TestMedia.tempDir().appendingPathComponent("ramp60.mov")
+        try await TestMedia.makeVideo(at: src, fps: 60, seconds: 2)
+        let out = TestMedia.tempDir().appendingPathComponent("reversed60.mov")
+        try await ReverseRenderer.reverse(source: src, to: out) { _ in }
+        let srcFrames = try Self.frameTimes(src), outFrames = try Self.frameTimes(out)
+        XCTAssertEqual(outFrames.count, srcFrames.count, "one reversed frame for every source frame")
+        XCTAssertEqual(outFrames.last ?? 0, srcFrames.last ?? 0, accuracy: 0.001, "the last frame keeps its time (no frozen ending)")
+    }
+
+    private static func frameTimes(_ url: URL) throws -> [Double] {
+        let asset = AVURLAsset(url: url)
+        let reader = try AVAssetReader(asset: asset)
+        guard let track = asset.tracks(withMediaType: .video).first else { return [] }
+        let output = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
+        reader.add(output)
+        reader.startReading()
+        var times: [Double] = []
+        while let sample = output.copyNextSampleBuffer() {
+            if CMSampleBufferGetNumSamples(sample) > 0 { times.append(CMSampleBufferGetPresentationTimeStamp(sample).seconds) }
+        }
+        return times.sorted()
+    }
+
+    /// 4K at 60 fps used to come out at 30 fps in H.264: it is made in HEVC, or H.264 at 30 fps when H.264 is the
+    /// person's latest choice or the device has no HEVC.
+    func testFourK60IsNeverHalvedSilently() {
+        let ask = ExportSettings(resolution: .p2160, fps: 60, codec: .h264)
+        let byFps = ExportCapabilities.supported(ask, keep: .fps, hevc: true, uhd: true)
+        XCTAssertEqual(byFps.codec, .hevc)
+        XCTAssertEqual(byFps.fps, 60)
+        let byCodec = ExportCapabilities.supported(ask, keep: .codec, hevc: true, uhd: true)
+        XCTAssertEqual(byCodec.codec, .h264)
+        XCTAssertEqual(byCodec.fps, 30)
+        let noHEVC = ExportCapabilities.supported(ask, keep: .fps, hevc: false, uhd: true)
+        XCTAssertEqual(noHEVC.codec, .h264)
+        XCTAssertEqual(noHEVC.fps, 30)
+        let hd = ExportCapabilities.supported(ExportSettings(resolution: .p1080, fps: 60, codec: .h264), keep: .fps, hevc: true, uhd: true)
+        XCTAssertEqual(hd, ExportSettings(resolution: .p1080, fps: 60, codec: .h264), "1080p 60 fps H.264 is unchanged")
+    }
 }

@@ -32,6 +32,9 @@ struct ExportView: View {
                 .padding(.bottom, MT.Space.xl)
                 .readableWidth(MT.Layout.narrow)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if showsExportBar { exportBar }
+            }
             .mtScreen()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -113,7 +116,7 @@ struct ExportView: View {
         PanelSection(title: "Resolution") {
             MTChipFlow {
                 ForEach(exporter.availableResolutions) { r in
-                    MTChip(title: r.title, selected: exporter.settings.resolution == r) { exporter.settings.resolution = r }
+                    MTChip(title: r.title, selected: exporter.settings.resolution == r) { exporter.choose(resolution: r) }
                 }
             }
             Text(pixelText)
@@ -123,19 +126,25 @@ struct ExportView: View {
         PanelSection(title: "Frame rate") {
             MTChipFlow {
                 ForEach(ExportSettings.frameRates, id: \.self) { fps in
-                    MTChip(title: "\(fps) fps", selected: exporter.settings.fps == fps) { exporter.settings.fps = fps }
+                    MTChip(title: "\(fps) fps", selected: exporter.settings.fps == fps) { exporter.choose(fps: fps) }
                 }
             }
         }
         PanelSection(title: "Format") {
             MTChipFlow {
                 ForEach(exporter.availableCodecs) { c in
-                    MTChip(title: c.title, selected: exporter.settings.codec == c) { exporter.settings.codec = c }
+                    MTChip(title: c.title, selected: exporter.settings.codec == c) { exporter.choose(codec: c) }
                 }
             }
             Text(exporter.settings.codec.detail)
                 .font(MT.Font.caption)
                 .foregroundStyle(MT.Palette.mist)
+            if exporter.settings.resolution == .p2160 && ExportCapabilities.fourK60NeedsHEVC {
+                Text("4K at 60 fps is saved as HEVC. H.264 at 4K uses 30 fps.")
+                    .font(MT.Font.caption)
+                    .foregroundStyle(MT.Palette.mist)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         if !missingMedia.isEmpty {
             MissingMediaNote(names: missingMedia)
@@ -147,17 +156,33 @@ struct ExportView: View {
         }
         .padding(.vertical, MT.Space.s)
         .accessibilityElement(children: .combine)
-        Button {
-            startExport()
-        } label: {
-            Label("Export video", systemImage: "square.and.arrow.up")
-        }
-        .buttonStyle(.mtPrimaryWide)
-        Text("Montara is free. A short ad may play before your export starts.")
-            .font(MT.Font.caption)
-            .foregroundStyle(MT.Palette.mist)
-            .fixedSize(horizontal: false, vertical: true)
     }
+
+    /// Export video stays pinned under the settings, so it is on screen on every device and orientation (a short
+    /// iPad sheet in landscape used to hide it below the fold).
+    private var exportBar: some View {
+        VStack(alignment: .leading, spacing: MT.Space.s) {
+            Button {
+                startExport()
+            } label: {
+                Label("Export video", systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.mtPrimaryWide)
+            Text("Montara is free. A short ad may play before your export starts.")
+                .font(MT.Font.caption)
+                .foregroundStyle(MT.Palette.mist)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, MT.Space.m)
+        .padding(.top, MT.Space.s)
+        .padding(.bottom, MT.Space.s)
+        .readableWidth(MT.Layout.narrow)
+        .frame(maxWidth: .infinity)
+        .background(MT.Palette.ink.opacity(0.97).ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { MTHairline() }
+    }
+
+    private var showsExportBar: Bool { exporter.phase == .idle || exporter.phase == .cancelled }
 
     private var pixelText: String {
         let size = project.canvas.aspect.renderSize(shortSide: exporter.settings.resolution.shortSide)

@@ -162,6 +162,14 @@ jobs:
           xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$UDID" -only-testing:"$ONLY" \
             -resultBundlePath qa-unit.xcresult -test-timeouts-enabled NO \
             | tee qa-unit.log | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|TEST |QA\|" | cut -c1-600 | tail -n 300
+      - name: Warm the simulator (first launch decodes and indexes the 4K footage)
+        if: always() && steps.decide.outputs.run == '1' && steps.decide.outputs.ui == '1'
+        run: |
+          APP=$(ls -d dd/Build/Products/Debug-iphonesimulator/Montara.app | head -1)
+          xcrun simctl install "$UDID" "$APP" || true
+          xcrun simctl launch "$UDID" "$BUNDLE_ID" -mtScreen qa-editor -mtFixtures "$FIX" -mt.hasOnboarded YES -mtNoAds YES || true
+          sleep 75
+          xcrun simctl terminate "$UDID" "$BUNDLE_ID" || true
       - name: UI tests (${{ matrix.orientation }})
         if: always() && steps.decide.outputs.run == '1' && steps.decide.outputs.ui == '1'
         env:

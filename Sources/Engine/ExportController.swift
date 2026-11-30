@@ -76,14 +76,25 @@ enum ExportCapabilities {
 
     static var codecs: [ExportSettings.Codec] { canUseHEVC ? [.h264, .hevc] : [.h264] }
 
-    /// Settings adjusted to what the device supports.
-    static func supported(_ s: ExportSettings) -> ExportSettings {
+    /// Which choice the person just made, so a conflicting one gives way to it.
+    enum Keep { case resolution, fps, codec }
+
+    /// Settings adjusted to what the device supports. An H.264 export at 4K comes out at 30 fps even when 60 is asked
+    /// for (QA found the file at half the frame rate), so 4K at 60 fps is made in HEVC; when the person has just picked
+    /// H.264, or the device has no HEVC, it stays H.264 at 30 fps instead.
+    static func supported(_ s: ExportSettings, keep: Keep = .fps, hevc: Bool = canUseHEVC, uhd: Bool = canExport4K) -> ExportSettings {
         var r = s
-        if r.resolution == .p2160 && !canExport4K { r.resolution = .p1080 }
-        if r.codec == .hevc && !canUseHEVC { r.codec = .h264 }
+        if r.resolution == .p2160 && !uhd { r.resolution = .p1080 }
+        if r.codec == .hevc && !hevc { r.codec = .h264 }
         if !ExportSettings.frameRates.contains(r.fps) { r.fps = 30 }
+        if r.resolution == .p2160 && r.fps > 30 && r.codec == .h264 {
+            if keep == .codec || !hevc { r.fps = 30 } else { r.codec = .hevc }
+        }
         return r
     }
+
+    /// True when 4K at 60 fps has to be made in HEVC (shown under Format).
+    static var fourK60NeedsHEVC: Bool { canExport4K && canUseHEVC }
 
     static var exportsFolder: URL {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first ?? URL(fileURLWithPath: NSTemporaryDirectory())
@@ -212,6 +223,21 @@ final class ExportController: ObservableObject {
     }
 
     var isRunning: Bool { phase == .preparing || phase == .exporting }
+
+    func choose(resolution: ExportSettings.Resolution) {
+        var s = settings; s.resolution = resolution
+        settings = ExportCapabilities.supported(s, keep: .resolution)
+    }
+
+    func choose(fps: Int) {
+        var s = settings; s.fps = fps
+        settings = ExportCapabilities.supported(s, keep: .fps)
+    }
+
+    func choose(codec: ExportSettings.Codec) {
+        var s = settings; s.codec = codec
+        settings = ExportCapabilities.supported(s, keep: .codec)
+    }
     var canUseHEVC: Bool { ExportCapabilities.canUseHEVC }
     var availableResolutions: [ExportSettings.Resolution] { ExportCapabilities.resolutions }
     var availableCodecs: [ExportSettings.Codec] { ExportCapabilities.codecs }

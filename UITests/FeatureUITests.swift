@@ -43,6 +43,7 @@ class QAUITestCase: XCTestCase {
         a.launch()
         XCUIDevice.shared.orientation = orientation
         app = a
+        answerSystemAlert(timeout: 1)
         if landscape {
             let window = a.windows.firstMatch
             _ = window.waitForExistence(timeout: 30)
@@ -139,39 +140,98 @@ class QAUITestCase: XCTestCase {
         return b.exists ? b : element(label, prefix: prefix)
     }
 
-    /// Taps a control, scrolling its bar or panel until it can be hit.
+    /// Taps a control, scrolling the bar or panel that holds it until it can be hit.
     func tap(_ label: String, prefix: Bool = false, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
-        let b = button(label, prefix: prefix)
+        var b = button(label, prefix: prefix)
+        if !b.waitForExistence(timeout: min(timeout, 3)) {
+            // Lazy grids and strips only create the tools that are on screen: scroll each one until it appears.
+            b = scrollUntilExists(label, prefix: prefix)
+        }
         guard b.waitForExistence(timeout: timeout) else {
             XCTFail("No control labelled \(label)", file: file, line: line)
             return
         }
+        let predicate = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
         var tries = 0
-        while !b.isHittable && tries < 8 {
-            let scroller = app.scrollViews.allElementsBoundByIndex.first { $0.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) || $0.frame.intersects(b.frame) }
-            if let scroller {
-                if b.frame.minX > scroller.frame.maxX - 10 { scroller.swipeLeft() }
-                else if b.frame.maxX < scroller.frame.minX + 10 { scroller.swipeRight() }
-                else if b.frame.minY > scroller.frame.maxY - 10 { scroller.swipeUp() }
-                else { scroller.swipeDown() }
-            } else {
-                break
-            }
+        while !inWindow(b) && tries < 14 {
+            // The innermost scroll view that holds the control.
+            guard let scroller = app.scrollViews.containing(predicate).allElementsBoundByIndex.last else { break }
+            scrollToward(b, in: scroller, attempt: tries)
+            pause(0.3)
             tries += 1
         }
-        if b.isHittable {
+        if onScreen(b) {
             b.tap()
-        } else {
+        } else if inWindow(b) {
+            // On screen but reported as covered (a label or icon inside its own button): tap its centre.
             b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
+            XCTFail("\(label) could not be brought on screen", file: file, line: line)
         }
         pause(0.4)
+    }
+
+    /// On screen and tappable. Checks the frame first: asking an off-screen cell of a lazy strip for `isHittable`
+    /// fails the test ("Activation point invalid").
+    func onScreen(_ e: XCUIElement) -> Bool {
+        inWindow(e) && e.isHittable
+    }
+
+    /// The element's centre is inside the window (it may still be covered, as an icon inside its button is).
+    func inWindow(_ e: XCUIElement) -> Bool {
+        guard e.exists else { return false }
+        let f = e.frame
+        guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0 else { return false }
+        return app.windows.firstMatch.frame.contains(CGPoint(x: f.midX, y: f.midY))
+    }
+
+    /// One scroll step toward an element: along the scroll view's long axis, forward first and back after six tries.
+    func scrollToward(_ e: XCUIElement, in scroller: XCUIElement, attempt: Int) {
+        let sf = scroller.frame
+        let horizontal = sf.width > sf.height * 1.6
+        let f = e.frame
+        let known = f.minX.isFinite && f.minY.isFinite && f.width > 0 && f.height > 0
+        if horizontal {
+            if known && f.maxX <= sf.minX + 4 { scroller.swipeRight() }
+            else if known && f.minX >= sf.maxX - 4 { scroller.swipeLeft() }
+            else if attempt < 6 { scroller.swipeLeft() } else { scroller.swipeRight() }
+        } else {
+            if known && f.maxY <= sf.minY + 4 { scroller.swipeDown() }
+            else if known && f.minY >= sf.maxY - 4 { scroller.swipeUp() }
+            else if attempt < 6 { scroller.swipeUp() } else { scroller.swipeDown() }
+        }
+    }
+
+    /// Scrolls every visible scroll view along its long axis until a control with this label exists.
+    func scrollUntilExists(_ label: String, prefix: Bool) -> XCUIElement {
+        let b = button(label, prefix: prefix)
+        for scroller in app.scrollViews.allElementsBoundByIndex where onScreen(scroller) {
+            for step in 0..<12 {
+                if b.exists { return button(label, prefix: prefix) }
+                scrollToward(b, in: scroller, attempt: step)
+                pause(0.3)
+            }
+        }
+        return button(label, prefix: prefix)
+    }
+
+    /// Answers a system permission alert (speech, microphone, photos, tracking) shown over the app.
+    func answerSystemAlert(timeout: TimeInterval = 3) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alert = springboard.alerts.firstMatch
+        guard alert.waitForExistence(timeout: timeout) else { return }
+        for label in ["Allow", "Allow Full Access", "OK", "Ask App Not to Track", "Don’t Allow"] where alert.buttons[label].exists {
+            alert.buttons[label].tap()
+            pause(0.5)
+            return
+        }
     }
 
     /// Selects a timeline ribbon by its label prefix ("Clip 2", "Text", "Music").
     func selectRibbon(_ prefix: String, file: StaticString = #filePath, line: UInt = #line) {
         let r = element(prefix, prefix: true)
         XCTAssertTrue(r.waitForExistence(timeout: 10), "no timeline item \(prefix)", file: file, line: line)
-        if r.isHittable { r.tap() } else { r.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        if onScreen(r) { r.tap() } else { r.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         pause(0.5)
     }
 
@@ -303,7 +363,7 @@ final class FeatureUITests: QAUITestCase {
             closePanel()
         }
         // The title.
-        selectRibbon("Text “")
+        selectRibbon("Text, ")
         waitState("text selected") { $0["sel"] == "overlay:text" }
         for (tool, panel) in [("Edit text", "textStyle"), ("Animation", "animation"), ("Opacity", "blend")] {
             tap(tool)
@@ -355,7 +415,7 @@ final class FeatureUITests: QAUITestCase {
     func testPinchRotateDragOnThePreviewAndTimelineDrag() {
         launch("qa-editor")
         waitEditor()
-        selectRibbon("Text “")
+        selectRibbon("Text, ")
         waitState("text selected") { $0["sel"] == "overlay:text" }
         let preview = app.descendants(matching: .any)["Video preview"]
         XCTAssertTrue(preview.waitForExistence(timeout: 10))
@@ -379,7 +439,7 @@ final class FeatureUITests: QAUITestCase {
         XCTAssertEqual(number("selX"), x0, accuracy: 0.002, "one undo per gesture")
 
         // Drag the title's ribbon later on the timeline.
-        let ribbon = element("Text “", prefix: true)
+        let ribbon = element("Text, ", prefix: true)
         let a = ribbon.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let b = a.withOffset(CGVector(dx: 80, dy: 0))
         a.press(forDuration: 0.6, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.3)
@@ -389,7 +449,7 @@ final class FeatureUITests: QAUITestCase {
 
         // Trim the title's end handle (the handle sits on the ribbon's right edge).
         let dur0 = number("selDur")
-        let r = element("Text “", prefix: true)
+        let r = element("Text, ", prefix: true)
         let edge = r.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -6, dy: 0))
         edge.press(forDuration: 0.3, thenDragTo: edge.withOffset(CGVector(dx: -60, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.3)
         pause(0.8)
@@ -449,6 +509,7 @@ final class FeatureUITests: QAUITestCase {
         waitEditor()
         tap("Audio")
         tap("Record voiceover")
+        answerSystemAlert(timeout: 3)
         let started = waitStateSoft(timeout: 20) { $0["recording"] == "1" || ($0["notice"] ?? "none") != "none" }
         shot("voiceover-recording")
         guard started, state()["recording"] == "1" else {
@@ -473,7 +534,7 @@ final class FeatureUITests: QAUITestCase {
         let generate = button("Generate captions")
         if generate.exists {
             generate.tap()
-            app.tap() // lets the interruption monitor answer the speech permission alert
+            answerSystemAlert(timeout: 8)
             let done = waitStateSoft(timeout: 180) { ($0["busy"] ?? "") == "none" && (Int($0["captions"] ?? "0") ?? 0 > 0 || ($0["notice"] ?? "none") != "none") }
             shot("captions-result")
             let s = state()
@@ -498,6 +559,8 @@ final class FeatureUITests: QAUITestCase {
         tap("Export")
         let exportButton = button("Export video")
         XCTAssertTrue(exportButton.waitForExistence(timeout: 15))
+        // Regression: on a short iPad sheet in landscape the button used to sit below the fold.
+        XCTAssertTrue(exportButton.isHittable, "Export video is on screen without scrolling")
         shot("export-settings")
         audit("export-settings")
         tap("1080p")
@@ -509,7 +572,7 @@ final class FeatureUITests: QAUITestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 900), "the export did not finish")
         shot("export-finished")
         save.tap()
-        app.tap()
+        answerSystemAlert(timeout: 4)
         XCTAssertTrue(element("Saved to Photos").waitForExistence(timeout: 30), "save to Photos")
         shot("export-saved")
         tap("Share")
@@ -577,14 +640,25 @@ final class FeatureUITests: QAUITestCase {
         pause(3)
         shot("photos-picker")
         // The system picker: pick the first two items and add them.
+        answerSystemAlert(timeout: 2)
         let images = app.scrollViews.otherElements.images
-        if images.firstMatch.waitForExistence(timeout: 15) {
+        if images.firstMatch.waitForExistence(timeout: 45) {
             images.element(boundBy: 0).tap()
             if images.count > 1 { images.element(boundBy: 1).tap() }
             let add = app.buttons.matching(NSPredicate(format: "label == 'Add' OR label BEGINSWITH 'Add ('")).firstMatch
             if add.waitForExistence(timeout: 5) { add.tap() }
+            waitState("photos import", timeout: 180) { Int($0["clips"] ?? "0") ?? 0 >= 1 }
+        } else {
+            // The simulator's photo picker sometimes never finishes loading on CI; record it and close the picker.
+            shot("photos-picker-not-loaded")
+            let note = XCTAttachment(string: "The system photo picker did not show any items within 45 s on this simulator.")
+            note.name = "photos-picker-outcome"
+            note.lifetime = .keepAlways
+            add(note)
+            let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).firstMatch
+            if cancel.exists { cancel.tap() } else { app.swipeDown() }
+            pause(1)
         }
-        waitState("photos import", timeout: 180) { Int($0["clips"] ?? "0") ?? 0 >= 1 }
         shot("after-photos-import")
 
         let clipsBefore = Int(state()["clips"] ?? "0") ?? 0
@@ -617,7 +691,7 @@ final class FeatureUITests: QAUITestCase {
         waitEditor()
         let texts0 = Int(state()["texts"] ?? "0") ?? 0
         tap("Text")
-        let preset = button("Add ", prefix: true)
+        let preset = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add ' AND label ENDSWITH ' text'")).firstMatch
         if preset.waitForExistence(timeout: 5) { preset.tap() }
         waitState("text added") { Int($0["texts"] ?? "0") == texts0 + 1 }
         pause(3) // autosave

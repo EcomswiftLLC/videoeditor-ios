@@ -100,13 +100,17 @@ enum ReverseRenderer {
             while hi > 0 {
                 try Task.checkCancellation()
                 let lo = max(0, hi - chunk)
-                let rangeEnd = hi < n ? times[hi] : end
-                let range = CMTimeRange(start: times[lo], end: rangeEnd)
-                var frames = try decodeFrames(asset: asset, track: track, range: range)
-                frames = frames.filter { $0.time >= times[lo] && $0.time < rangeEnd }
+                // Decode a little past both edges: a reader trimmed exactly to a chunk can leave out a boundary frame
+                // of reordered (B-frame) HEVC, which used to drop about one frame per chunk and freeze the ending.
+                let padLo = max(0, lo - 2)
+                let rangeEnd = hi + 2 < n ? times[hi + 2] : end
+                var frames = try decodeFrames(asset: asset, track: track, range: CMTimeRange(start: times[padLo], end: rangeEnd))
                 frames.sort { $0.time < $1.time }
-                for frame in frames.reversed() {
+                guard !frames.isEmpty else { throw MTEngineError.reverseFailed("The video could not be decoded.") }
+                // Exactly one output frame per source frame, newest first, each on the source's own timing.
+                for i in stride(from: hi - 1, through: lo, by: -1) {
                     guard written < n else { break }
+                    let frame = nearestFrame(in: frames, to: times[i])
                     while !input.isReadyForMoreMediaData {
                         try Task.checkCancellation()
                         try await Task.sleep(nanoseconds: 2_000_000)
@@ -129,6 +133,18 @@ enum ReverseRenderer {
         guard writer.status == .completed else {
             throw MTEngineError.reverseFailed(writer.error.map { MTEngineError.describe($0) } ?? "The reversed video did not finish.")
         }
+    }
+
+    /// The decoded frame at `time`, or the closest one when the decoder did not return that exact frame.
+    private static func nearestFrame(in frames: [DecodedFrame], to time: CMTime) -> DecodedFrame {
+        var best = frames[0]
+        var bestGap = abs((frames[0].time - time).seconds)
+        for f in frames.dropFirst() {
+            let gap = abs((f.time - time).seconds)
+            if gap < bestGap { best = f; bestGap = gap }
+            if gap == 0 { break }
+        }
+        return best
     }
 
     static func frameTimes(asset: AVAsset, track: AVAssetTrack) throws -> [CMTime] {

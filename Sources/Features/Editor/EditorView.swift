@@ -145,7 +145,7 @@ private struct EditorWideLayout: View {
                     }
                 }
                 Rectangle().fill(MT.Palette.line).frame(width: 1)
-                InspectorColumn(model: model)
+                InspectorColumn(model: model, compact: short)
                     .frame(width: inspector)
             }
             .frame(maxHeight: .infinity)
@@ -390,13 +390,15 @@ struct ToolButton: View {
     let tool: EditorTool
     /// Inspector tiles (iPad and landscape): bigger icon on a raised tile.
     var large: Bool = false
+    /// Height of an inspector tile (lower in iPhone landscape).
+    var tileHeight: CGFloat = 80
 
     var body: some View {
         Button(action: tool.action) {
-            VStack(spacing: large ? 8 : 5) {
+            VStack(spacing: large && tileHeight >= 80 ? 8 : 5) {
                 Image(systemName: tool.symbol)
-                    .font(.system(size: large ? 23 : 19, weight: .regular))
-                    .frame(height: large ? 28 : 24)
+                    .font(.system(size: large && tileHeight >= 80 ? 23 : 19, weight: .regular))
+                    .frame(height: large && tileHeight >= 80 ? 28 : 24)
                 Text(tool.title)
                     .font((large ? Font.caption : Font.caption2).weight(.medium))
                     .lineLimit(1)
@@ -404,7 +406,7 @@ struct ToolButton: View {
             }
             .foregroundStyle(tool.active ? MT.Palette.iris : MT.Palette.pearl)
             .frame(maxWidth: large ? .infinity : 70)
-            .frame(width: large ? nil : 70, height: large ? 80 : 58)
+            .frame(width: large ? nil : 70, height: large ? tileHeight : 58)
             .background(tool.active ? MT.Palette.iris.opacity(0.14) : (large ? MT.Palette.raised.opacity(0.7) : Color.clear),
                         in: RoundedRectangle(cornerRadius: large ? 14 : 12, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -467,6 +469,9 @@ private struct PanelDrawer: View {
 
 private struct InspectorColumn: View {
     @ObservedObject var model: EditorModel
+    /// iPhone landscape: the column is short, so the tiles are lower and the hint line is left out (twice as many
+    /// tools fit without scrolling).
+    var compact: Bool = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -489,9 +494,11 @@ private struct InspectorColumn: View {
                         .mtTitle(18)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
-                    Text(model.selection == nil ? "Select something on the timeline to edit it." : "Choose a tool.")
-                        .font(MT.Font.caption)
-                        .foregroundStyle(MT.Palette.mist)
+                    if !compact {
+                        Text(model.selection == nil ? "Select something on the timeline to edit it." : "Choose a tool.")
+                            .font(MT.Font.caption)
+                            .foregroundStyle(MT.Palette.mist)
+                    }
                 }
                 Spacer()
                 if let sel = model.selection {
@@ -507,7 +514,7 @@ private struct InspectorColumn: View {
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                     ForEach(model.tools) { tool in
-                        ToolButton(tool: tool, large: true)
+                        ToolButton(tool: tool, large: true, tileHeight: compact ? 60 : 80)
                     }
                 }
                 .padding(MT.Space.s)

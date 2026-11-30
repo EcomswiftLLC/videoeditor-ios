@@ -95,7 +95,11 @@ final class QAFeatureTests: XCTestCase {
         let m = qa.model
         XCTAssertEqual(m.project.mainTrack.count, visuals.count, "every file became a clip (notice: \(m.notice ?? "none"))")
         XCTAssertEqual(m.project.mainTrack.filter(\.isPhoto).count, 3, "JPEG, 48 MP JPEG and HEIC are photos")
-        func asset(_ name: String) -> MediaAsset? { m.project.media.first { $0.displayName == name } }
+        // Display names drop the file extension ("uhd60_portrait").
+        func asset(_ name: String) -> MediaAsset? {
+            let base = (name as NSString).deletingPathExtension
+            return m.project.media.first { $0.displayName == name || $0.displayName == base }
+        }
         if let a = asset("uhd60_portrait.mov") {
             XCTAssertEqual(a.size, CGSize(width: 2160, height: 3840))
             XCTAssertEqual(a.frameRate, 60, accuracy: 1)
@@ -342,6 +346,8 @@ final class QAFeatureTests: XCTestCase {
         // Chroma key: the green goes, the red square stays.
         var k = p
         let green = k.addOverlay(.media(Self.clip(k, a[1], seconds: 3)), at: 0, duration: 3)
+        // A new overlay comes in at half size; fill the frame so the corners are green screen, not the clip below.
+        _ = k.updateOverlay(green) { $0.placement.base = Transform2D(x: 0.5, y: 0.5, scale: 1) }
         let unkeyed = Self.grid(try await Self.render(k, store: store, at: 1))
         _ = k.updateOverlay(green) { item in
             if case .media(var c) = item.content { c.visual.chromaKey = ChromaKey(); item.content = .media(c) }
@@ -524,6 +530,8 @@ final class QAFeatureTests: XCTestCase {
         XCTAssertLessThan(Self.gridDiff(a, b), 0.06, "the reversed copy's frame at T-0.5 matches the source at 0.5")
         let revFacts = try await ExportInspector.inspect(revURL)
         XCTAssertTrue(revFacts.hasAudio, "the reversed copy keeps the sound")
+        let srcFacts = try await ExportInspector.inspect(srcURL)
+        XCTAssertEqual(revFacts.decodedFrames, srcFacts.decodedFrames, "every frame is kept (\(revFacts) vs \(srcFacts))")
 
         try await qa.seek(1.0)
         m.selection = nil
@@ -642,7 +650,8 @@ final class QAFeatureTests: XCTestCase {
         for resolution in ExportSettings.Resolution.allCases {
             for fps in ExportSettings.frameRates {
                 for codec in ExportSettings.Codec.allCases {
-                    let s = ExportSettings(resolution: resolution, fps: fps, codec: codec)
+                    // What the export screen would make from this choice (4K 60 fps H.264 becomes HEVC).
+                    let s = ExportCapabilities.supported(ExportSettings(resolution: resolution, fps: fps, codec: codec), keep: .fps)
                     let name = "matrix-\(resolution.title)-\(fps)-\(codec.rawValue)"
                     let (url, facts, peak) = try await QAExport.run(p, store: store, settings: s, name: name)
                     QAExport.check(facts, project: p, settings: s, expectAudio: true)
@@ -667,7 +676,9 @@ final class QAFeatureTests: XCTestCase {
         let p = try await DebugProjects.makeQAProject(in: library)
         XCTAssertGreaterThanOrEqual(p.mainTrack.count, 5)
         let controller = ExportController()
-        controller.settings = ExportSettings(resolution: .p2160, fps: 60, codec: .hevc)
+        // 4K H.264: the simulator has no hardware HEVC encoder, so 4K HEVC runs about ten times slower than on a
+        // device (2 s of 4K 60 fps HEVC took over 5 minutes on CI); the HEVC paths are covered by the export matrix.
+        controller.settings = ExportSettings(resolution: .p2160, fps: 30, codec: .h264)
         let memory = QAMemory()
         controller.start(project: p, store: library.store)
         let started = Date()
@@ -713,7 +724,13 @@ final class QAFeatureTests: XCTestCase {
         m.setBackground(.color(RGBA(r: 0.1, g: 0.2, b: 0.3, a: 1)))
         m.setTransition(.spin, clipID: m.project.mainTrack[1].id)
         _ = m.edit("Speed") { p in p.updateMain(p.mainTrack[0].id) { $0.setSpeed(rate: 1.5) } }
-        try await QAWait.until(timeout: 30, "autosave") { !qa.library.hasPendingSave(m.project.id) }
+        // The autosave is coalesced (0.8 s) and written off the main thread, so wait for the file itself, read by a
+        // fresh library as a relaunch would.
+        let fresh = { try? ProjectLibrary(store: qa.library.store).load(m.project.id) }
+        try await QAWait.until(timeout: 30, "autosave on disk") {
+            guard let p = fresh() else { return false }
+            return p.mainTrack == m.project.mainTrack && p.overlays == m.project.overlays && p.canvas == m.project.canvas
+        }
         let reopened = try ProjectLibrary(store: qa.library.store).load(m.project.id)
         XCTAssertEqual(reopened.mainTrack, m.project.mainTrack)
         XCTAssertEqual(reopened.overlays, m.project.overlays)
