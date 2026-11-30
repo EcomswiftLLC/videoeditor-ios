@@ -25,19 +25,30 @@ for s in pages(f"/v1/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets"
 
 subs = list(pages(f"/v1/apps/{APP_ID}/reviewSubmissions"))
 print("existing review submissions", [(x["id"], x["attributes"]["state"]) for x in subs])
-ok = ok and not subs
+# A canceled or completed submission does not block a new one; one in review or being canceled does.
+busy = [x for x in subs if x["attributes"]["state"] in ("WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES", "CANCELING", "COMPLETING")]
+drafts = [x for x in subs if x["attributes"]["state"] == "READY_FOR_REVIEW"]
+ok = ok and not busy
 if not ok:
     print("NOT READY, nothing submitted")
     sys.exit(0)
 
 st, _ = api("PATCH", f"/v1/appStoreVersions/{vid}", {"data": {"type": "appStoreVersions", "id": vid, "attributes": {"releaseType": "MANUAL"}}})
 print("release type MANUAL status", st)
-st, d = api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})
-print("create submission", st)
-sid = d["data"]["id"]
-st, _ = api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
-    "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
-print("add item", st)
+if drafts:
+    sid = drafts[0]["id"]
+    print("reusing draft submission", sid)
+else:
+    st, d = api("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions", "attributes": {"platform": "IOS"}, "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}}}}})
+    print("create submission", st)
+    sid = d["data"]["id"]
+items = list(pages(f"/v1/reviewSubmissions/{sid}/items"))
+if not items:
+    st, _ = api("POST", "/v1/reviewSubmissionItems", {"data": {"type": "reviewSubmissionItems", "relationships": {
+        "reviewSubmission": {"data": {"type": "reviewSubmissions", "id": sid}}, "appStoreVersion": {"data": {"type": "appStoreVersions", "id": vid}}}}})
+    print("add item", st)
+else:
+    print("submission already has", len(items), "item(s)")
 st, d = api("PATCH", f"/v1/reviewSubmissions/{sid}", {"data": {"type": "reviewSubmissions", "id": sid, "attributes": {"submitted": True}}})
 print("submit", st, "submission id", sid, "state", d and d["data"]["attributes"]["state"])
 vs = list(pages(f"/v1/apps/{APP_ID}/appStoreVersions?filter[platform]=IOS"))[0]
