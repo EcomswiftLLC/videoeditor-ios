@@ -135,9 +135,16 @@ final class FirstRunUITests: XCTestCase {
         if pause.exists { pause.tap() }
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 20), "playback did not pause")
 
-        // Scrub: drag the timeline to the left, so the playhead lands well inside the edit.
+        // Scrub to a known spot whatever playback left behind (it may have run to the very end, where Split has
+        // nothing to cut): drag right until the playhead is at the start, then a little left into the first clip.
         let timeline = app.otherElements["timeline"]
         if timeline.waitForExistence(timeout: 5) {
+            for _ in 0..<3 {
+                let from = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.97))
+                let to = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.97))
+                from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0.3)
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.6))
             let from = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.97))
             let to = timeline.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97))
             from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
