@@ -897,14 +897,24 @@ final class FeatureUITests: QAUITestCase {
 
     /// Closes the system photo picker if it is still up.
     func closePicker() {
-        // The picker's own close button: Cancel, or the Close furthest right (the editor's Close sits at the far left).
-        let all = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).allElementsBoundByIndex.filter { onScreen($0) }
-        let cancel = all.first { $0.label == "Cancel" } ?? all.max { $0.frame.minX < $1.frame.minX }
-        if let cancel, cancel.frame.minX > 80 || all.count == 1 { cancel.tap() } else { app.swipeDown() }
-        pause(1.5)
-        // Still up (its library cells are still showing): swipe the sheet away.
-        let cell = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '")).firstMatch
-        if cell.exists && onScreen(cell) { app.swipeDown(velocity: .fast); pause(1.5) }
+        // The picker's own scroll view (also there while it is still loading) tells whether it is up.
+        let pickerView = app.scrollViews["photosView_content_scroll_view"]
+        let cells = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '"))
+        func pickerUp() -> Bool { pickerView.exists || (cells.firstMatch.exists && onScreen(cells.firstMatch)) }
+        // Try Cancel, then each Close from right to left (the editor's own Close sits at the far left), until it is gone.
+        var tried = Set<String>()
+        for _ in 0..<4 {
+            let all = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).allElementsBoundByIndex
+                .filter { onScreen($0) && !tried.contains("\($0.label)@\(Int($0.frame.minX)),\(Int($0.frame.minY))") }
+                .sorted { ($0.label == "Cancel" ? 1 : 0, $0.frame.minX) > ($1.label == "Cancel" ? 1 : 0, $1.frame.minX) }
+            guard let next = all.first else { break }
+            tried.insert("\(next.label)@\(Int(next.frame.minX)),\(Int(next.frame.minY))")
+            next.tap()
+            pause(1.5)
+            if !pickerUp() { return }
+        }
+        // Still up: swipe the sheet away.
+        if pickerUp() { (pickerView.exists ? pickerView : app.windows.firstMatch).swipeDown(velocity: .fast); pause(1.5) }
     }
 
     /// Waits until a control stops moving (a scroll still decelerating would make the tap land on its neighbour).
