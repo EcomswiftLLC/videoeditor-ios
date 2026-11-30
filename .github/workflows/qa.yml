@@ -77,15 +77,29 @@ jobs:
           path: products.tgz
           retention-days: 3
 
+  plan:
+    # Only the chosen cells ask for a macOS runner (those are scarce); the others are not created at all.
+    runs-on: ubuntu-latest
+    outputs:
+      cells: ${{ steps.p.outputs.cells }}
+    steps:
+      - id: p
+        run: |
+          python3 - "${{ inputs.devices }}" "${{ inputs.orientations }}" >> "$GITHUB_OUTPUT" <<'PY'
+          import json, sys
+          devs = [d.strip() for d in sys.argv[1].split(",") if d.strip()]
+          oris = [o.strip() for o in sys.argv[2].split(",") if o.strip()]
+          print("cells=" + json.dumps([{"device": d, "orientation": o} for d in devs for o in oris]))
+          PY
+
   matrix:
-    needs: [fixtures, build]
+    needs: [plan, fixtures, build]
     runs-on: macos-26
     timeout-minutes: 150
     strategy:
       fail-fast: false
       matrix:
-        device: [iphone-small, iphone-max, ipad-mini, ipad-pro]
-        orientation: [portrait, landscape]
+        include: ${{ fromJSON(needs.plan.outputs.cells) }}
     steps:
       - name: Decide
         id: decide
