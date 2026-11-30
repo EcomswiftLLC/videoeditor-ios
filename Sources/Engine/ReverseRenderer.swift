@@ -68,7 +68,12 @@ enum ReverseRenderer {
         let times = try frameTimes(asset: asset, track: track)
         guard times.count >= 1 else { throw MTEngineError.reverseFailed("The video has no frames.") }
         let n = times.count
-        let end = duration
+        // Where the last frame stops showing. Some files (edit lists, HDR clips from other tools) report a duration
+        // that ends at, or before, the last frame's own time; that made two reversed frames share a time, which the
+        // writer refuses ("The operation could not be completed").
+        let lastSpan = n > 1 ? CMTimeSubtract(times[n - 1], times[n - 2])
+                             : CMTime(seconds: 1 / Double(max(1, fps)), preferredTimescale: 600_000)
+        let end = CMTimeMaximum(duration, CMTimeAdd(times[n - 1], lastSpan))
 
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
         let width = max(2, Int(natural.width.rounded()) / 2 * 2), height = max(2, Int(natural.height.rounded()) / 2 * 2)
@@ -95,6 +100,7 @@ enum ReverseRenderer {
         let pixels = natural.width * natural.height
         let chunk = pixels > 2_200_000 ? 8 : (pixels > 1_000_000 ? 16 : 30)
         var written = 0
+        var lastPTS = CMTime.invalid
         var hi = n
         do {
             while hi > 0 {
@@ -118,7 +124,10 @@ enum ReverseRenderer {
                     // Source frame i shows from times[i] until the next frame; reversed, it shows for the same span
                     // starting at end - next. Right for variable frame rates too (phone clips often drop to 30 fps).
                     let next = i + 1 < n ? times[i + 1] : end
-                    let pts = CMTimeAdd(times[0], CMTimeSubtract(end, next))
+                    var pts = CMTimeAdd(times[0], CMTimeSubtract(end, next))
+                    // Never repeat or go back in time, whatever the source's timestamps look like.
+                    if lastPTS.isValid && pts <= lastPTS { pts = CMTimeAdd(lastPTS, CMTime(value: 1, timescale: 600_000)) }
+                    lastPTS = pts
                     if !adaptor.append(frame.buffer, withPresentationTime: pts) {
                         throw MTEngineError.reverseFailed(writer.error.map { MTEngineError.describe($0) } ?? "A frame could not be written.")
                     }

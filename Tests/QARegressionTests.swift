@@ -208,6 +208,22 @@ final class QARegressionTests: XCTestCase {
     /// A variable-frame-rate clip (30 fps for its first second, 60 fps after) reverses with every frame mirrored in
     /// time: the reversed frame at R is the source frame at D - R. Spacing the output evenly put frames up to half a
     /// second away from where they belong.
+    /// Regression: a clip whose reported duration ends at its last frame's time (edit lists, HDR clips made by other
+    /// tools) made two reversed frames share a time, and Reverse failed with "The operation could not be completed".
+    func testReverseWhenDurationEndsAtTheLastFrame() async throws {
+        let times = (0..<45).map { Double($0) / 30 }
+        let src = TestMedia.tempDir().appendingPathComponent("short-duration.mov")
+        try await TestMedia.makeVideo(at: src, seconds: times.last!, frameTimes: times)
+        let out = TestMedia.tempDir().appendingPathComponent("short-duration-reversed.mov")
+        try await ReverseRenderer.reverse(source: src, to: out) { _ in }
+        let source = try Self.frameTimes(src), reversed = try Self.frameTimes(out)
+        XCTAssertEqual(reversed.count, source.count, "every frame is kept")
+        XCTAssertEqual(Set(reversed).count, reversed.count, "no two reversed frames share a time")
+        let first = TestMedia.meanColor(try await FrameGrabber.frame(at: 0.02, of: out))
+        let last = TestMedia.meanColor(try await FrameGrabber.frame(at: times.last!, of: src))
+        XCTAssertEqual(first.r, last.r, accuracy: 0.06, "the reversed copy starts on the source's last frame")
+    }
+
     func testReverseMirrorsVariableFrameRateTiming() async throws {
         let times = (0..<30).map { Double($0) / 30 } + (0..<60).map { 1 + Double($0) / 60 }
         let src = TestMedia.tempDir().appendingPathComponent("vfr.mov")
