@@ -372,7 +372,7 @@ private struct RibbonChrome: ViewModifier {
             .overlay {
                 if selected {
                     GeometryReader { g in
-                        let w = TimelineMetrics.trimHandleWidth(ribbonWidth: g.size.width)
+                        let w = TrimHandleMetrics.trimHandleWidth(ribbonWidth: g.size.width)
                         ZStack {
                             TrimHandle(edge: .start, selection: selection, pps: pps, model: model, width: w)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -438,7 +438,7 @@ private struct MoveActions: ViewModifier {
     }
 }
 
-enum TimelineMetrics {
+enum TrimHandleMetrics {
     /// Width of each trim handle on a selected ribbon (its touch area reaches 8 pt further on every side).
     /// 28 pt normally; on a short ribbon (a 2.5 s title on a 4.7" iPhone is about 56 pt) the handles shrink so the
     /// middle stays free to drag the item. Before, the two 44 pt touch areas covered the whole ribbon and every drag

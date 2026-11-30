@@ -281,6 +281,19 @@ class QAUITestCase: XCTestCase {
         point(from).press(forDuration: 0.05, thenDragTo: point(to), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
+    /// Waits until a control stops moving (a scroll still decelerating would make the tap land on its neighbour).
+    func waitUntilStill(_ e: XCUIElement, timeout: TimeInterval = 3) {
+        let end = Date().addingTimeInterval(timeout)
+        var last = e.exists ? e.frame : .zero
+        while Date() < end {
+            pause(0.25)
+            guard e.exists else { return }
+            let now = e.frame
+            if now == last { return }
+            last = now
+        }
+    }
+
     /// A held drag across part of an area of the window (no momentum).
     func drag(in area: CGRect, _ direction: SwipeDirection, fraction: CGFloat) {
         let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
@@ -1022,18 +1035,6 @@ final class FeatureUITests: QAUITestCase {
         if pickerUp() { (pickerView.exists ? pickerView : app.windows.firstMatch).swipeDown(velocity: .fast); pause(1.5) }
     }
 
-    /// Waits until a control stops moving (a scroll still decelerating would make the tap land on its neighbour).
-    func waitUntilStill(_ e: XCUIElement, timeout: TimeInterval = 3) {
-        let end = Date().addingTimeInterval(timeout)
-        var last = e.exists ? e.frame : .zero
-        while Date() < end {
-            pause(0.25)
-            guard e.exists else { return }
-            let now = e.frame
-            if now == last { return }
-            last = now
-        }
-    }
 
     func waitStateSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
         let end = Date().addingTimeInterval(timeout)

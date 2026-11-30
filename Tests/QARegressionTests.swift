@@ -193,13 +193,13 @@ final class QARegressionTests: XCTestCase {
     /// A short title on a 4.7" iPhone (about 56 pt wide) could not be dragged: the two trim handles' touch areas
     /// covered the whole ribbon, so every drag trimmed it instead.
     func testShortRibbonsKeepAMiddleToDrag() {
-        XCTAssertEqual(TimelineMetrics.trimHandleWidth(ribbonWidth: 200), 28, "normal ribbons keep the full handle")
-        XCTAssertEqual(TimelineMetrics.trimHandleWidth(ribbonWidth: 96), 28)
+        XCTAssertEqual(TrimHandleMetrics.trimHandleWidth(ribbonWidth: 200), 28, "normal ribbons keep the full handle")
+        XCTAssertEqual(TrimHandleMetrics.trimHandleWidth(ribbonWidth: 96), 28)
         for w in stride(from: CGFloat(48), through: 400, by: 4) {
-            XCTAssertGreaterThanOrEqual(TimelineMetrics.movableWidth(ribbonWidth: w), 8, "a \(w) pt ribbon keeps room to drag")
-            XCTAssertGreaterThanOrEqual(TimelineMetrics.trimHandleWidth(ribbonWidth: w), 12, "the handle stays visible")
+            XCTAssertGreaterThanOrEqual(TrimHandleMetrics.movableWidth(ribbonWidth: w), 8, "a \(w) pt ribbon keeps room to drag")
+            XCTAssertGreaterThanOrEqual(TrimHandleMetrics.trimHandleWidth(ribbonWidth: w), 12, "the handle stays visible")
         }
-        XCTAssertGreaterThanOrEqual(TimelineMetrics.movableWidth(ribbonWidth: 56), 16)
+        XCTAssertGreaterThanOrEqual(TrimHandleMetrics.movableWidth(ribbonWidth: 56), 16)
     }
 
     func testFourK60IsNeverHalvedSilently() {
