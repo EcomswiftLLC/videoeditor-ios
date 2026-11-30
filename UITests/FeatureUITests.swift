@@ -207,6 +207,7 @@ class QAUITestCase: XCTestCase {
             if b.exists && b.frame == before { level += 1 }
         }
         if onScreen(b) {
+            waitUntilStill(b)
             b.tap()
         } else if inWindow(b) && b.elementType != .button {
             // On screen but reported as covered (a label or icon inside its own button): tap its centre.
@@ -313,6 +314,15 @@ class QAUITestCase: XCTestCase {
         let r = element(prefix, prefix: true)
         XCTAssertTrue(r.waitForExistence(timeout: 10), "no timeline item \(prefix)", file: file, line: line)
         let ribbon = button(prefix, prefix: true)
+        // The timeline is not a scroll view: its lanes move with a vertical drag (sideways drags scrub). Bring a lower
+        // or upper lane into view that way.
+        let timeline = app.otherElements["timeline"]
+        for _ in 0..<8 where !onScreen(ribbon) {
+            guard ribbon.exists, timeline.exists else { break }
+            let f = ribbon.frame, t = timeline.frame
+            if f.maxY > t.maxY - 2 { timeline.swipeUp(velocity: .slow) } else if f.minY < t.minY + 2 { timeline.swipeDown(velocity: .slow) } else { break }
+            pause(0.8)
+        }
         if onScreen(ribbon) {
             ribbon.tap()
         } else if let point = visiblePoint(of: ribbon, label: prefix) {
@@ -332,7 +342,9 @@ class QAUITestCase: XCTestCase {
         guard e.exists else { return nil }
         let f = e.frame
         guard f.minX.isFinite, f.minY.isFinite, f.width > 0, f.height > 0 else { return nil }
+        let timeline = app.otherElements["timeline"]
         let holder = app.scrollViews.containing(NSPredicate(format: "label BEGINSWITH %@", label)).allElementsBoundByIndex.last
+            ?? (timeline.exists ? timeline : nil)
         let area = (holder?.frame ?? app.windows.firstMatch.frame).intersection(app.windows.firstMatch.frame).insetBy(dx: 6, dy: 4)
         let shown = f.intersection(area)
         guard !shown.isNull, shown.width >= 12, shown.height >= 12 else { return nil }
@@ -605,7 +617,8 @@ final class FeatureUITests: QAUITestCase {
         waitState("playing", timeout: 5) { $0["playing"] == "1" }
         pause(1)
         // Playback near the end may already have stopped by itself; otherwise pause it.
-        if state()["playing"] == "1" { tap("Pause") }
+        let pauseButton = button("Pause")
+        if state()["playing"] == "1" && pauseButton.exists && onScreen(pauseButton) { pauseButton.tap() }
         waitState("paused", timeout: 5) { $0["playing"] == "0" }
     }
 
@@ -765,7 +778,7 @@ final class FeatureUITests: QAUITestCase {
         let images = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '"))
         // The cells can exist before the picker finishes loading (still covered by its spinner): wait until tappable.
         var ready = false
-        let readyBy = Date().addingTimeInterval(60)
+        let readyBy = Date().addingTimeInterval(150)
         while Date() < readyBy {
             if images.firstMatch.exists && onScreen(images.element(boundBy: 0)) { ready = true; break }
             pause(1)
@@ -785,7 +798,7 @@ final class FeatureUITests: QAUITestCase {
         } else {
             // The simulator's photo picker sometimes never finishes loading on CI; record it and close the picker.
             shot("photos-picker-not-loaded")
-            let note = XCTAttachment(string: "The system photo picker did not show any tappable items within 60 s on this simulator.")
+            let note = XCTAttachment(string: "The system photo picker did not show any tappable items within 150 s on this simulator.")
             note.name = "photos-picker-outcome"
             note.lifetime = .keepAlways
             add(note)
@@ -884,10 +897,27 @@ final class FeatureUITests: QAUITestCase {
 
     /// Closes the system photo picker if it is still up.
     func closePicker() {
-        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).allElementsBoundByIndex.last { onScreen($0) }
-        // The picker is presented last, so its button comes after the editor's own Close.
-        if let cancel { cancel.tap() } else { app.swipeDown() }
-        pause(1)
+        // The picker's own close button: Cancel, or the Close furthest right (the editor's Close sits at the far left).
+        let all = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).allElementsBoundByIndex.filter { onScreen($0) }
+        let cancel = all.first { $0.label == "Cancel" } ?? all.max { $0.frame.minX < $1.frame.minX }
+        if let cancel, cancel.frame.minX > 80 || all.count == 1 { cancel.tap() } else { app.swipeDown() }
+        pause(1.5)
+        // Still up (its library cells are still showing): swipe the sheet away.
+        let cell = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '")).firstMatch
+        if cell.exists && onScreen(cell) { app.swipeDown(velocity: .fast); pause(1.5) }
+    }
+
+    /// Waits until a control stops moving (a scroll still decelerating would make the tap land on its neighbour).
+    func waitUntilStill(_ e: XCUIElement, timeout: TimeInterval = 3) {
+        let end = Date().addingTimeInterval(timeout)
+        var last = e.exists ? e.frame : .zero
+        while Date() < end {
+            pause(0.25)
+            guard e.exists else { return }
+            let now = e.frame
+            if now == last { return }
+            last = now
+        }
     }
 
     func waitStateSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
