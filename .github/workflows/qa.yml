@@ -30,7 +30,8 @@ env:
 
 jobs:
   fixtures:
-    runs-on: macos-26
+    # Only ffmpeg, `say` and `sips`: any macOS image works, and macos-15 runners are easier to get than macos-26 ones.
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
