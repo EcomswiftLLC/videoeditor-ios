@@ -369,11 +369,18 @@ private struct RibbonChrome: ViewModifier {
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .strokeBorder(selected ? MT.Palette.iris : Color.white.opacity(0.12), lineWidth: selected ? 2 : 1)
             }
-            .overlay(alignment: .leading) {
-                if selected { TrimHandle(edge: .start, selection: selection, pps: pps, model: model) }
-            }
-            .overlay(alignment: .trailing) {
-                if selected { TrimHandle(edge: .end, selection: selection, pps: pps, model: model) }
+            .overlay {
+                if selected {
+                    GeometryReader { g in
+                        let w = TimelineMetrics.trimHandleWidth(ribbonWidth: g.size.width)
+                        ZStack {
+                            TrimHandle(edge: .start, selection: selection, pps: pps, model: model, width: w)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            TrimHandle(edge: .end, selection: selection, pps: pps, model: model, width: w)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
+                    }
+                }
             }
             .contentShape(Rectangle())
             .onTapGesture { model.toggleSelect(selection) }
@@ -431,11 +438,27 @@ private struct MoveActions: ViewModifier {
     }
 }
 
+enum TimelineMetrics {
+    /// Width of each trim handle on a selected ribbon (its touch area reaches 8 pt further on every side).
+    /// 28 pt normally; on a short ribbon (a 2.5 s title on a 4.7" iPhone is about 56 pt) the handles shrink so the
+    /// middle stays free to drag the item. Before, the two 44 pt touch areas covered the whole ribbon and every drag
+    /// trimmed it instead of moving it.
+    static func trimHandleWidth(ribbonWidth: CGFloat) -> CGFloat {
+        max(12, min(28, (ribbonWidth - 24) / 2 - 8))
+    }
+
+    /// The part of a ribbon left for moving it, between the two handles' touch areas.
+    static func movableWidth(ribbonWidth: CGFloat) -> CGFloat {
+        max(0, ribbonWidth - 2 * (trimHandleWidth(ribbonWidth: ribbonWidth) + 8))
+    }
+}
+
 private struct TrimHandle: View {
     let edge: EditorModel.Edge
     let selection: Selection
     let pps: CGFloat
     let model: EditorModel
+    var width: CGFloat = 28
 
     var body: some View {
         HStack(spacing: 0) {
@@ -447,9 +470,9 @@ private struct TrimHandle: View {
             .frame(width: 12)
             if edge == .start { Spacer(minLength: 0) }
         }
-        .frame(width: 28)
+        .frame(width: width)
         .frame(maxHeight: .infinity)
-        // 28 pt visible, 44 pt to touch (Apple's minimum target): the hit area reaches 8 pt past each side.
+        // 44 pt to touch (Apple's minimum target) on a normal ribbon: the hit area reaches 8 pt past each side.
         .contentShape(Rectangle().inset(by: -8))
         .gesture(
             DragGesture(minimumDistance: 0, coordinateSpace: .global)

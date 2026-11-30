@@ -185,12 +185,13 @@ class QAUITestCase: XCTestCase {
         let predicate = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
         var tries = 0
         var level = 0  // 0 = the innermost scroll view holding the control, then the ones around it
-        var last: (scroller: XCUIElement, direction: SwipeDirection)?
-        while !onScreen(b) && tries < 16 {
+        var last: (area: CGRect, direction: SwipeDirection)?
+        while (!onScreen(b) || isCovered(b, label: label)) && tries < 16 {
             tries += 1
             if !b.exists {
                 // A lazy cell scrolled past and was released: step back the other way, or search for it again.
-                if let last { swipe(last.scroller, last.direction.opposite) } else { _ = scrollUntilExists(label, prefix: prefix) }
+                // (By its frame: the scroll view's own query may no longer resolve once the cell is gone.)
+                if let last { drag(in: last.area, last.direction.opposite, fraction: 0.35) } else { _ = scrollUntilExists(label, prefix: prefix) }
                 pause(0.4)
                 b = button(label, prefix: prefix)
                 continue
@@ -200,13 +201,21 @@ class QAUITestCase: XCTestCase {
             let scroller = holders[min(level, holders.count - 1)]
             let before = b.frame
             let direction = scrollDirection(toward: b, in: scroller, attempt: tries - 1)
-            swipe(scroller, direction)
+            let f = before
+            if f.minX.isFinite && f.minY.isFinite && f.width > 0 && f.height > 0 {
+                // Its place is known: drag by about that distance and hold, so the strip cannot coast past it.
+                dragToward(b, in: scroller, direction)
+            } else {
+                swipe(scroller, direction)
+            }
             pause(0.4)
-            last = (scroller, direction)
+            last = (visibleArea(of: scroller, for: label), direction)
             // That scroll view did not move the control (it scrolls the other way): use the one around it.
             if b.exists && b.frame == before { level += 1 }
         }
-        if onScreen(b) {
+        if onScreen(b) && isCovered(b, label: label) {
+            XCTFail("\(label) stays under the export bar", file: file, line: line)
+        } else if onScreen(b) {
             waitUntilStill(b)
             b.tap()
         } else if inWindow(b) && b.elementType != .button {
@@ -249,6 +258,70 @@ class QAUITestCase: XCTestCase {
         }
     }
 
+    /// Drags a scroll view by about the distance to an element (plus the touch slop) and holds before lifting, so
+    /// there is no momentum. A swipe moved a 4.7" iPhone's tool strip past the tool and back again, forever.
+    func dragToward(_ e: XCUIElement, in scroller: XCUIElement, _ direction: SwipeDirection) {
+        let sf = visibleArea(of: scroller, for: e.label), f = e.frame
+        let horizontal = direction == .left || direction == .right
+        let need = (horizontal ? abs(f.midX - sf.midX) : abs(f.midY - sf.midY)) + 12
+        let span = max(horizontal ? sf.width : sf.height, 1)
+        let d = min(max(need, 36), span * 0.7) / span
+        var from = CGVector(dx: 0.5, dy: 0.5), to = CGVector(dx: 0.5, dy: 0.5)
+        switch direction {
+        case .left: from.dx = 0.5 + d / 2; to.dx = 0.5 - d / 2
+        case .right: from.dx = 0.5 - d / 2; to.dx = 0.5 + d / 2
+        case .up: from.dy = 0.5 + d / 2; to.dy = 0.5 - d / 2
+        case .down: from.dy = 0.5 - d / 2; to.dy = 0.5 + d / 2
+        }
+        // Drag inside the visible part (not on the bar laid over it), in window coordinates.
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        func point(_ v: CGVector) -> XCUICoordinate {
+            origin.withOffset(CGVector(dx: sf.minX + sf.width * v.dx, dy: sf.minY + sf.height * v.dy))
+        }
+        point(from).press(forDuration: 0.05, thenDragTo: point(to), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    /// A held drag across part of an area of the window (no momentum).
+    func drag(in area: CGRect, _ direction: SwipeDirection, fraction: CGFloat) {
+        let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+        let h = fraction / 2
+        var from = CGVector(dx: 0.5, dy: 0.5), to = CGVector(dx: 0.5, dy: 0.5)
+        switch direction {
+        case .left: from.dx = 0.5 + h; to.dx = 0.5 - h
+        case .right: from.dx = 0.5 - h; to.dx = 0.5 + h
+        case .up: from.dy = 0.5 + h; to.dy = 0.5 - h
+        case .down: from.dy = 0.5 - h; to.dy = 0.5 + h
+        }
+        func point(_ v: CGVector) -> XCUICoordinate {
+            origin.withOffset(CGVector(dx: area.minX + area.width * v.dx, dy: area.minY + area.height * v.dy))
+        }
+        point(from).press(forDuration: 0.05, thenDragTo: point(to), withVelocity: .slow, thenHoldForDuration: 0.3)
+    }
+
+    /// The part of a scroll view a person can see: the export sheet's bottom bar (Export video and the ad note) is laid
+    /// over the end of its settings. A chip under it reports itself hittable, but a tap there lands on Export video.
+    func visibleArea(of scroller: XCUIElement, for label: String) -> CGRect {
+        var area = scroller.frame
+        guard label != "Export video" else { return area }
+        let bar = app.buttons.matching(NSPredicate(format: "label == 'Export video'")).allElementsBoundByIndex
+            .first { inWindow($0) && $0.frame.width > 100 && $0.frame.height > 30 }
+        if let bar, bar.frame.minY > area.minY + 80, bar.frame.minY < area.maxY,
+           bar.frame.minX < area.maxX, bar.frame.maxX > area.minX {
+            area.size.height = bar.frame.minY - 14 - area.minY
+        }
+        return area
+    }
+
+    /// On screen but under the export sheet's bottom bar.
+    func isCovered(_ e: XCUIElement, label: String) -> Bool {
+        guard label != "Export video", e.exists else { return false }
+        let predicate = NSPredicate(format: "label == %@", label)
+        guard let holder = app.scrollViews.containing(predicate).allElementsBoundByIndex.last, holder.exists else { return false }
+        let area = visibleArea(of: holder, for: label)
+        let f = e.frame
+        return area != holder.frame && f.maxY > area.maxY
+    }
+
     /// One scroll step toward an element.
     func scrollToward(_ e: XCUIElement, in scroller: XCUIElement, attempt: Int) {
         swipe(scroller, scrollDirection(toward: e, in: scroller, attempt: attempt))
@@ -257,7 +330,7 @@ class QAUITestCase: XCTestCase {
     /// Which way to swipe: straight toward the element when its frame is known, otherwise the scroll view's long axis
     /// forward first, then the other axis, then back.
     func scrollDirection(toward e: XCUIElement, in scroller: XCUIElement, attempt: Int) -> SwipeDirection {
-        let sf = scroller.frame
+        let sf = visibleArea(of: scroller, for: e.exists ? e.label : "")
         // Only clearly wide strips count as horizontal: a short drawer or a landscape inspector is still vertical.
         let horizontal = sf.width > sf.height * 3
         // Reading the frame of an element that does not exist (yet) fails the test, so only when it exists.
@@ -457,6 +530,7 @@ final class FeatureUITests: QAUITestCase {
         waitEditor()
         shot("editor")
         audit("editor")
+        assertEditorChromeFits("default text size")
         // Root tools (nothing selected).
         for (tool, panel) in [("Media", "addMedia"), ("Audio", "addAudio"), ("Text", "addText"), ("Stickers", "addSticker"),
                               ("Overlay", "addOverlay"), ("Captions", "captions"), ("Canvas", "canvas"), ("Filters", "looksAll")] {
@@ -627,6 +701,7 @@ final class FeatureUITests: QAUITestCase {
     func testVoiceoverRecordsDuringPlayback() {
         launch("qa-editor")
         waitEditor()
+        let t0 = number("time")
         tap("Audio")
         tap("Record voiceover")
         answerSystemAlert(timeout: 3)
@@ -636,7 +711,9 @@ final class FeatureUITests: QAUITestCase {
             XCTFail("recording did not start: \(state()["notice"] ?? "no message")")
             return
         }
-        waitState("the preview plays while recording", timeout: 5) { $0["playing"] == "1" }
+        // Playing now, or played already: on a slow simulator the start can take long enough for the 13 s project to
+        // play to its end (the recording carries on past it).
+        waitState("the preview plays while recording", timeout: 5) { $0["playing"] == "1" || (Double($0["time"] ?? "") ?? 0) > t0 + 0.5 }
         XCTAssertFalse(button("Export").isEnabled, "Export waits while recording")
         XCTAssertFalse(button("Close").isEnabled, "Close waits while recording")
         pause(3)
@@ -711,10 +788,17 @@ final class FeatureUITests: QAUITestCase {
         tap("Share")
         pause(2)
         shot("share-sheet")
-        let close = app.buttons.matching(NSPredicate(format: "label == 'Close' OR label == 'Cancel'")).firstMatch
-        if close.exists { close.tap() } else { app.swipeDown() }
-        pause(1)
-        tap("Done")
+        // Close the share sheet with its own button (presented last), then leave with Done.
+        for _ in 0..<3 where !onScreen(button("Done")) {
+            let closes = app.buttons.matching(NSPredicate(format: "label == 'Close' OR label == 'Cancel'")).allElementsBoundByIndex.filter { onScreen($0) }
+            if let c = closes.last { c.tap() } else { app.swipeDown() }
+            pause(1.5)
+        }
+        if onScreen(button("Done")) {
+            tap("Done")
+        } else {
+            XCTAssertFalse(button("Save to Photos").exists, "the finished export screen was left")
+        }
     }
 
     /// With test ads: Export offers one rewarded ad; "Not now" exports nothing; with no ad ready the export runs free.
@@ -864,7 +948,28 @@ final class FeatureUITests: QAUITestCase {
             if screen == "qa-export" { pause(2) }
             shot("xxxl-\(screen)")
             audit("xxxl-\(screen)")
+            if screen == "qa-editor" { assertEditorChromeFits("largest text size") }
             app.terminate()
+        }
+    }
+
+    /// Regression (4.7" iPhone): the Export pill wrapped to "Ex-port" and the time ran under the play button.
+    func assertEditorChromeFits(_ context: String, file: StaticString = #filePath, line: UInt = #line) {
+        let export = button("Export")
+        XCTAssertTrue(onScreen(export), "Export is on screen (\(context))", file: file, line: line)
+        if export.exists {
+            XCTAssertLessThanOrEqual(export.frame.height, 52, "Export stays one line (\(context)): \(export.frame)", file: file, line: line)
+        }
+        let play = button("Play")
+        let time = app.staticTexts.matching(NSPredicate(format: "label == 'Time'")).allElementsBoundByIndex.first { inWindow($0) }
+        if let time, play.exists {
+            XCTAssertFalse(time.frame.insetBy(dx: 1, dy: 1).intersects(play.frame), "the time does not run under Play (\(context)): \(time.frame) vs \(play.frame)", file: file, line: line)
+        } else {
+            XCTFail("time readout or Play not found (\(context))", file: file, line: line)
+        }
+        let close = button("Close")
+        if close.exists && export.exists {
+            XCTAssertLessThan(close.frame.maxX, export.frame.minX, "top bar items stay in order (\(context))", file: file, line: line)
         }
     }
 

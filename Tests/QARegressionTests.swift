@@ -190,6 +190,18 @@ final class QARegressionTests: XCTestCase {
 
     /// 4K at 60 fps used to come out at 30 fps in H.264: it is made in HEVC, or H.264 at 30 fps when H.264 is the
     /// person's latest choice or the device has no HEVC.
+    /// A short title on a 4.7" iPhone (about 56 pt wide) could not be dragged: the two trim handles' touch areas
+    /// covered the whole ribbon, so every drag trimmed it instead.
+    func testShortRibbonsKeepAMiddleToDrag() {
+        XCTAssertEqual(TimelineMetrics.trimHandleWidth(ribbonWidth: 200), 28, "normal ribbons keep the full handle")
+        XCTAssertEqual(TimelineMetrics.trimHandleWidth(ribbonWidth: 96), 28)
+        for w in stride(from: CGFloat(48), through: 400, by: 4) {
+            XCTAssertGreaterThanOrEqual(TimelineMetrics.movableWidth(ribbonWidth: w), 8, "a \(w) pt ribbon keeps room to drag")
+            XCTAssertGreaterThanOrEqual(TimelineMetrics.trimHandleWidth(ribbonWidth: w), 12, "the handle stays visible")
+        }
+        XCTAssertGreaterThanOrEqual(TimelineMetrics.movableWidth(ribbonWidth: 56), 16)
+    }
+
     func testFourK60IsNeverHalvedSilently() {
         let ask = ExportSettings(resolution: .p2160, fps: 60, codec: .h264)
         let byFps = ExportCapabilities.supported(ask, keep: .fps, hevc: true, uhd: true)

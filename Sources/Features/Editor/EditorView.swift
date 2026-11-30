@@ -187,18 +187,13 @@ private struct EditorTopBar: View {
                 model.playback.pause()
                 model.showExport = true
             } label: {
-                Text("Export")
-                    .font(MT.Font.headline)
-                    .foregroundStyle(MT.Palette.onIris)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 44)
-                    .background(MT.Palette.iris, in: Capsule())
-                    .contentShape(Capsule())
+                ExportPillLabel()
             }
             .buttonStyle(.plain)
             .disabled(!model.canExport)
             .opacity(model.canExport ? 1 : 0.4)
             .hoverEffect(.lift)
+            .layoutPriority(1)
             .accessibilityLabel(Text("Export"))
         }
         .padding(.horizontal, MT.Space.m)
@@ -221,13 +216,14 @@ private struct TransportBar: View {
                     wideRow(zoom: false)
                 }
             } else {
-                ZStack {
-                    HStack {
-                        timeReadout
-                        Spacer()
-                        keyframeButton
-                    }
+                // Play stays centred; the time gets the left half only, so on a 4.7" iPhone (or with large text) it
+                // shrinks instead of running under the play button.
+                HStack(spacing: MT.Space.s) {
+                    timeReadout
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     playButton
+                    keyframeButton
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
         }
@@ -263,7 +259,7 @@ private struct TransportBar: View {
             .font(MT.Font.readout)
             .foregroundStyle(MT.Palette.pearl)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(0.5)
             .accessibilityLabel(Text("Time"))
             .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
     }
@@ -285,6 +281,33 @@ private struct TransportBar: View {
     }
 
     private var keyframeButton: some View { KeyframeButton(model: model, playback: model.playback) }
+}
+
+/// The Export pill. It never wraps ("Ex-port" on a 4.7" iPhone); the project name gives up the room instead, and with
+/// the largest accessibility text sizes on a narrow screen it becomes an icon (still read as "Export").
+private struct ExportPillLabel: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var hSize
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize && hSize == .compact {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 18, weight: .semibold))
+                    .frame(width: 44, height: 44)
+            } else {
+                Text("Export")
+                    .font(MT.Font.headline)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 18)
+                    .frame(minHeight: 44)
+            }
+        }
+        .foregroundStyle(MT.Palette.onIris)
+        .background(MT.Palette.iris, in: Capsule())
+        .contentShape(Capsule())
+    }
 }
 
 /// Adds or removes a keyframe for the selected item at the playhead.
@@ -329,7 +352,7 @@ private struct ShortEditorBar: View {
                 .font(MT.Font.readout)
                 .foregroundStyle(MT.Palette.pearl)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.5)
                 .accessibilityLabel(Text("Time"))
                 .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
             Spacer(minLength: MT.Space.s)
@@ -357,13 +380,7 @@ private struct ShortEditorBar: View {
                 playback.pause()
                 model.showExport = true
             } label: {
-                Text("Export")
-                    .font(MT.Font.headline)
-                    .foregroundStyle(MT.Palette.onIris)
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 44)
-                    .background(MT.Palette.iris, in: Capsule())
-                    .contentShape(Capsule())
+                ExportPillLabel()
             }
             .buttonStyle(.plain)
             .disabled(!model.canExport)
