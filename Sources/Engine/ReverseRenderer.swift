@@ -107,7 +107,7 @@ enum ReverseRenderer {
                 var frames = try decodeFrames(asset: asset, track: track, range: CMTimeRange(start: times[padLo], end: rangeEnd))
                 frames.sort { $0.time < $1.time }
                 guard !frames.isEmpty else { throw MTEngineError.reverseFailed("The video could not be decoded.") }
-                // Exactly one output frame per source frame, newest first, each on the source's own timing.
+                // Exactly one output frame per source frame, newest first, each mirrored on the source's own timing.
                 for i in stride(from: hi - 1, through: lo, by: -1) {
                     guard written < n else { break }
                     let frame = nearestFrame(in: frames, to: times[i])
@@ -115,7 +115,11 @@ enum ReverseRenderer {
                         try Task.checkCancellation()
                         try await Task.sleep(nanoseconds: 2_000_000)
                     }
-                    if !adaptor.append(frame.buffer, withPresentationTime: times[written]) {
+                    // Source frame i shows from times[i] until the next frame; reversed, it shows for the same span
+                    // starting at end - next. Right for variable frame rates too (phone clips often drop to 30 fps).
+                    let next = i + 1 < n ? times[i + 1] : end
+                    let pts = CMTimeAdd(times[0], CMTimeSubtract(end, next))
+                    if !adaptor.append(frame.buffer, withPresentationTime: pts) {
                         throw MTEngineError.reverseFailed(writer.error.map { MTEngineError.describe($0) } ?? "A frame could not be written.")
                     }
                     written += 1

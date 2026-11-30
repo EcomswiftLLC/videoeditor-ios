@@ -19,7 +19,9 @@ enum TestMedia {
     }
 
     /// Writes an H.264 .mov with solid-colour frames.
+    /// `frameTimes` (seconds, ascending) makes a variable-frame-rate clip ending at `seconds`.
     static func makeVideo(at url: URL, width: Int = 320, height: Int = 240, fps: Int = 30, seconds: Double = 2,
+                          frameTimes: [Double]? = nil,
                           color: (Int, Int) -> (r: UInt8, g: UInt8, b: UInt8) = TestMedia.ramp) async throws {
         try? FileManager.default.removeItem(at: url)
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
@@ -37,7 +39,7 @@ enum TestMedia {
         writer.add(input)
         XCTAssertTrue(writer.startWriting())
         writer.startSession(atSourceTime: .zero)
-        let count = Int((seconds * Double(fps)).rounded())
+        let count = frameTimes?.count ?? Int((seconds * Double(fps)).rounded())
         for i in 0..<count {
             while !input.isReadyForMoreMediaData { try await Task.sleep(nanoseconds: 2_000_000) }
             var pb: CVPixelBuffer?
@@ -57,10 +59,12 @@ enum TestMedia {
                 }
             }
             CVPixelBufferUnlockBaseAddress(buffer, [])
-            XCTAssertTrue(adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(i), timescale: CMTimeScale(fps))))
+            let pts = frameTimes.map { CMTime(seconds: $0[i], preferredTimescale: 600) } ?? CMTime(value: CMTimeValue(i), timescale: CMTimeScale(fps))
+            XCTAssertTrue(adaptor.append(buffer, withPresentationTime: pts))
         }
         input.markAsFinished()
-        writer.endSession(atSourceTime: CMTime(value: CMTimeValue(count), timescale: CMTimeScale(fps)))
+        writer.endSession(atSourceTime: frameTimes != nil ? CMTime(seconds: seconds, preferredTimescale: 600)
+                                                          : CMTime(value: CMTimeValue(count), timescale: CMTimeScale(fps)))
         await writer.finishWriting()
         XCTAssertEqual(writer.status, .completed, "test video: \(String(describing: writer.error))")
     }

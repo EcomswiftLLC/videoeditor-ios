@@ -204,4 +204,21 @@ final class QARegressionTests: XCTestCase {
         let hd = ExportCapabilities.supported(ExportSettings(resolution: .p1080, fps: 60, codec: .h264), keep: .fps, hevc: true, uhd: true)
         XCTAssertEqual(hd, ExportSettings(resolution: .p1080, fps: 60, codec: .h264), "1080p 60 fps H.264 is unchanged")
     }
+
+    /// A variable-frame-rate clip (30 fps for its first second, 60 fps after) reverses with every frame mirrored in
+    /// time: the reversed frame at R is the source frame at D - R. Spacing the output evenly put frames up to half a
+    /// second away from where they belong.
+    func testReverseMirrorsVariableFrameRateTiming() async throws {
+        let times = (0..<30).map { Double($0) / 30 } + (0..<60).map { 1 + Double($0) / 60 }
+        let src = TestMedia.tempDir().appendingPathComponent("vfr.mov")
+        try await TestMedia.makeVideo(at: src, seconds: 2, frameTimes: times)
+        let out = TestMedia.tempDir().appendingPathComponent("vfr-reversed.mov")
+        try await ReverseRenderer.reverse(source: src, to: out) { _ in }
+        for r in [0.3, 0.8, 1.4, 1.8] {
+            let reversed = TestMedia.meanColor(try await FrameGrabber.frame(at: r, of: out))
+            let source = TestMedia.meanColor(try await FrameGrabber.frame(at: 2 - r, of: src))
+            XCTAssertEqual(reversed.r, source.r, accuracy: 0.06, "reversed frame at \(r) s matches the source at \(2 - r) s")
+            XCTAssertEqual(reversed.b, source.b, accuracy: 0.06)
+        }
+    }
 }

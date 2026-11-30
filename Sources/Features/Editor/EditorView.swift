@@ -41,6 +41,7 @@ struct EditorView: View {
         .preferredColorScheme(.dark)
         .sheet(isPresented: $model.showExport) {
             ExportView(project: model.project, store: model.store, missingMedia: model.playback.missingMedia)
+                .exportSheetSizing()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
@@ -210,52 +211,76 @@ private struct TransportBar: View {
     let wide: Bool
 
     var body: some View {
-        ZStack {
-            HStack {
-                Text("\(TimeMath.format(playback.currentTime)) / \(TimeMath.format(playback.duration))")
-                    .font(MT.Font.readout)
-                    .foregroundStyle(MT.Palette.pearl)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .accessibilityLabel(Text("Time"))
-                    .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
-                Spacer()
-                if wide {
-                    MTIconButton(symbol: "minus.magnifyingglass", label: "Zoom out timeline") {
-                        model.setZoom(model.pointsPerSecond / 1.5)
+        Group {
+            if wide {
+                // One row with no overlap: the narrow preview column of an iPad mini in portrait used to draw the
+                // time over the frame-step button. The zoom buttons go first when the row is short (pinch still zooms).
+                ViewThatFits(in: .horizontal) {
+                    wideRow(zoom: true)
+                    wideRow(zoom: false)
+                }
+            } else {
+                ZStack {
+                    HStack {
+                        timeReadout
+                        Spacer()
+                        keyframeButton
                     }
-                    MTIconButton(symbol: "plus.magnifyingglass", label: "Zoom in timeline") {
-                        model.setZoom(model.pointsPerSecond * 1.5)
-                    }
-                }
-                keyframeButton
-            }
-            HStack(spacing: MT.Space.m) {
-                if wide {
-                    MTIconButton(symbol: "backward.frame.fill", label: "Previous frame") { playback.step(by: -1) }
-                        .hoverEffect(.highlight)
-                }
-                Button {
-                    playback.toggle()
-                } label: {
-                    Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(MT.Palette.ink)
-                        .frame(width: 50, height: 50)
-                        .background(MT.Palette.pearl, in: Circle())
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .hoverEffect(.lift)
-                .accessibilityLabel(Text(playback.isPlaying ? "Pause" : "Play"))
-                if wide {
-                    MTIconButton(symbol: "forward.frame.fill", label: "Next frame") { playback.step(by: 1) }
-                        .hoverEffect(.highlight)
+                    playButton
                 }
             }
         }
         .padding(.horizontal, MT.Space.m)
         .padding(.vertical, 6)
+    }
+
+    private func wideRow(zoom: Bool) -> some View {
+        HStack(spacing: MT.Space.s) {
+            timeReadout
+                .fixedSize()
+            Spacer(minLength: MT.Space.s)
+            MTIconButton(symbol: "backward.frame.fill", label: "Previous frame") { playback.step(by: -1) }
+                .hoverEffect(.highlight)
+            playButton
+            MTIconButton(symbol: "forward.frame.fill", label: "Next frame") { playback.step(by: 1) }
+                .hoverEffect(.highlight)
+            Spacer(minLength: MT.Space.s)
+            if zoom {
+                MTIconButton(symbol: "minus.magnifyingglass", label: "Zoom out timeline") {
+                    model.setZoom(model.pointsPerSecond / 1.5)
+                }
+                MTIconButton(symbol: "plus.magnifyingglass", label: "Zoom in timeline") {
+                    model.setZoom(model.pointsPerSecond * 1.5)
+                }
+            }
+            keyframeButton
+        }
+    }
+
+    private var timeReadout: some View {
+        Text("\(TimeMath.format(playback.currentTime)) / \(TimeMath.format(playback.duration))")
+            .font(MT.Font.readout)
+            .foregroundStyle(MT.Palette.pearl)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .accessibilityLabel(Text("Time"))
+            .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
+    }
+
+    private var playButton: some View {
+        Button {
+            playback.toggle()
+        } label: {
+            Image(systemName: playback.isPlaying ? "pause.fill" : "play.fill")
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(MT.Palette.ink)
+                .frame(width: 50, height: 50)
+                .background(MT.Palette.pearl, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .hoverEffect(.lift)
+        .accessibilityLabel(Text(playback.isPlaying ? "Pause" : "Play"))
     }
 
     private var keyframeButton: some View { KeyframeButton(model: model, playback: model.playback) }
@@ -557,5 +582,17 @@ private struct EditorKeyboardShortcuts: View {
         .frame(width: 0, height: 0)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// iPad: a page-sized sheet, so every export setting and the Export button fit without scrolling (the default form
+    /// sheet left Format below the fold on a 13-inch iPad). iPhone sheets are unchanged.
+    @ViewBuilder func exportSheetSizing() -> some View {
+        if #available(iOS 18.0, *) {
+            presentationSizing(.page)
+        } else {
+            self
+        }
     }
 }

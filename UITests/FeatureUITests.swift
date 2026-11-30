@@ -136,7 +136,12 @@ class QAUITestCase: XCTestCase {
 
     func button(_ label: String, prefix: Bool = false) -> XCUIElement {
         let p = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
-        let b = app.buttons.matching(p).firstMatch
+        let matches = app.buttons.matching(p)
+        // Skip zero-size matches: the editor's hidden keyboard-shortcut buttons share labels ("Export video").
+        if matches.count > 1 {
+            for b in matches.allElementsBoundByIndex where b.exists && b.frame.width > 1 && b.frame.height > 1 { return b }
+        }
+        let b = matches.firstMatch
         return b.exists ? b : element(label, prefix: prefix)
     }
 
@@ -153,7 +158,7 @@ class QAUITestCase: XCTestCase {
         }
         let predicate = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
         var tries = 0
-        while !inWindow(b) && tries < 14 {
+        while !onScreen(b) && tries < 14 {
             // The innermost scroll view that holds the control.
             guard let scroller = app.scrollViews.containing(predicate).allElementsBoundByIndex.last else { break }
             scrollToward(b, in: scroller, attempt: tries)
@@ -162,7 +167,7 @@ class QAUITestCase: XCTestCase {
         }
         if onScreen(b) {
             b.tap()
-        } else if inWindow(b) {
+        } else if inWindow(b) && b.elementType != .button {
             // On screen but reported as covered (a label or icon inside its own button): tap its centre.
             b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         } else {
@@ -189,7 +194,8 @@ class QAUITestCase: XCTestCase {
     func scrollToward(_ e: XCUIElement, in scroller: XCUIElement, attempt: Int) {
         let sf = scroller.frame
         let horizontal = sf.width > sf.height * 1.6
-        let f = e.frame
+        // Reading the frame of an element that does not exist (yet) fails the test, so only when it exists.
+        let f = e.exists ? e.frame : .zero
         let known = f.minX.isFinite && f.minY.isFinite && f.width > 0 && f.height > 0
         if horizontal {
             if known && f.maxX <= sf.minX + 4 { scroller.swipeRight() }
@@ -417,7 +423,7 @@ final class FeatureUITests: QAUITestCase {
         waitEditor()
         selectRibbon("Text, ")
         waitState("text selected") { $0["sel"] == "overlay:text" }
-        let preview = app.descendants(matching: .any)["Video preview"]
+        let preview = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Video preview")).firstMatch
         XCTAssertTrue(preview.waitForExistence(timeout: 10))
         let s0 = number("selS"), r0 = number("selR"), x0 = number("selX"), start0 = number("selStart")
         preview.pinch(withScale: 1.8, velocity: 1.5)
@@ -641,7 +647,8 @@ final class FeatureUITests: QAUITestCase {
         shot("photos-picker")
         // The system picker: pick the first two items and add them.
         answerSystemAlert(timeout: 2)
-        let images = app.scrollViews.otherElements.images
+        // The picker's own photo and video cells (not the app's icons behind it).
+        let images = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo' OR label BEGINSWITH 'Video' OR label BEGINSWITH 'Live Photo'"))
         if images.firstMatch.waitForExistence(timeout: 45) {
             images.element(boundBy: 0).tap()
             if images.count > 1 { images.element(boundBy: 1).tap() }
