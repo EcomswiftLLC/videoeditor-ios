@@ -145,6 +145,7 @@ struct QAStateProbe: View {
 struct QAExportProbe: View {
     let phase: String
     let progress: Double
+    var save: String = "idle"
 
     var body: some View {
         if QAFlags.enabled {
@@ -154,7 +155,7 @@ struct QAExportProbe: View {
                 .accessibilityElement()
                 .accessibilityIdentifier("mt-export-state")
                 .accessibilityLabel(Text("QA export state"))
-                .accessibilityValue(Text("phase=\(phase);progress=\(String(format: "%.2f", progress))"))
+                .accessibilityValue(Text("phase=\(phase);progress=\(String(format: "%.2f", progress));save=\(save)"))
         }
     }
 }

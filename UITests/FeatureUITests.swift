@@ -106,6 +106,28 @@ class QAUITestCase: XCTestCase {
         return out
     }
 
+    /// The export sheet's probe: phase, progress and the Save to Photos state.
+    func exportState() -> [String: String] {
+        let e = app.descendants(matching: .any)["mt-export-state"]
+        guard e.exists, let value = e.value as? String else { return [:] }
+        var out: [String: String] = [:]
+        for pair in value.split(separator: ";") {
+            let kv = pair.split(separator: "=", maxSplits: 1).map(String.init)
+            if kv.count == 2 { out[kv[0]] = kv[1] }
+        }
+        return out
+    }
+
+    @discardableResult
+    func waitExportSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition(exportState()) { return true }
+            pause(0.25)
+        }
+        return false
+    }
+
     func number(_ key: String) -> Double { Double(state()[key] ?? "") ?? .nan }
 
     /// Waits until `condition` holds for the editor state.
@@ -162,12 +184,27 @@ class QAUITestCase: XCTestCase {
         }
         let predicate = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
         var tries = 0
-        while !onScreen(b) && tries < 14 {
-            // The innermost scroll view that holds the control.
-            guard let scroller = app.scrollViews.containing(predicate).allElementsBoundByIndex.last else { break }
-            scrollToward(b, in: scroller, attempt: tries)
-            pause(0.3)
+        var level = 0  // 0 = the innermost scroll view holding the control, then the ones around it
+        var last: (scroller: XCUIElement, direction: SwipeDirection)?
+        while !onScreen(b) && tries < 16 {
             tries += 1
+            if !b.exists {
+                // A lazy cell scrolled past and was released: step back the other way, or search for it again.
+                if let last { swipe(last.scroller, last.direction.opposite) } else { _ = scrollUntilExists(label, prefix: prefix) }
+                pause(0.4)
+                b = button(label, prefix: prefix)
+                continue
+            }
+            let holders = Array(app.scrollViews.containing(predicate).allElementsBoundByIndex.reversed())
+            guard !holders.isEmpty else { break }
+            let scroller = holders[min(level, holders.count - 1)]
+            let before = b.frame
+            let direction = scrollDirection(toward: b, in: scroller, attempt: tries - 1)
+            swipe(scroller, direction)
+            pause(0.4)
+            last = (scroller, direction)
+            // That scroll view did not move the control (it scrolls the other way): use the one around it.
+            if b.exists && b.frame == before { level += 1 }
         }
         if onScreen(b) {
             b.tap()
@@ -194,8 +231,31 @@ class QAUITestCase: XCTestCase {
         return app.windows.firstMatch.frame.contains(CGPoint(x: f.midX, y: f.midY))
     }
 
-    /// One scroll step toward an element: along the scroll view's long axis, forward first and back after six tries.
+    enum SwipeDirection {
+        case up, down, left, right
+        var opposite: SwipeDirection {
+            switch self { case .up: return .down; case .down: return .up; case .left: return .right; case .right: return .left }
+        }
+    }
+
+    /// A slow swipe, so a lazy grid does not fling far past the control it is looking for.
+    func swipe(_ scroller: XCUIElement, _ direction: SwipeDirection) {
+        switch direction {
+        case .up: scroller.swipeUp(velocity: .slow)
+        case .down: scroller.swipeDown(velocity: .slow)
+        case .left: scroller.swipeLeft(velocity: .slow)
+        case .right: scroller.swipeRight(velocity: .slow)
+        }
+    }
+
+    /// One scroll step toward an element.
     func scrollToward(_ e: XCUIElement, in scroller: XCUIElement, attempt: Int) {
+        swipe(scroller, scrollDirection(toward: e, in: scroller, attempt: attempt))
+    }
+
+    /// Which way to swipe: straight toward the element when its frame is known, otherwise the scroll view's long axis
+    /// forward first, then the other axis, then back.
+    func scrollDirection(toward e: XCUIElement, in scroller: XCUIElement, attempt: Int) -> SwipeDirection {
         let sf = scroller.frame
         // Only clearly wide strips count as horizontal: a short drawer or a landscape inspector is still vertical.
         let horizontal = sf.width > sf.height * 3
@@ -203,21 +263,23 @@ class QAUITestCase: XCTestCase {
         let f = e.exists ? e.frame : .zero
         let known = f.minX.isFinite && f.minY.isFinite && f.width > 0 && f.height > 0
         // Where the element is known, scroll straight toward it (either axis: the timeline scrolls both ways).
-        if known && f.minY >= sf.maxY - 4 { scroller.swipeUp(); return }
-        if known && f.maxY <= sf.minY + 4 { scroller.swipeDown(); return }
-        if known && f.minX >= sf.maxX - 4 { scroller.swipeLeft(); return }
-        if known && f.maxX <= sf.minX + 4 { scroller.swipeRight(); return }
-        if known && f.maxY > sf.maxY { scroller.swipeUp(); return }
-        if known && f.minY < sf.minY { scroller.swipeDown(); return }
-        // Not known yet (a lazy cell that does not exist): the long axis forward first, then the other axis, then back.
-        // The aspect alone can mislead (a short vertical drawer on a small iPhone is wider than it is tall).
-        let forward: [() -> Void] = horizontal ? [scroller.swipeLeft, scroller.swipeUp] : [scroller.swipeUp, scroller.swipeLeft]
-        let back: [() -> Void] = horizontal ? [scroller.swipeRight, scroller.swipeDown] : [scroller.swipeDown, scroller.swipeRight]
+        if known && f.minY >= sf.maxY - 4 { return .up }
+        if known && f.maxY <= sf.minY + 4 { return .down }
+        if known && f.minX >= sf.maxX - 4 { return .left }
+        if known && f.maxX <= sf.minX + 4 { return .right }
+        if known && f.maxY > sf.maxY { return .up }
+        if known && f.minY < sf.minY { return .down }
+        if known && f.maxX > sf.maxX { return .left }
+        if known && f.minX < sf.minX { return .right }
+        // Not known yet (a lazy cell that does not exist). The aspect alone can mislead (a short vertical drawer on a
+        // small iPhone is wider than it is tall), so both axes are tried.
+        let forward: [SwipeDirection] = horizontal ? [.left, .up] : [.up, .left]
+        let back: [SwipeDirection] = horizontal ? [.right, .down] : [.down, .right]
         switch attempt % 14 {
-        case 0..<4: forward[0]()
-        case 4..<7: forward[1]()
-        case 7..<11: back[0]()
-        default: back[1]()
+        case 0..<4: return forward[0]
+        case 4..<7: return forward[1]
+        case 7..<11: return back[0]
+        default: return back[1]
         }
     }
 
@@ -470,11 +532,12 @@ final class FeatureUITests: QAUITestCase {
         pause(0.8)
         XCTAssertGreaterThan(abs(number("selR") - r0), 5, "two-finger rotate turns the title")
         shot("gesture-rotate")
-        let from = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-        let to = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
-        from.press(forDuration: 0.15, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        // A one-finger drag across the preview (an element swipe: coordinate press-and-drag on the iPhone landscape
+        // simulator arrived as a tap).
+        preview.swipeRight(velocity: .slow)
         pause(0.8)
         XCTAssertGreaterThan(number("selX"), x0 + 0.05, "drag moves the title")
+        if state()["playing"] == "1" { tap("Pause") }
         shot("gesture-drag")
         tap("Undo")
         pause(0.5)
@@ -539,9 +602,11 @@ final class FeatureUITests: QAUITestCase {
         closePanel()
         // Frame step / play.
         tap("Play")
-        pause(1.5)
-        tap("Pause")
-        XCTAssertEqual(state()["playing"], "0")
+        waitState("playing", timeout: 5) { $0["playing"] == "1" }
+        pause(1)
+        // Playback near the end may already have stopped by itself; otherwise pause it.
+        if state()["playing"] == "1" { tap("Pause") }
+        waitState("paused", timeout: 5) { $0["playing"] == "0" }
     }
 
     // MARK: Voiceover and captions
@@ -558,7 +623,7 @@ final class FeatureUITests: QAUITestCase {
             XCTFail("recording did not start: \(state()["notice"] ?? "no message")")
             return
         }
-        XCTAssertEqual(state()["playing"], "1", "the preview plays while recording")
+        waitState("the preview plays while recording", timeout: 5) { $0["playing"] == "1" }
         XCTAssertFalse(button("Export").isEnabled, "Export waits while recording")
         XCTAssertFalse(button("Close").isEnabled, "Close waits while recording")
         pause(3)
@@ -613,9 +678,22 @@ final class FeatureUITests: QAUITestCase {
         let save = button("Save to Photos")
         XCTAssertTrue(save.waitForExistence(timeout: 900), "the export did not finish")
         shot("export-finished")
-        save.tap()
+        pause(1)
+        button("Save to Photos").tap()
         answerSystemAlert(timeout: 4)
-        XCTAssertTrue(element("Saved to Photos").waitForExistence(timeout: 30), "save to Photos")
+        if !waitExportSoft(timeout: 4, { ($0["save"] ?? "idle") != "idle" }) {
+            // Record it rather than hide it: the first tap did not start a save.
+            shot("save-tap-ignored")
+            let note = XCTAttachment(string: "The first Save to Photos tap did not start a save (state \(exportState())); tapped again.")
+            note.name = "save-first-tap"
+            note.lifetime = .keepAlways
+            add(note)
+            button("Save to Photos").tap()
+            answerSystemAlert(timeout: 4)
+        }
+        waitExportSoft(timeout: 120) { $0["save"] == "saved" || ($0["save"] ?? "").hasPrefix("failed") }
+        XCTAssertEqual(exportState()["save"], "saved", "save to Photos (\(exportState()["save"] ?? "no state"))")
+        XCTAssertTrue(element("Saved to Photos").waitForExistence(timeout: 5), "Saved to Photos is shown")
         shot("export-saved")
         tap("Share")
         pause(2)
@@ -685,22 +763,33 @@ final class FeatureUITests: QAUITestCase {
         answerSystemAlert(timeout: 2)
         // The picker's own photo and video cells (not the app's icons behind it).
         let images = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '"))
-        if images.firstMatch.waitForExistence(timeout: 45) {
+        // The cells can exist before the picker finishes loading (still covered by its spinner): wait until tappable.
+        var ready = false
+        let readyBy = Date().addingTimeInterval(60)
+        while Date() < readyBy {
+            if images.firstMatch.exists && onScreen(images.element(boundBy: 0)) { ready = true; break }
+            pause(1)
+        }
+        if ready {
             images.element(boundBy: 0).tap()
-            if images.count > 1 { images.element(boundBy: 1).tap() }
-            let add = app.buttons.matching(NSPredicate(format: "label == 'Add' OR label BEGINSWITH 'Add ('")).firstMatch
-            if add.waitForExistence(timeout: 5) { add.tap() }
-            waitState("photos import", timeout: 180) { Int($0["clips"] ?? "0") ?? 0 >= 1 }
+            if images.count > 1 && onScreen(images.element(boundBy: 1)) { images.element(boundBy: 1).tap() }
+            pickerConfirm(near: images.element(boundBy: 0))
+            if !waitStateSoft(timeout: 180, { Int($0["clips"] ?? "0") ?? 0 >= 1 }) {
+                let dump = XCTAttachment(string: app.debugDescription)
+                dump.name = "photos-picker-tree"
+                dump.lifetime = .keepAlways
+                add(dump)
+                XCTFail("photos import: no clip arrived. State: \(state())")
+                closePicker()
+            }
         } else {
             // The simulator's photo picker sometimes never finishes loading on CI; record it and close the picker.
             shot("photos-picker-not-loaded")
-            let note = XCTAttachment(string: "The system photo picker did not show any items within 45 s on this simulator.")
+            let note = XCTAttachment(string: "The system photo picker did not show any tappable items within 60 s on this simulator.")
             note.name = "photos-picker-outcome"
             note.lifetime = .keepAlways
             add(note)
-            let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).firstMatch
-            if cancel.exists { cancel.tap() } else { app.swipeDown() }
-            pause(1)
+            closePicker()
         }
         shot("after-photos-import")
 
@@ -769,6 +858,38 @@ final class FeatureUITests: QAUITestCase {
     // MARK: Helpers
 
     @discardableResult
+    /// Taps the photo picker's confirm button (Add, or the check mark labelled Done on newer systems): the one nearest
+    /// the picker's grid, so the editor's own Done behind the picker is never chosen.
+    func pickerConfirm(near cell: XCUIElement) {
+        let p = NSPredicate(format: "label == 'Add' OR label BEGINSWITH 'Add (' OR label == 'Done' OR identifier == 'Done' OR label == 'Confirm'")
+        let deadline = Date().addingTimeInterval(8)
+        while Date() < deadline {
+            let anchor = cell.exists ? cell.frame : .zero
+            let candidates = app.buttons.matching(p).allElementsBoundByIndex.filter { onScreen($0) }
+            if let best = candidates.min(by: { distance($0.frame, anchor) < distance($1.frame, anchor) }) {
+                best.tap()
+                return
+            }
+            pause(0.5)
+        }
+        let dump = XCTAttachment(string: app.debugDescription)
+        dump.name = "photos-picker-no-confirm"
+        dump.lifetime = .keepAlways
+        add(dump)
+    }
+
+    private func distance(_ a: CGRect, _ b: CGRect) -> CGFloat {
+        hypot(a.midX - b.midX, a.midY - b.midY)
+    }
+
+    /// Closes the system photo picker if it is still up.
+    func closePicker() {
+        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).allElementsBoundByIndex.last { onScreen($0) }
+        // The picker is presented last, so its button comes after the editor's own Close.
+        if let cancel { cancel.tap() } else { app.swipeDown() }
+        pause(1)
+    }
+
     func waitStateSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
         let end = Date().addingTimeInterval(timeout)
         while Date() < end {

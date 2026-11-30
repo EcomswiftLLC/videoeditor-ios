@@ -49,7 +49,7 @@ struct ExportView: View {
         }
         #if DEBUG
         .overlay(alignment: .topLeading) {
-            QAExportProbe(phase: qaPhase, progress: exporter.progress)
+            QAExportProbe(phase: qaPhase, progress: exporter.progress, save: qaSave)
         }
         #endif
         .interactiveDismissDisabled(exporter.isRunning)
@@ -90,6 +90,15 @@ struct ExportView: View {
     }
 
     #if DEBUG
+    private var qaSave: String {
+        switch saveState {
+        case .idle: return "idle"
+        case .saving: return "saving"
+        case .saved: return "saved"
+        case .failed(let message): return "failed:" + message
+        }
+    }
+
     private var qaPhase: String {
         switch exporter.phase {
         case .idle: return "idle"
