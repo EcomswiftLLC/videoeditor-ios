@@ -25,16 +25,17 @@ struct ExportView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: MT.Space.l) {
-                    content
+            Group {
+                if showsExportBar && !shortHeight {
+                    // When every setting fits (iPad, large iPhones), Export video follows the settings directly
+                    // instead of sitting at the bottom of a tall sheet; otherwise the settings scroll above a pinned bar.
+                    ViewThatFits(in: .vertical) {
+                        fittedSettings
+                        scrolledContent
+                    }
+                } else {
+                    scrolledContent
                 }
-                .padding(.horizontal, MT.Space.m)
-                .padding(.bottom, MT.Space.xl)
-                .readableWidth(MT.Layout.narrow)
-            }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                if showsExportBar { exportBar }
             }
             .mtScreen()
             .navigationBarTitleDisplayMode(.inline)
@@ -60,6 +61,32 @@ struct ExportView: View {
             if exporter.isRunning { exporter.cancel() }
             stopKeepingAwake()
         }
+    }
+
+    private var scrolledContent: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: MT.Space.l) {
+                content
+            }
+            .padding(.horizontal, MT.Space.m)
+            .padding(.bottom, MT.Space.xl)
+            .readableWidth(MT.Layout.narrow)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if showsExportBar { exportBar }
+        }
+    }
+
+    private var fittedSettings: some View {
+        VStack(alignment: .leading, spacing: MT.Space.l) {
+            content
+            exportControls
+                .padding(.top, MT.Space.xs)
+        }
+        .padding(.horizontal, MT.Space.m)
+        .padding(.bottom, MT.Space.l)
+        .readableWidth(MT.Layout.narrow)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     #if DEBUG
@@ -170,6 +197,17 @@ struct ExportView: View {
     /// Export video stays pinned under the settings, so it is on screen on every device and orientation (a short
     /// iPad sheet in landscape used to hide it below the fold).
     private var exportBar: some View {
+        exportControls
+            .padding(.horizontal, MT.Space.m)
+            .padding(.top, MT.Space.s)
+            .padding(.bottom, MT.Space.s)
+            .readableWidth(MT.Layout.narrow)
+            .frame(maxWidth: .infinity)
+            .background(MT.Palette.ink.opacity(0.97).ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { MTHairline() }
+    }
+
+    private var exportControls: some View {
         Group {
             if shortHeight {
                 // iPhone in landscape: note and button side by side, so the bar takes one row of the short screen.
@@ -184,13 +222,6 @@ struct ExportView: View {
                 }
             }
         }
-        .padding(.horizontal, MT.Space.m)
-        .padding(.top, MT.Space.s)
-        .padding(.bottom, MT.Space.s)
-        .readableWidth(MT.Layout.narrow)
-        .frame(maxWidth: .infinity)
-        .background(MT.Palette.ink.opacity(0.97).ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { MTHairline() }
     }
 
     private var exportButton: some View {
