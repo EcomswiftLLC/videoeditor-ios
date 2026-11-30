@@ -44,6 +44,13 @@ enum DebugScreens {
             }
         case "export":
             DebugEditorScreen(library: library) { _ in EditorSetup(time: 1.4, showExport: true) }
+        case "qa-editor":
+            // The QA footage (4K HEVC 60 fps, a rotated phone clip, HLG HDR, a photo, music) from `-mtFixtures`.
+            DebugEditorScreen(library: library, make: { try await DebugProjects.makeQAProject(in: $0) }) { _ in EditorSetup(time: 1.0) }
+        case "qa-export":
+            DebugEditorScreen(library: library, make: { try await DebugProjects.makeQAProject(in: $0) }) { _ in EditorSetup(time: 1.0, showExport: true) }
+        case "editor-empty":
+            DebugEditorScreen(library: library, make: { try await $0.create(name: "Empty project", aspect: .portrait9x16) }) { _ in EditorSetup() }
         case "settings":
             SettingsView()
         case "licenses":
@@ -89,6 +96,8 @@ private struct DebugHome: View {
 struct DebugEditorScreen: View {
     let library: ProjectLibrary
     var name: String? = nil
+    /// Builds the project instead of the sample (QA footage, an empty project).
+    var make: ((ProjectLibrary) async throws -> Project)? = nil
     let configure: (inout Project) -> EditorSetup
 
     @State private var project: Project?
@@ -109,7 +118,12 @@ struct DebugEditorScreen: View {
         .task {
             DebugProjects.reset(library)
             do {
-                var p = try await DebugProjects.make(in: library, name: name)
+                var p: Project
+                if let make {
+                    p = try await make(library)
+                } else {
+                    p = try await DebugProjects.make(in: library, name: name)
+                }
                 let s = configure(&p)
                 library.save(p)
                 setup = s
@@ -141,6 +155,59 @@ enum DebugProjects {
             library.delete(p.id)
             throw error
         }
+        library.save(p)
+        return p
+    }
+
+    /// A project from the QA footage folder (`-mtFixtures`): 4K HEVC 60 fps portrait and landscape clips, a rotated
+    /// phone clip, an HLG HDR clip and a photo on the main track with four transitions, a title, a sticker, a
+    /// picture in picture with speech and music with beat markers. Falls back to the sample when there is no folder.
+    @MainActor
+    static func makeQAProject(in library: ProjectLibrary) async throws -> Project {
+        guard let dir = QAFlags.fixtures else { return try await make(in: library, name: "QA footage (sample)") }
+        var p = try library.create(name: "QA footage", aspect: .portrait9x16)
+        let store = library.store
+        func url(_ name: String) -> URL? {
+            let u = dir.appendingPathComponent(name)
+            return FileManager.default.fileExists(atPath: u.path) ? u : nil
+        }
+        var main: [MediaAsset] = []
+        for name in ["uhd60_portrait.mov", "uhd60_landscape.mov", "rotated.mov", "hdr_hlg.mov"] {
+            guard let u = url(name) else { continue }
+            main.append(try await MediaImporter.importLocalFile(u, kind: .video, displayName: name, into: p.id, store: store))
+        }
+        if let u = url("photo.jpg") {
+            let data = try Data(contentsOf: u)
+            main.append(try MediaImporter.importPhotoData(data, ext: "jpg", displayName: "photo.jpg", into: p.id, store: store))
+        }
+        p.media += main
+        let transitions: [TransitionKind] = [.crossDissolve, .slideLeft, .zoomIn, .wipeUp]
+        for (i, a) in main.enumerated() {
+            var c = p.makeClip(for: a)
+            if !c.isPhoto { c.sourceDuration = TimeMath.quantize(min(3, c.sourceDuration)) }
+            if i > 0 { c.transitionIn = Transition(kind: transitions[(i - 1) % transitions.count], duration: 0.5) }
+            p.mainTrack.append(c)
+        }
+        let titleID = p.addOverlay(.text(TextContent(text: "QA footage", style: TextPreset.all[0].style)), at: 0.2, duration: 2.5)
+        _ = p.updateOverlay(titleID) { $0.placement.base = Transform2D(x: 0.5, y: 0.3) }
+        let stickerID = p.addOverlay(.sticker(StickerContent(shape: .star)), at: 0.5, duration: 2)
+        _ = p.updateOverlay(stickerID) { $0.placement.base = Transform2D(x: 0.78, y: 0.2, scale: 0.18) }
+        if let u = url("speech.mov") {
+            let speech = try await MediaImporter.importLocalFile(u, kind: .video, displayName: "speech.mov", into: p.id, store: store)
+            p.media.append(speech)
+            var c = p.makeClip(for: speech)
+            c.sourceDuration = TimeMath.quantize(min(3, c.sourceDuration))
+            let id = p.addOverlay(.media(c), at: 2.0, duration: c.timelineDuration)
+            _ = p.updateOverlay(id) { $0.placement.base = Transform2D(x: 0.7, y: 0.66, scale: 0.4) }
+        }
+        if let u = url("music.m4a") {
+            let music = try await MediaImporter.importLocalFile(u, kind: .audio, displayName: "music.m4a", into: p.id, store: store)
+            p.media.append(music)
+            let id = p.addAudio(music, role: .music, at: 0, maxDuration: Timeline.mainDuration(p.mainTrack))
+            let beats = (try? await BeatDetector.detectBeats(in: store.mediaURL(for: music, in: p.id))) ?? []
+            _ = p.updateAudio(id) { a in a.fadeIn = 0.5; a.fadeOut = 1; a.volume = 0.7; a.beats = beats }
+        }
+        p.normalize()
         library.save(p)
         return p
     }

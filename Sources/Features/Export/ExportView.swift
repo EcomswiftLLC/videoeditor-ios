@@ -42,6 +42,11 @@ struct ExportView: View {
                 }
             }
         }
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            QAExportProbe(phase: qaPhase, progress: exporter.progress)
+        }
+        #endif
         .interactiveDismissDisabled(exporter.isRunning)
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -52,6 +57,19 @@ struct ExportView: View {
             stopKeepingAwake()
         }
     }
+
+    #if DEBUG
+    private var qaPhase: String {
+        switch exporter.phase {
+        case .idle: return "idle"
+        case .preparing: return "preparing"
+        case .exporting: return "exporting"
+        case .finished: return "finished"
+        case .failed: return "failed"
+        case .cancelled: return "cancelled"
+        }
+    }
+    #endif
 
     private var isFinished: Bool {
         if case .finished = exporter.phase { return true }
@@ -241,7 +259,11 @@ struct ExportView: View {
                 UIApplication.shared.isIdleTimerDisabled = true
                 keepingAwake = true
             }
-        case .finished:
+        case .finished(let url):
+            #if DEBUG
+            QAExportSidecar.write(for: url, project: project, settings: ExportCapabilities.supported(exporter.settings))
+            #endif
+            _ = url
             stopKeepingAwake()
             RewardedGate.shared.exportEnded()
             MTHaptics.success()

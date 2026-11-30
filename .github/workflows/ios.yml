@@ -160,7 +160,7 @@ jobs:
           xcrun simctl boot "$DEST" || true
           xcrun simctl bootstatus "$DEST" -b || true
           rm -rf build/ui.xcresult
-          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
+          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests/LandscapeUITests -only-testing:MontaraUITests/FirstRunUITests -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
       - name: Export screenshots
         if: always()
         run: |
@@ -215,7 +215,7 @@ jobs:
           xcrun simctl boot "$DEST" || true
           xcrun simctl bootstatus "$DEST" -b || true
           rm -rf build/ui-iphone.xcresult
-          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests -resultBundlePath build/ui-iphone.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test-iphone.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
+          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests/LandscapeUITests -only-testing:MontaraUITests/FirstRunUITests -resultBundlePath build/ui-iphone.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test-iphone.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
       - name: Export screenshots
         if: always()
         run: |

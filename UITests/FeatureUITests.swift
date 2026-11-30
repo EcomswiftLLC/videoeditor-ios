@@ -1,0 +1,663 @@
+import XCTest
+import UIKit
+
+/// The QA matrix: every feature driven through the real screens on each simulator, in portrait and in landscape
+/// (MT_ORIENTATION=landscape). The app runs with `-mtUITest YES`, which adds an invisible "mt-state" element whose
+/// value describes the editor, so each step asserts a real outcome (clip count, transform, speed, transition,
+/// ratio, undo) as well as saving a screenshot. Screenshots go to the test results and to MT_QA_OUT.
+class QAUITestCase: XCTestCase {
+    var app: XCUIApplication!
+
+    static var env: [String: String] { ProcessInfo.processInfo.environment }
+    var landscape: Bool { Self.env["MT_ORIENTATION"] == "landscape" }
+    var orientationName: String { landscape ? "landscape" : "portrait" }
+    var orientation: UIDeviceOrientation { landscape ? .landscapeLeft : .portrait }
+
+    override func setUp() {
+        continueAfterFailure = true
+        addUIInterruptionMonitor(withDescription: "System alerts") { alert in
+            for label in ["Allow", "Allow Full Access", "Allow Access to All Photos", "OK", "Ask App Not to Track",
+                          "Don’t Allow", "Don't Allow", "Not Now"] where alert.buttons[label].exists {
+                alert.buttons[label].tap()
+                return true
+            }
+            return false
+        }
+    }
+
+    override func tearDown() {
+        app?.terminate()
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Launches on a debug screen (or the real app when `screen` is nil).
+    @discardableResult
+    func launch(_ screen: String?, ads: Bool = false, extra: [String] = []) -> XCUIApplication {
+        let a = XCUIApplication()
+        var args = ["-mtUITest", "YES", "-mt.hasOnboarded", "YES"]
+        if let screen { args += ["-mtScreen", screen] }
+        if !ads { args += ["-mtNoAds", "YES"] }
+        if let fixtures = Self.env["MT_FIXTURES"], !fixtures.isEmpty { args += ["-mtFixtures", fixtures] }
+        a.launchArguments = args + extra
+        XCUIDevice.shared.orientation = orientation
+        a.launch()
+        XCUIDevice.shared.orientation = orientation
+        app = a
+        if landscape {
+            let window = a.windows.firstMatch
+            _ = window.waitForExistence(timeout: 30)
+            let deadline = Date().addingTimeInterval(12)
+            while Date() < deadline, window.frame.width <= window.frame.height { pause(0.5) }
+            XCTAssertGreaterThan(window.frame.width, window.frame.height, "the window did not rotate to landscape")
+        }
+        return a
+    }
+
+    func pause(_ seconds: TimeInterval) { RunLoop.current.run(until: Date().addingTimeInterval(seconds)) }
+
+    // MARK: Screenshots
+
+    private func upright(_ source: UIImage) -> UIImage {
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = source.scale
+        let image = UIGraphicsImageRenderer(size: source.size, format: f).image { _ in source.draw(at: .zero) }
+        guard landscape, image.size.height > image.size.width else { return image }
+        let size = CGSize(width: image.size.height, height: image.size.width)
+        return UIGraphicsImageRenderer(size: size, format: f).image { ctx in
+            ctx.cgContext.translateBy(x: 0, y: size.height)
+            ctx.cgContext.rotate(by: -.pi / 2)
+            image.draw(at: .zero)
+        }
+    }
+
+    func shot(_ name: String) {
+        let image = upright(XCUIScreen.main.screenshot().image)
+        let a = XCTAttachment(image: image)
+        a.name = "\(orientationName)-\(name)"
+        a.lifetime = .keepAlways
+        add(a)
+        guard let out = Self.env["MT_QA_OUT"], !out.isEmpty, let png = image.pngData() else { return }
+        let device = (Self.env["SIMULATOR_DEVICE_NAME"] ?? UIDevice.current.model).replacingOccurrences(of: " ", with: "_")
+        let dir = URL(fileURLWithPath: out).appendingPathComponent("ui/\(device)/\(orientationName)", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let index = String(format: "%03d", Self.counter.next())
+        try? png.write(to: dir.appendingPathComponent("\(index)-\(name).png"))
+    }
+
+    final class Counter: @unchecked Sendable {
+        private var n = 0
+        private let lock = NSLock()
+        func next() -> Int { lock.lock(); defer { lock.unlock() }; n += 1; return n }
+    }
+    static let counter = Counter()
+
+    // MARK: State
+
+    var stateElement: XCUIElement { app.descendants(matching: .any)["mt-state"] }
+
+    func state() -> [String: String] {
+        guard stateElement.exists, let value = stateElement.value as? String else { return [:] }
+        var out: [String: String] = [:]
+        for pair in value.split(separator: ";") {
+            let kv = pair.split(separator: "=", maxSplits: 1).map(String.init)
+            if kv.count == 2 { out[kv[0]] = kv[1] }
+        }
+        return out
+    }
+
+    func number(_ key: String) -> Double { Double(state()[key] ?? "") ?? .nan }
+
+    /// Waits until `condition` holds for the editor state.
+    @discardableResult
+    func waitState(_ what: String, timeout: TimeInterval = 30, file: StaticString = #filePath, line: UInt = #line,
+                   _ condition: ([String: String]) -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition(state()) { return true }
+            pause(0.25)
+        }
+        XCTFail("Timed out waiting for \(what). State: \(state())", file: file, line: line)
+        return false
+    }
+
+    func waitEditor(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(stateElement.waitForExistence(timeout: 180), "the editor did not open", file: file, line: line)
+        waitState("preview", timeout: 120, file: file, line: line) { $0["preparing"] == "0" && $0["busy"] == "none" }
+        pause(1)
+    }
+
+    // MARK: Finding things
+
+    func element(_ label: String, prefix: Bool = false) -> XCUIElement {
+        let p = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
+        return app.descendants(matching: .any).matching(p).firstMatch
+    }
+
+    func button(_ label: String, prefix: Bool = false) -> XCUIElement {
+        let p = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
+        let b = app.buttons.matching(p).firstMatch
+        return b.exists ? b : element(label, prefix: prefix)
+    }
+
+    /// Taps a control, scrolling its bar or panel until it can be hit.
+    func tap(_ label: String, prefix: Bool = false, timeout: TimeInterval = 10, file: StaticString = #filePath, line: UInt = #line) {
+        let b = button(label, prefix: prefix)
+        guard b.waitForExistence(timeout: timeout) else {
+            XCTFail("No control labelled \(label)", file: file, line: line)
+            return
+        }
+        var tries = 0
+        while !b.isHittable && tries < 8 {
+            let scroller = app.scrollViews.allElementsBoundByIndex.first { $0.frame.contains(CGPoint(x: b.frame.midX, y: b.frame.midY)) || $0.frame.intersects(b.frame) }
+            if let scroller {
+                if b.frame.minX > scroller.frame.maxX - 10 { scroller.swipeLeft() }
+                else if b.frame.maxX < scroller.frame.minX + 10 { scroller.swipeRight() }
+                else if b.frame.minY > scroller.frame.maxY - 10 { scroller.swipeUp() }
+                else { scroller.swipeDown() }
+            } else {
+                break
+            }
+            tries += 1
+        }
+        if b.isHittable {
+            b.tap()
+        } else {
+            b.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        }
+        pause(0.4)
+    }
+
+    /// Selects a timeline ribbon by its label prefix ("Clip 2", "Text", "Music").
+    func selectRibbon(_ prefix: String, file: StaticString = #filePath, line: UInt = #line) {
+        let r = element(prefix, prefix: true)
+        XCTAssertTrue(r.waitForExistence(timeout: 10), "no timeline item \(prefix)", file: file, line: line)
+        if r.isHittable { r.tap() } else { r.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        pause(0.5)
+    }
+
+    func closePanel() {
+        let done = app.buttons["Done"]
+        if done.exists && done.isHittable { done.tap(); pause(0.4) }
+    }
+
+    /// Runs Xcode's accessibility audit and records what it finds (reviewed by hand; it does not fail the test).
+    func audit(_ name: String) {
+        guard #available(iOS 17.0, *) else { return }
+        var issues: [String] = []
+        do {
+            try app.performAccessibilityAudit { issue in
+                let label = issue.element?.label ?? ""
+                issues.append("\(issue.auditType.rawValue) \(issue.compactDescription) [\(label)]")
+                return true
+            }
+        } catch {
+            issues.append("audit error: \(error)")
+        }
+        let a = XCTAttachment(string: issues.joined(separator: "\n"))
+        a.name = "\(orientationName)-a11y-\(name)"
+        a.lifetime = .keepAlways
+        add(a)
+        if let out = Self.env["MT_QA_OUT"], !out.isEmpty {
+            let device = (Self.env["SIMULATOR_DEVICE_NAME"] ?? "device").replacingOccurrences(of: " ", with: "_")
+            let dir = URL(fileURLWithPath: out).appendingPathComponent("a11y", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try? issues.joined(separator: "\n").write(to: dir.appendingPathComponent("\(device)-\(orientationName)-\(name).txt"), atomically: true, encoding: .utf8)
+        }
+    }
+}
+
+final class FeatureUITests: QAUITestCase {
+    static let transitions = ["Dissolve", "Fade to black", "Fade to white", "Slide left", "Slide right", "Slide up", "Slide down",
+                              "Push left", "Push right", "Zoom in", "Zoom out", "Wipe left", "Wipe right", "Wipe up", "Wipe down",
+                              "Iris open", "Blur", "Spin"]
+    static let transitionIDs = ["crossDissolve", "fadeBlack", "fadeWhite", "slideLeft", "slideRight", "slideUp", "slideDown",
+                                "pushLeft", "pushRight", "zoomIn", "zoomOut", "wipeLeft", "wipeRight", "wipeUp", "wipeDown",
+                                "circleOpen", "blur", "spin"]
+    static let ratios = ["9:16", "1:1", "4:5", "16:9", "21:9"]
+
+    // MARK: First run, Home, Settings
+
+    func testFirstRunHomeSettingsAndNewProject() {
+        // The welcome screen.
+        launch("onboarding")
+        let getStarted = app.buttons["Get started"]
+        XCTAssertTrue(getStarted.waitForExistence(timeout: 30), "Welcome screen has no Get started button")
+        pause(1)
+        shot("welcome")
+        audit("welcome")
+        app.terminate()
+
+        // Home on an empty library: no banner (the banner only shows once there are projects).
+        launch("home", ads: true)
+        let newProject = app.buttons["New project"]
+        XCTAssertTrue(newProject.waitForExistence(timeout: 30), "Home has no New project button")
+        pause(4)
+        shot("home-empty")
+        XCTAssertFalse(app.descendants(matching: .any)["Advertisement"].exists, "no banner on an empty Home")
+        audit("home-empty")
+
+        tap("Settings")
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
+        shot("settings")
+        audit("settings")
+        let licences = element("Licen", prefix: true)
+        if licences.exists {
+            licences.tap()
+            pause(1)
+            shot("licences")
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists { back.tap(); pause(0.5) }
+        }
+        app.buttons["Done"].tap()
+
+        newProject.tap()
+        pause(1)
+        shot("new-project")
+        audit("new-project")
+        let ratio = element("16:9", prefix: true)
+        if ratio.waitForExistence(timeout: 5) { ratio.tap() }
+        tap("Start with an empty timeline")
+        waitEditor()
+        shot("editor-new-empty")
+        XCTAssertEqual(state()["aspect"], "16:9", "the chosen ratio is used")
+        XCTAssertEqual(state()["clips"], "0")
+        XCTAssertFalse(button("Export").isEnabled, "Export is off for an empty project")
+        tap("Close")
+        XCTAssertTrue(newProject.waitForExistence(timeout: 15))
+        // Now there is a project: the Home banner may load (test ads; fill is not guaranteed on a simulator).
+        let banner = app.descendants(matching: .any)["Advertisement"]
+        let shown = banner.waitForExistence(timeout: 25)
+        shot("home-with-project")
+        let a = XCTAttachment(string: "Home banner with one project: \(shown ? "shown" : "no fill within 25 s")")
+        a.name = "banner-outcome"
+        a.lifetime = .keepAlways
+        add(a)
+    }
+
+    // MARK: Every tool and panel
+
+    func testEveryToolPanelOnEveryKindOfSelection() {
+        launch("qa-editor")
+        waitEditor()
+        shot("editor")
+        audit("editor")
+        // Root tools (nothing selected).
+        for (tool, panel) in [("Media", "addMedia"), ("Audio", "addAudio"), ("Text", "addText"), ("Stickers", "addSticker"),
+                              ("Overlay", "addOverlay"), ("Captions", "captions"), ("Canvas", "canvas"), ("Filters", "looksAll")] {
+            tap(tool)
+            waitState("panel \(panel)") { $0["panel"] == panel }
+            shot("panel-\(panel)")
+            closePanel()
+        }
+        // A video clip.
+        selectRibbon("Clip 2")
+        waitState("clip selected") { $0["sel"] == "main:1" }
+        shot("selected-clip")
+        for (tool, panel) in [("Speed", "speed"), ("Volume", "volume"), ("Crop", "crop"), ("Adjust", "adjust"), ("Looks", "looks"),
+                              ("LUT", "lut"), ("Chroma key", "chroma"), ("Transition", "transition"), ("Reverse", "reverse"),
+                              ("Reorder", "reorder")] {
+            tap(tool)
+            waitState("panel \(panel)") { $0["panel"] == panel }
+            shot("clip-panel-\(panel)")
+            if panel == "adjust" || panel == "speed" { audit("panel-\(panel)") }
+            closePanel()
+        }
+        // The title.
+        selectRibbon("Text “")
+        waitState("text selected") { $0["sel"] == "overlay:text" }
+        for (tool, panel) in [("Edit text", "textStyle"), ("Animation", "animation"), ("Opacity", "blend")] {
+            tap(tool)
+            waitState("panel \(panel)") { $0["panel"] == panel }
+            shot("text-panel-\(panel)")
+            closePanel()
+        }
+        // The music.
+        selectRibbon("Music")
+        waitState("music selected") { ($0["sel"] ?? "").hasPrefix("audio:") }
+        for (tool, panel) in [("Volume", "volume"), ("Beats", "beats")] {
+            tap(tool)
+            waitState("panel \(panel)") { $0["panel"] == panel }
+            shot("music-panel-\(panel)")
+            closePanel()
+        }
+        XCTAssertEqual(app.state, .runningForeground)
+    }
+
+    // MARK: Transitions and canvas
+
+    func testAllEighteenTransitionsAndFiveRatios() {
+        launch("qa-editor")
+        waitEditor()
+        selectRibbon("Clip 2")
+        tap("Transition")
+        waitState("transition panel") { $0["panel"] == "transition" }
+        for (title, id) in zip(Self.transitions, Self.transitionIDs) {
+            tap(title)
+            waitState("transition \(id)", timeout: 10) { $0["transition"] == id }
+            if ["Fade to black", "Iris open", "Spin"].contains(title) { shot("transition-\(id)") }
+        }
+        closePanel()
+        tap("Deselect", prefix: true)
+        tap("Canvas")
+        waitState("canvas panel") { $0["panel"] == "canvas" }
+        for ratio in Self.ratios {
+            tap(ratio, prefix: true)
+            waitState("ratio \(ratio)", timeout: 10) { $0["aspect"] == ratio }
+            pause(1.5)
+            shot("ratio-\(ratio.replacingOccurrences(of: ":", with: "x"))")
+        }
+        tap("Undo")
+        waitState("undo ratio") { $0["aspect"] == "16:9" }
+    }
+
+    // MARK: Gestures
+
+    func testPinchRotateDragOnThePreviewAndTimelineDrag() {
+        launch("qa-editor")
+        waitEditor()
+        selectRibbon("Text “")
+        waitState("text selected") { $0["sel"] == "overlay:text" }
+        let preview = app.descendants(matching: .any)["Video preview"]
+        XCTAssertTrue(preview.waitForExistence(timeout: 10))
+        let s0 = number("selS"), r0 = number("selR"), x0 = number("selX"), start0 = number("selStart")
+        preview.pinch(withScale: 1.8, velocity: 1.5)
+        pause(0.8)
+        XCTAssertGreaterThan(number("selS"), s0 * 1.15, "pinch scales the title")
+        shot("gesture-pinch")
+        preview.rotate(0.6, withVelocity: 1.0)
+        pause(0.8)
+        XCTAssertGreaterThan(abs(number("selR") - r0), 5, "two-finger rotate turns the title")
+        shot("gesture-rotate")
+        let from = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let to = preview.coordinate(withNormalizedOffset: CGVector(dx: 0.75, dy: 0.5))
+        from.press(forDuration: 0.15, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.2)
+        pause(0.8)
+        XCTAssertGreaterThan(number("selX"), x0 + 0.05, "drag moves the title")
+        shot("gesture-drag")
+        tap("Undo")
+        pause(0.5)
+        XCTAssertEqual(number("selX"), x0, accuracy: 0.002, "one undo per gesture")
+
+        // Drag the title's ribbon later on the timeline.
+        let ribbon = element("Text “", prefix: true)
+        let a = ribbon.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let b = a.withOffset(CGVector(dx: 80, dy: 0))
+        a.press(forDuration: 0.6, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.8)
+        XCTAssertGreaterThan(number("selStart"), start0 + 0.1, "timeline drag moves the title later")
+        shot("timeline-move")
+
+        // Trim the title's end handle (the handle sits on the ribbon's right edge).
+        let dur0 = number("selDur")
+        let r = element("Text “", prefix: true)
+        let edge = r.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -6, dy: 0))
+        edge.press(forDuration: 0.3, thenDragTo: edge.withOffset(CGVector(dx: -60, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.3)
+        pause(0.8)
+        XCTAssertLessThan(number("selDur"), dur0 - 0.1, "dragging the end handle trims")
+        shot("timeline-trim")
+    }
+
+    // MARK: Editing through the tool bar
+
+    func testSplitDuplicateDeleteFreezeReverseUndoRedo() {
+        launch("qa-editor")
+        waitEditor()
+        let clips0 = Int(state()["clips"] ?? "0") ?? 0
+        XCTAssertGreaterThanOrEqual(clips0, 2)
+        selectRibbon("Clip 1")
+        tap("Split")
+        waitState("split") { Int($0["clips"] ?? "0") == clips0 + 1 }
+        tap("Duplicate")
+        waitState("duplicate") { Int($0["clips"] ?? "0") == clips0 + 2 }
+        shot("after-duplicate")
+        tap("Delete")
+        waitState("delete") { Int($0["clips"] ?? "0") == clips0 + 1 }
+        tap("Undo")
+        waitState("undo") { Int($0["clips"] ?? "0") == clips0 + 2 }
+        tap("Redo")
+        waitState("redo") { Int($0["clips"] ?? "0") == clips0 + 1 }
+        selectRibbon("Clip 2")
+        tap("Freeze frame")
+        waitState("freeze", timeout: 60) { Int($0["photos"] ?? "0") ?? 0 >= 2 }
+        shot("after-freeze")
+        // Reverse the 4K clip.
+        selectRibbon("Clip 1")
+        tap("Reverse")
+        waitState("reverse panel") { $0["panel"] == "reverse" }
+        tap("Reverse clip")
+        waitState("reverse", timeout: 600) { $0["reversed"] == "1" || ($0["notice"] ?? "none") != "none" }
+        XCTAssertEqual(state()["reversed"], "1", "the clip plays backwards (notice: \(state()["notice"] ?? ""))")
+        shot("after-reverse")
+        // Speed.
+        closePanel()
+        tap("Speed")
+        tap("2×")
+        waitState("2x speed") { $0["speed"] == "2.00" }
+        shot("speed-panel")
+        closePanel()
+        // Frame step / play.
+        tap("Play")
+        pause(1.5)
+        tap("Pause")
+        XCTAssertEqual(state()["playing"], "0")
+    }
+
+    // MARK: Voiceover and captions
+
+    func testVoiceoverRecordsDuringPlayback() {
+        launch("qa-editor")
+        waitEditor()
+        tap("Audio")
+        tap("Record voiceover")
+        let started = waitStateSoft(timeout: 20) { $0["recording"] == "1" || ($0["notice"] ?? "none") != "none" }
+        shot("voiceover-recording")
+        guard started, state()["recording"] == "1" else {
+            XCTFail("recording did not start: \(state()["notice"] ?? "no message")")
+            return
+        }
+        XCTAssertEqual(state()["playing"], "1", "the preview plays while recording")
+        XCTAssertFalse(button("Export").isEnabled, "Export waits while recording")
+        XCTAssertFalse(button("Close").isEnabled, "Close waits while recording")
+        pause(3)
+        tap("Stop recording")
+        waitState("voiceover clip", timeout: 20) { Int($0["vo"] ?? "0") == 1 }
+        shot("voiceover-done")
+    }
+
+    func testCaptionsGenerateOrExplain() {
+        launch("qa-editor")
+        waitEditor()
+        tap("Captions")
+        waitState("captions panel") { $0["panel"] == "captions" }
+        shot("captions-panel")
+        let generate = button("Generate captions")
+        if generate.exists {
+            generate.tap()
+            app.tap() // lets the interruption monitor answer the speech permission alert
+            let done = waitStateSoft(timeout: 180) { ($0["busy"] ?? "") == "none" && (Int($0["captions"] ?? "0") ?? 0 > 0 || ($0["notice"] ?? "none") != "none") }
+            shot("captions-result")
+            let s = state()
+            let line = "captions=\(s["captions"] ?? "?") notice=\(s["notice"] ?? "?") finished=\(done)"
+            let a = XCTAttachment(string: line)
+            a.name = "captions-outcome"
+            a.lifetime = .keepAlways
+            add(a)
+            XCTAssertTrue(done, "captions finished or explained why not (\(line))")
+        } else {
+            // Not available here: the button is hidden and a plain explanation is shown.
+            let explanation = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'caption' OR label CONTAINS[c] 'speech' OR label CONTAINS[c] 'Siri'")).firstMatch
+            XCTAssertTrue(explanation.exists, "no Generate button and no explanation")
+        }
+    }
+
+    // MARK: Export, save, share
+
+    func testExportSaveToPhotosAndShare() {
+        launch("qa-editor")
+        waitEditor()
+        tap("Export")
+        let exportButton = button("Export video")
+        XCTAssertTrue(exportButton.waitForExistence(timeout: 15))
+        shot("export-settings")
+        audit("export-settings")
+        tap("1080p")
+        tap("60 fps")
+        tap("HEVC")
+        shot("export-settings-chosen")
+        tap("Export video")
+        let save = button("Save to Photos")
+        XCTAssertTrue(save.waitForExistence(timeout: 900), "the export did not finish")
+        shot("export-finished")
+        save.tap()
+        app.tap()
+        XCTAssertTrue(element("Saved to Photos").waitForExistence(timeout: 30), "save to Photos")
+        shot("export-saved")
+        tap("Share")
+        pause(2)
+        shot("share-sheet")
+        let close = app.buttons.matching(NSPredicate(format: "label == 'Close' OR label == 'Cancel'")).firstMatch
+        if close.exists { close.tap() } else { app.swipeDown() }
+        pause(1)
+        tap("Done")
+    }
+
+    /// With test ads: Export offers one rewarded ad; "Not now" exports nothing; with no ad ready the export runs free.
+    func testRewardedGateOneAdPerExport() {
+        launch("qa-editor", ads: true)
+        waitEditor()
+        pause(8) // give the test ad time to load
+        tap("Export")
+        XCTAssertTrue(button("Export video").waitForExistence(timeout: 15))
+        tap("720p")
+        tap("30 fps")
+        tap("H.264")
+        tap("Export video")
+        let offer = app.alerts["Watch a short ad to export"]
+        var outcome = ""
+        if offer.waitForExistence(timeout: 6) {
+            shot("rewarded-offer")
+            offer.buttons["Not now"].tap()
+            pause(1)
+            XCTAssertTrue(button("Export video").exists, "Not now leaves the settings, nothing exported")
+            tap("Export video")
+            if offer.waitForExistence(timeout: 6) {
+                offer.buttons["Watch ad"].tap()
+                pause(6)
+                shot("rewarded-ad")
+                // Close the test ad when it allows it.
+                for _ in 0..<40 {
+                    if button("Save to Photos").exists || element("Export progress").exists { break }
+                    let closeAd = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'close' OR identifier CONTAINS[c] 'close'")).firstMatch
+                    if closeAd.exists && closeAd.isHittable { closeAd.tap() }
+                    pause(1.5)
+                }
+                outcome = "offer shown, ad watched"
+            } else {
+                outcome = "offer shown once, then no ad ready: export ran free"
+            }
+        } else {
+            outcome = "no ad ready: export ran free"
+        }
+        let a = XCTAttachment(string: outcome)
+        a.name = "rewarded-outcome"
+        a.lifetime = .keepAlways
+        add(a)
+        XCTAssertTrue(button("Save to Photos").waitForExistence(timeout: 600), "the export finishes after the ad or without one (\(outcome))")
+        shot("rewarded-finished")
+        XCTAssertFalse(app.descendants(matching: .any)["Advertisement"].exists, "no banner in the export sheet")
+    }
+
+    // MARK: Import
+
+    func testImportFromPhotosAndFiles() {
+        launch("editor-empty")
+        waitEditor()
+        tap("Media")
+        tap("Choose from Photos")
+        pause(3)
+        shot("photos-picker")
+        // The system picker: pick the first two items and add them.
+        let images = app.scrollViews.otherElements.images
+        if images.firstMatch.waitForExistence(timeout: 15) {
+            images.element(boundBy: 0).tap()
+            if images.count > 1 { images.element(boundBy: 1).tap() }
+            let add = app.buttons.matching(NSPredicate(format: "label == 'Add' OR label BEGINSWITH 'Add ('")).firstMatch
+            if add.waitForExistence(timeout: 5) { add.tap() }
+        }
+        waitState("photos import", timeout: 180) { Int($0["clips"] ?? "0") ?? 0 >= 1 }
+        shot("after-photos-import")
+
+        let clipsBefore = Int(state()["clips"] ?? "0") ?? 0
+        tap("Media")
+        tap("Choose from Files")
+        pause(3)
+        shot("files-picker")
+        let browse = app.buttons["Browse"]
+        if browse.waitForExistence(timeout: 10) { browse.tap(); pause(1) }
+        let onDevice = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone' OR label == 'On My iPad'")).firstMatch
+        if onDevice.waitForExistence(timeout: 10) { onDevice.tap(); pause(1.5) }
+        shot("files-browse")
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'clip25' OR label BEGINSWITH 'rotated'")).firstMatch
+        if file.waitForExistence(timeout: 10) {
+            file.tap()
+            let open = app.buttons["Open"]
+            if open.waitForExistence(timeout: 3) { open.tap() }
+        }
+        waitState("files import", timeout: 180) { Int($0["clips"] ?? "0") ?? 0 > clipsBefore }
+        shot("after-files-import")
+    }
+
+    // MARK: Autosave and relaunch
+
+    func testAutosaveSurvivesRelaunch() {
+        launch("home")
+        let sample = button("Try the sample project")
+        XCTAssertTrue(sample.waitForExistence(timeout: 30))
+        sample.tap()
+        waitEditor()
+        let texts0 = Int(state()["texts"] ?? "0") ?? 0
+        tap("Text")
+        let preset = button("Add ", prefix: true)
+        if preset.waitForExistence(timeout: 5) { preset.tap() }
+        waitState("text added") { Int($0["texts"] ?? "0") == texts0 + 1 }
+        pause(3) // autosave
+        app.terminate() // no Close: the autosave must already be on disk
+
+        let relaunched = XCUIApplication()
+        relaunched.launchArguments = ["-mtUITest", "YES", "-mt.hasOnboarded", "YES", "-mtNoAds", "YES"]
+        XCUIDevice.shared.orientation = orientation
+        relaunched.launch()
+        app = relaunched
+        let card = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Weekend reel'")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 30), "the project is listed on Home after a relaunch")
+        shot("home-after-relaunch")
+        card.tap()
+        waitEditor()
+        XCTAssertEqual(Int(state()["texts"] ?? "0"), texts0 + 1, "the title added before the relaunch is still there")
+    }
+
+    // MARK: Dynamic Type
+
+    func testLargestTextSizeOnEveryMainScreen() {
+        for screen in ["home", "settings", "new-project", "qa-editor", "qa-export"] {
+            launch(screen, extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"])
+            if screen.hasPrefix("qa-") { waitEditor() } else { pause(3) }
+            if screen == "qa-export" { pause(2) }
+            shot("xxxl-\(screen)")
+            audit("xxxl-\(screen)")
+            app.terminate()
+        }
+    }
+
+    // MARK: Helpers
+
+    @discardableResult
+    func waitStateSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition(state()) { return true }
+            pause(0.25)
+        }
+        return false
+    }
+}

@@ -62,6 +62,9 @@ final class PlaybackController: ObservableObject {
         self.project = project
         guard previous != project || built == nil else { return }
         if let built, let fresh = CompositionBuilder.refreshed(built, project: project, store: store, purpose: .preview) {
+            // The project is back on the built structure (for example Undo right after a delete): a rebuild that is
+            // still waiting or running is for an older edit and must not replace this one.
+            cancelPendingRebuild()
             apply(fresh, rebuild: false)
             return
         }
@@ -78,11 +81,22 @@ final class PlaybackController: ObservableObject {
     func refreshFrame() {
         guard let project, let built, let item = player.currentItem else { return }
         if let fresh = CompositionBuilder.refreshed(built, project: project, store: store, purpose: .preview) {
+            cancelPendingRebuild()
             self.built = fresh
             item.videoComposition = fresh.videoComposition
             item.audioMix = fresh.audioMix
         }
         redrawCurrentFrame()
+    }
+
+    /// Drops a debounced or running rebuild (its result would be older than the current project).
+    private func cancelPendingRebuild() {
+        debounceTask?.cancel()
+        debounceTask = nil
+        rebuildTask?.cancel()
+        rebuildTask = nil
+        generation += 1
+        if built != nil { isPreparing = false }
     }
 
     private func rebuild() {

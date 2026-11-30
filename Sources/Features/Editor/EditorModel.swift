@@ -1,6 +1,7 @@
 import SwiftUI
 import PhotosUI
 import UIKit
+import AVFoundation
 
 /// The tool panels the editor can show (bottom drawer on iPhone portrait, inspector column elsewhere).
 enum ToolPanel: String, Identifiable, Equatable {
@@ -111,9 +112,18 @@ final class EditorModel: ObservableObject {
     private var lastSnapped = false
     private var voiceoverStart: Double = 0
     private var didClose = false
+    private var interruptionObserver: NSObjectProtocol?
+    private var routeObserver: NSObjectProtocol?
+
+    /// True from the moment a voiceover starts recording until it stops (Close and Export wait for it, so a take is
+    /// never thrown away by leaving the editor).
+    @Published private(set) var isRecordingVoiceover = false
 
     /// Work that writes files into the project is running: Close and Export are disabled until it ends.
-    var isWorking: Bool { busy != nil || lutImporting }
+    var isWorking: Bool { busy != nil || lutImporting || isRecordingVoiceover || countdown != nil }
+
+    /// Export needs something to show (every Export button and the keyboard shortcut use this).
+    var canExport: Bool { !(project.mainTrack.isEmpty && project.overlays.isEmpty) && !isWorking }
 
     /// After Close, late results of cancelled work must not edit the project: their files are deleted instead.
     private func discardAfterClose(_ assets: [MediaAsset]) -> Bool {
@@ -144,6 +154,35 @@ final class EditorModel: ObservableObject {
         }
         playback.update(project: p)
         library.editorOpened(p.id)
+        // A call, Siri or an alarm takes the audio session: pause the preview and keep what was recorded so far.
+        interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
+                                                                      object: nil, queue: .main) { [weak self] note in
+            MainActor.assumeIsolated { self?.handleAudioInterruption(note) }
+        }
+        // Headphones unplugged: pause instead of carrying on through the speaker.
+        routeObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification,
+                                                               object: nil, queue: .main) { [weak self] note in
+            guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable else { return }
+            MainActor.assumeIsolated { self?.playback.pause() }
+        }
+    }
+
+    deinit {
+        if let interruptionObserver { NotificationCenter.default.removeObserver(interruptionObserver) }
+        if let routeObserver { NotificationCenter.default.removeObserver(routeObserver) }
+    }
+
+    /// Handles `AVAudioSession.interruptionNotification` (also called by tests with a made-up notification).
+    func handleAudioInterruption(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+              AVAudioSession.InterruptionType(rawValue: raw) == .began else { return }
+        playback.pause()
+        if recorder.isRecording {
+            stopVoiceover()
+        } else if countdown != nil {
+            cancelCountdown()
+        }
     }
 
     // MARK: Reading the selection
@@ -783,6 +822,8 @@ final class EditorModel: ObservableObject {
         workTask = Task {
             do {
                 let lines = try await CaptionGenerator.generate(project: p0, store: store)
+                // Cancelled or closed while recognising: nothing is added.
+                guard !Task.isCancelled, !self.didClose else { return }
                 self.busy = nil
                 if lines.isEmpty {
                     self.show(MTEngineError.captionsNoSpeech.errorDescription ?? "")
@@ -794,8 +835,9 @@ final class EditorModel: ObservableObject {
                     self.announce("\(lines.count) captions added")
                 }
             } catch {
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
                 self.busy = nil
-                if !Task.isCancelled { self.show(MTEngineError.describe(error)) }
+                self.show(MTEngineError.describe(error))
             }
         }
     }
@@ -897,6 +939,8 @@ final class EditorModel: ObservableObject {
         workTask = Task {
             do {
                 let beats = try await BeatDetector.detectBeats(in: url)
+                // Cancelled while detecting: the beats are not written.
+                guard !Task.isCancelled, !self.didClose else { return }
                 self.busy = nil
                 self.edit("Detect beats") { p in p.updateAudio(id) { $0.beats = beats } }
                 self.announce(beats.isEmpty ? "No clear beats found" : "\(beats.count) beats marked")
@@ -927,6 +971,7 @@ final class EditorModel: ObservableObject {
             self.countdown = nil
             do {
                 try await self.recorder.start(projectID: self.project.id, store: self.store)
+                self.isRecordingVoiceover = true
                 self.playback.player.isMuted = true
                 self.playback.play()
             } catch {
@@ -942,6 +987,7 @@ final class EditorModel: ObservableObject {
 
     func stopVoiceover() {
         guard recorder.isRecording else { return }
+        isRecordingVoiceover = false
         playback.pause()
         playback.player.isMuted = false
         let start = voiceoverStart
@@ -1005,6 +1051,8 @@ final class EditorModel: ObservableObject {
         didClose = true
         workTask?.cancel()
         if recorder.isRecording { recorder.cancel() }
+        isRecordingVoiceover = false
+        countdown = nil
         playback.pause()
         library.save(project)
         library.flushPendingSaves()

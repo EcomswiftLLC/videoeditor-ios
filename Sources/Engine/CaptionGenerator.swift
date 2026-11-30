@@ -91,7 +91,9 @@ enum CaptionGenerator {
         }
         let audioURL = try await exportAudio(project: project, store: store)
         defer { try? FileManager.default.removeItem(at: audioURL) }
+        try Task.checkCancellation()
         let words = try await recognize(audioURL, recognizer: recognizer)
+        try Task.checkCancellation()
         let lines = makeLines(words: words)
         guard !lines.isEmpty else { throw MTEngineError.captionsNoSpeech }
         return lines
@@ -109,25 +111,48 @@ enum CaptionGenerator {
         session.outputFileType = .m4a
         session.audioMix = built.audioMix
         session.timeRange = CMTimeRange(start: .zero, duration: .mt(built.duration))
-        await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
-            session.exportAsynchronously { cont.resume() }
+        // Cancelling the caller (Cancel in the editor, or Close) stops the audio export too.
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (cont: CheckedContinuation<Void, Never>) in
+                session.exportAsynchronously { cont.resume() }
+            }
+        } onCancel: {
+            session.cancelExport()
         }
-        guard session.status == .completed else {
+        guard session.status == .completed, !Task.isCancelled else {
             try? FileManager.default.removeItem(at: url)
+            if Task.isCancelled || session.status == .cancelled { throw CancellationError() }
             throw MTEngineError.captionsFailed("The sound could not be prepared.")
         }
         return url
     }
 
+    /// One result per recognition, and a cancel that works whether it arrives before or after the task exists.
     private final class Once: @unchecked Sendable {
         private let lock = NSLock()
         private var done = false
-        var task: SFSpeechRecognitionTask?
+        private var cancelled = false
+        private var task: SFSpeechRecognitionTask?
         func claim() -> Bool {
             lock.lock(); defer { lock.unlock() }
             if done { return false }
             done = true
             return true
+        }
+        /// Stores the running task; cancels it at once when the caller was cancelled before it started.
+        func set(_ t: SFSpeechRecognitionTask) {
+            lock.lock()
+            task = t
+            let cancelNow = cancelled
+            lock.unlock()
+            if cancelNow { t.cancel() }
+        }
+        func cancel() {
+            lock.lock()
+            cancelled = true
+            let t = task
+            lock.unlock()
+            t?.cancel()
         }
     }
 
@@ -140,7 +165,7 @@ enum CaptionGenerator {
         let once = Once()
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (cont: CheckedContinuation<[TimedWord], Error>) in
-                once.task = recognizer.recognitionTask(with: request) { result, error in
+                let task = recognizer.recognitionTask(with: request) { result, error in
                     if let result, result.isFinal {
                         guard once.claim() else { return }
                         let words = result.bestTranscription.segments.map {
@@ -156,9 +181,10 @@ enum CaptionGenerator {
                         }
                     }
                 }
+                once.set(task)
             }
         } onCancel: {
-            once.task?.cancel()
+            once.cancel()
         }
     }
 

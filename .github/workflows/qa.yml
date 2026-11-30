@@ -1,0 +1,217 @@
+name: QA matrix (devices x orientations)
+
+# The full feature QA: real 4K/HDR/rotated/speech footage, unit and integration tests on the engine, XCUITests through
+# every screen, exports checked on the host with ffprobe, screenshots and accessibility audits, memory on heavy paths.
+# Run by hand; the normal CI (ios.yml) is unchanged.
+on:
+  workflow_dispatch:
+    inputs:
+      devices:
+        description: "Devices (iphone-small, iphone-max, ipad-mini, ipad-pro)"
+        default: "iphone-small,iphone-max,ipad-mini,ipad-pro"
+      orientations:
+        description: "Orientations (portrait, landscape)"
+        default: "portrait,landscape"
+      suites:
+        description: "Suites (unit, ui)"
+        default: "unit,ui"
+      ui_only:
+        description: "Optional -only-testing filter for the UI suite, e.g. MontaraUITests/FeatureUITests/testExportSaveToPhotosAndShare"
+        default: ""
+      unit_only:
+        description: "Optional -only-testing filter for the unit suite"
+        default: ""
+      long:
+        description: "Run the 10 minute 4K project (1 = yes)"
+        default: "0"
+
+env:
+  BUNDLE_ID: com.ecomswift.montara
+
+jobs:
+  fixtures:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: qa-cache
+          key: qa-footage-${{ hashFiles('.github/scripts/make-qa-fixtures.sh') }}
+      - run: brew install ffmpeg
+      - name: Make QA footage
+        run: bash .github/scripts/make-qa-fixtures.sh qa-fixtures
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-fixtures
+          path: qa-fixtures
+
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project Montara.xcodeproj -scheme Montara -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath dd CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E "error:|warning: .*QA|BUILD|TEST " | tail -n 120
+      - name: Compiler errors (if any)
+        if: failure()
+        run: grep -E "error:" build.log | sort -u | head -80 || true
+      - name: Pack products
+        run: |
+          cd dd/Build && tar -czf ../../products.tgz Products && cd ../..
+          ls -la products.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qa-products
+          path: products.tgz
+          retention-days: 3
+
+  matrix:
+    needs: [fixtures, build]
+    runs-on: macos-26
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone-small, iphone-max, ipad-mini, ipad-pro]
+        orientation: [portrait, landscape]
+    steps:
+      - name: Decide
+        id: decide
+        run: |
+          RUN=0
+          if [[ ",${{ inputs.devices }}," == *",${{ matrix.device }},"* && ",${{ inputs.orientations }}," == *",${{ matrix.orientation }},"* ]]; then RUN=1; fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          # Unit and integration tests do not depend on rotation: run them in the portrait job only.
+          UNIT=0; UI=0
+          if [[ ",${{ inputs.suites }}," == *",unit,"* && "${{ matrix.orientation }}" == "portrait" ]]; then UNIT=1; fi
+          if [[ ",${{ inputs.suites }}," == *",ui,"* ]]; then UI=1; fi
+          echo "unit=$UNIT" >> "$GITHUB_OUTPUT"
+          echo "ui=$UI" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.decide.outputs.run == '1'
+      - name: Select Xcode
+        if: steps.decide.outputs.run == '1'
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+      - uses: actions/download-artifact@v4
+        if: steps.decide.outputs.run == '1'
+        with:
+          name: qa-fixtures
+          path: qa-fixtures
+      - uses: actions/download-artifact@v4
+        if: steps.decide.outputs.run == '1'
+        with:
+          name: qa-products
+          path: .
+      - name: Unpack and point the tests at the footage
+        if: steps.decide.outputs.run == '1'
+        run: |
+          mkdir -p dd/Build qa-out
+          tar -xzf products.tgz -C dd/Build
+          XCTESTRUN=$(ls dd/Build/Products/*.xctestrun | head -1)
+          echo "XCTESTRUN=$XCTESTRUN" >> "$GITHUB_ENV"
+          echo "FIX=$PWD/qa-fixtures" >> "$GITHUB_ENV"
+          echo "OUT=$PWD/qa-out" >> "$GITHUB_ENV"
+          # Environment for the test processes (also passed as TEST_RUNNER_ variables below).
+          python3 - "$XCTESTRUN" "$PWD/qa-fixtures" "$PWD/qa-out" "${{ matrix.orientation }}" "${{ inputs.long }}" <<'PY'
+          import plistlib, sys
+          path, fix, out, orient, long = sys.argv[1:6]
+          env = {"MT_FIXTURES": fix, "MT_QA_OUT": out, "MT_ORIENTATION": orient, "MT_LONG": long}
+          data = plistlib.load(open(path, "rb"))
+          def patch(t):
+              for key in ("EnvironmentVariables", "TestingEnvironmentVariables"):
+                  t.setdefault(key, {}).update(env)
+          for conf in data.get("TestConfigurations", []):
+              for t in conf.get("TestTargets", []):
+                  patch(t)
+          for k, v in list(data.items()):
+              if isinstance(v, dict) and "TestBundlePath" in v:
+                  patch(v)
+          plistlib.dump(data, open(path, "wb"))
+          print("patched", path)
+          PY
+      - name: Simulator
+        if: steps.decide.outputs.run == '1'
+        run: |
+          LINE=$(bash .github/scripts/qa-sim.sh "${{ matrix.device }}" "$FIX" "$BUNDLE_ID" | tail -1)
+          echo "UDID=${LINE%%|*}" >> "$GITHUB_ENV"
+          echo "SIMNAME=${LINE#*|}" >> "$GITHUB_ENV"
+          echo "Device: $LINE"
+      - name: Unit and integration tests (real footage)
+        if: steps.decide.outputs.run == '1' && steps.decide.outputs.unit == '1'
+        env:
+          TEST_RUNNER_MT_FIXTURES: ${{ github.workspace }}/qa-fixtures
+          TEST_RUNNER_MT_QA_OUT: ${{ github.workspace }}/qa-out
+          TEST_RUNNER_MT_LONG: ${{ inputs.long }}
+        run: |
+          set -o pipefail
+          ONLY="${{ inputs.unit_only }}"
+          [ -z "$ONLY" ] && ONLY="MontaraTests"
+          xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$UDID" -only-testing:"$ONLY" \
+            -resultBundlePath qa-unit.xcresult -test-timeouts-enabled NO \
+            | tee qa-unit.log | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|TEST |QA\|" | cut -c1-600 | tail -n 300
+      - name: UI tests (${{ matrix.orientation }})
+        if: always() && steps.decide.outputs.run == '1' && steps.decide.outputs.ui == '1'
+        env:
+          TEST_RUNNER_MT_FIXTURES: ${{ github.workspace }}/qa-fixtures
+          TEST_RUNNER_MT_QA_OUT: ${{ github.workspace }}/qa-out
+          TEST_RUNNER_MT_ORIENTATION: ${{ matrix.orientation }}
+        run: |
+          set -o pipefail
+          ONLY="${{ inputs.ui_only }}"
+          [ -z "$ONLY" ] && ONLY="MontaraUITests/FeatureUITests"
+          xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$UDID" -only-testing:"$ONLY" \
+            -resultBundlePath qa-ui.xcresult \
+            | tee qa-ui.log | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|TEST " | cut -c1-600 | tail -n 200
+      - name: Check the exported videos on the host
+        if: always() && steps.decide.outputs.run == '1'
+        run: |
+          which ffprobe || brew install ffmpeg >/dev/null
+          DATA=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data 2>/dev/null || true)
+          mkdir -p qa-out/exports
+          if [ -n "$DATA" ] && [ -d "$DATA/Library/Caches/Exports" ]; then
+            ls -la "$DATA/Library/Caches/Exports"
+            python3 .github/scripts/verify-exports.py "$DATA/Library/Caches/Exports" qa-out/exports/verify.json
+          else
+            echo "no exports folder (no UI export ran)"
+          fi
+      - name: Crashes
+        if: always() && steps.decide.outputs.run == '1'
+        run: |
+          mkdir -p qa-out/crash
+          cp ~/Library/Logs/DiagnosticReports/Montara* qa-out/crash/ 2>/dev/null || true
+          xcrun simctl spawn "$UDID" log show --last 30m --predicate 'process == "Montara"' --style compact > qa-out/crash/montara-log.txt 2>&1 || true
+          xcrun simctl spawn "$UDID" log show --last 30m --predicate 'eventMessage CONTAINS[c] "jetsam" OR eventMessage CONTAINS[c] "watchdog"' --style compact > qa-out/crash/system-log.txt 2>&1 || true
+          if ls qa-out/crash/Montara* >/dev/null 2>&1; then echo "::error::Montara crashed on $SIMNAME (${{ matrix.orientation }})"; ls qa-out/crash; exit 1; fi
+          echo "no crash reports"
+      - name: Export attachments
+        if: always() && steps.decide.outputs.run == '1'
+        run: |
+          for r in qa-unit qa-ui; do
+            [ -d "$r.xcresult" ] || continue
+            mkdir -p "qa-out/attachments-$r"
+            xcrun xcresulttool export attachments --path "$r.xcresult" --output-path "qa-out/attachments-$r" >/dev/null 2>&1 || true
+            xcrun xcresulttool get test-results tests --path "$r.xcresult" > "qa-out/$r-tests.json" 2>/dev/null || true
+            xcrun xcresulttool get test-results summary --path "$r.xcresult" > "qa-out/$r-summary.json" 2>/dev/null || true
+          done
+          cp qa-unit.log qa-ui.log qa-out/ 2>/dev/null || true
+          echo "$SIMNAME" > qa-out/device.txt
+          du -sh qa-out
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.decide.outputs.run == '1'
+        with:
+          name: qa-${{ matrix.device }}-${{ matrix.orientation }}
+          path: qa-out
+          if-no-files-found: ignore

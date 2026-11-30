@@ -32,6 +32,11 @@ struct EditorView: View {
                 .padding(.horizontal, MT.Space.m)
         }
         .background(EditorKeyboardShortcuts(model: model))
+        #if DEBUG
+        .overlay(alignment: .topLeading) {
+            QAStateProbe(model: model, playback: model.playback, recorder: model.recorder)
+        }
+        #endif
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $model.showExport) {
@@ -189,8 +194,8 @@ private struct EditorTopBar: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled((model.project.mainTrack.isEmpty && model.project.overlays.isEmpty) || model.isWorking)
-            .opacity((model.project.mainTrack.isEmpty && model.project.overlays.isEmpty) || model.isWorking ? 0.4 : 1)
+            .disabled(!model.canExport)
+            .opacity(model.canExport ? 1 : 0.4)
             .hoverEffect(.lift)
             .accessibilityLabel(Text("Export"))
         }
@@ -335,7 +340,8 @@ private struct ShortEditorBar: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(.plain)
-            .disabled((model.project.mainTrack.isEmpty && model.project.overlays.isEmpty) || model.isWorking)
+            .disabled(!model.canExport)
+            .opacity(model.canExport ? 1 : 0.4)
             .accessibilityLabel(Text("Export"))
         }
         .padding(.horizontal, MT.Space.m)
@@ -537,7 +543,7 @@ private struct EditorKeyboardShortcuts: View {
                 model.showExport = true
             }
             .keyboardShortcut("e", modifiers: .command)
-            .disabled(model.isWorking)
+            .disabled(!model.canExport)
         }
         .disabled(model.isEditingText || model.showExport)
         .opacity(0)

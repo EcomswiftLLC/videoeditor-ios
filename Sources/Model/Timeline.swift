@@ -216,6 +216,12 @@ extension Clip {
         let oldDuration = timelineDuration
         speed.rate = rate.clamped(SpeedSetting.minRate, SpeedSetting.maxRate)
         speed.curve = curve
+        // Never faster than the shortest clip the timeline allows (a 0.2 s clip at 4x would last 0.05 s: too short to
+        // select, trim or cut cleanly). Short clips get the fastest constant speed that still fits.
+        if !isPhoto, timelineDuration < TimeMath.minimumDuration - 1e-9 {
+            speed.curve = nil
+            speed.rate = min(speed.rate, sourceDuration / TimeMath.minimumDuration).clamped(SpeedSetting.minRate, SpeedSetting.maxRate)
+        }
         let newDuration = timelineDuration
         guard oldDuration > TimeMath.epsilon else { return }
         let factor = newDuration / oldDuration
