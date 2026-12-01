@@ -436,8 +436,22 @@ class QAUITestCase: XCTestCase {
         let timeline = app.otherElements["timeline"]
         for _ in 0..<8 where !onScreen(ribbon) {
             guard ribbon.exists, timeline.exists else { break }
-            let f = ribbon.frame, t = timeline.frame
-            if f.maxY > t.maxY - 2 { timeline.swipeUp(velocity: .slow) } else if f.minY < t.minY + 2 { timeline.swipeDown(velocity: .slow) } else { break }
+            // The timeline element reports its whole content (taller than the screen in iPhone landscape): only the
+            // part inside the window shows. Drag there, from the empty strip at its left edge (before 0:00), so no
+            // ribbon is moved and no system edge gesture takes the touch.
+            let f = ribbon.frame
+            let t = timeline.frame.intersection(app.windows.firstMatch.frame)
+            guard !t.isNull, t.height > 40 else { break }
+            let x = t.minX + 24
+            let top = CGPoint(x: x, y: t.minY + 34), bottom = CGPoint(x: x, y: t.maxY - 12)
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            if f.maxY > t.maxY - 2 {
+                origin.withOffset(CGVector(dx: bottom.x, dy: bottom.y))
+                    .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: top.x, dy: top.y)), withVelocity: .slow, thenHoldForDuration: 0.1)
+            } else if f.minY < t.minY + 2 {
+                origin.withOffset(CGVector(dx: top.x, dy: top.y))
+                    .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: bottom.x, dy: bottom.y)), withVelocity: .slow, thenHoldForDuration: 0.1)
+            } else { break }
             pause(0.8)
         }
         if onScreen(ribbon) {
