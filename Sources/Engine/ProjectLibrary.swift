@@ -150,6 +150,9 @@ final class ProjectLibrary: ObservableObject {
     private var saveSequence: [UUID: Int] = [:]
     /// Pending copies put back after a failed save, with the save number they came from.
     private var restoredFromSave: [UUID: Int] = [:]
+    /// The copy being written right now, with its save number: until the write is done it is newer than the file,
+    /// so `load` returns it (reopening a project during a slow write must never show the older file).
+    private var inFlight: [UUID: (sequence: Int, project: Project)] = [:]
     private var deletedIDs: Set<UUID> = []
     /// Projects open in the editor (the launch sweep never touches them). Read from the sweep queue.
     private let openIDs = LockedIDs()
@@ -249,6 +252,7 @@ final class ProjectLibrary: ObservableObject {
     /// Loads and repairs (`normalize()`) a project. A pending unsaved copy wins over the file.
     func load(_ id: UUID) throws -> Project {
         if let p = pending[id] { return p }
+        if let f = inFlight[id] { return f.project }
         do {
             return try store.read(id)
         } catch {
@@ -269,6 +273,7 @@ final class ProjectLibrary: ObservableObject {
         var p = project
         p.modifiedAt = Date()
         upsert(summary(for: p))
+        inFlight[p.id] = (seq, p)
         let store = self.store
         let thumbKey = Self.thumbnailSignature(p)
         let needsThumb = thumbSignatures[p.id] != thumbKey || !FileManager.default.fileExists(atPath: store.thumbnailURL(p.id).path)
@@ -293,6 +298,7 @@ final class ProjectLibrary: ObservableObject {
         // A project deleted meanwhile stays deleted.
         guard !deletedIDs.contains(p.id) else { return }
         let newest = sequence == saveSequence[p.id]
+        if inFlight[p.id]?.sequence == sequence { inFlight[p.id] = nil }
         if let error {
             lastSaveError = MTEngineError.describe(error)
             // Keep the copy for the next attempt, but only when it is the newest save and no newer edit is waiting:
@@ -352,6 +358,7 @@ final class ProjectLibrary: ObservableObject {
         pendingWork[id] = nil
         pending[id] = nil
         restoredFromSave[id] = nil
+        inFlight[id] = nil
         deletedIDs.insert(id)
         damaged.remove(id)
         projects.removeAll { $0.id == id }

@@ -746,12 +746,15 @@ final class AuditFixTests: XCTestCase {
         try Data([1]).write(to: file.appendingPathComponent("blocker"))
         p.name = "Renamed"
         library.save(p)
-        for _ in 0..<100 where library.lastSaveError == nil { try await Task.sleep(nanoseconds: 20_000_000) }
+        // While the write is still running, a reload gets the newer copy, never the file on disk.
+        XCTAssertEqual(try library.load(p.id).name, "Renamed", "the copy being written wins over the file")
+        // A busy CI simulator can take a few seconds to run the write.
+        for _ in 0..<500 where library.lastSaveError == nil { try await Task.sleep(nanoseconds: 20_000_000) }
         XCTAssertNotNil(library.lastSaveError)
         XCTAssertEqual(try library.load(p.id).name, "Renamed", "the unsaved copy is kept")
         try FileManager.default.removeItem(at: file)
         library.flushPendingSaves()
-        for _ in 0..<100 where library.lastSaveError != nil { try await Task.sleep(nanoseconds: 20_000_000) }
+        for _ in 0..<500 where library.lastSaveError != nil { try await Task.sleep(nanoseconds: 20_000_000) }
         XCTAssertNil(library.lastSaveError)
         XCTAssertEqual(try store.read(p.id).name, "Renamed")
     }
