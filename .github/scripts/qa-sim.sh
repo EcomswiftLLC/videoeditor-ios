@@ -47,10 +47,22 @@ for svc in photos photos-add microphone; do xcrun simctl privacy "$UDID" grant "
 xcrun simctl addmedia "$UDID" "$FIX/photo.jpg" "$FIX/clip25.mp4" "$FIX/rotated.mov" >&2 || echo "addmedia failed" >&2
 
 # Files: open the Files app once so its local storage exists, then copy the footage there.
-xcrun simctl launch "$UDID" com.apple.DocumentsApp >/dev/null 2>&1 || true
-sleep 6
-xcrun simctl terminate "$UDID" com.apple.DocumentsApp >/dev/null 2>&1 || true
-LOCAL=$(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp group.com.apple.FileProvider.LocalStorage 2>/dev/null || true)
+# On a slow runner the group container can take longer than one launch to appear: retry, then look for it on disk.
+LOCAL=""
+for attempt in 1 2 3 4 5 6; do
+  xcrun simctl launch "$UDID" com.apple.DocumentsApp >/dev/null 2>&1 || true
+  sleep $((attempt * 5))
+  xcrun simctl terminate "$UDID" com.apple.DocumentsApp >/dev/null 2>&1 || true
+  LOCAL=$(xcrun simctl get_app_container "$UDID" com.apple.DocumentsApp group.com.apple.FileProvider.LocalStorage 2>/dev/null || true)
+  if [ -z "$LOCAL" ]; then
+    for meta in "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data/Containers/Shared/AppGroup"/*/.com.apple.mobile_container_manager.metadata.plist; do
+      [ -f "$meta" ] || continue
+      if plutil -p "$meta" 2>/dev/null | grep -q "group.com.apple.FileProvider.LocalStorage"; then LOCAL=$(dirname "$meta"); break; fi
+    done
+  fi
+  [ -n "$LOCAL" ] && break
+  echo "Files local storage not there yet (attempt $attempt)" >&2
+done
 if [ -n "$LOCAL" ]; then
   mkdir -p "$LOCAL/File Provider Storage"
   cp "$FIX/clip25.mp4" "$FIX/rotated.mov" "$FIX/music.m4a" "$FIX/warm.cube" "$LOCAL/File Provider Storage/" >&2 || true
