@@ -1122,9 +1122,14 @@ final class FeatureUITests: QAUITestCase {
         let deadline = Date().addingTimeInterval(8)
         while Date() < deadline {
             let anchor = cell.exists ? cell.frame : .zero
-            let candidates = app.buttons.matching(p).allElementsBoundByIndex.filter { onScreen($0) }
-            if let best = candidates.min(by: { distance($0.frame, anchor) < distance($1.frame, anchor) }) {
-                best.tap()
+            // The picker's own Done (identifier Add) first; never the app's panel Done (identifier checkmark) behind it.
+            // The picker runs out of process: its buttons can report "not hittable" while drawn, so a button inside
+            // the window counts and is tapped by coordinate.
+            let candidates = app.buttons.matching(p).allElementsBoundByIndex
+                .filter { $0.identifier != "checkmark" && $0.isEnabled && inWindow($0) }
+            let own = candidates.filter { $0.identifier == "Add" }
+            if let best = (own.isEmpty ? candidates : own).min(by: { distance($0.frame, anchor) < distance($1.frame, anchor) }) {
+                if best.isHittable { best.tap() } else { best.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
                 return
             }
             pause(0.5)
