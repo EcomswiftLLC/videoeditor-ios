@@ -937,13 +937,30 @@ final class FeatureUITests: QAUITestCase {
         }
     }
 
+    /// Taps Export and waits for the sheet itself (its 720p choice). The editor also holds a hidden "Export video" shortcut
+    /// button, so that label alone does not prove the sheet is up; a tap the simulator dropped is repeated and noted.
+    func openExportSheet() {
+        for attempt in 0..<3 {
+            tap("Export")
+            if button("720p").waitForExistence(timeout: 10) {
+                if attempt > 0 {
+                    let note = XCTAttachment(string: "Export needed \(attempt + 1) taps to open its sheet")
+                    note.name = "export-tap-retry"
+                    note.lifetime = .keepAlways
+                    add(note)
+                }
+                return
+            }
+        }
+        XCTFail("The Export sheet did not open after three taps. State: \(state())")
+    }
+
     /// With test ads: Export offers one rewarded ad; "Not now" exports nothing; with no ad ready the export runs free.
     func testRewardedGateOneAdPerExport() {
         launch("qa-editor", ads: true)
         waitEditor()
         pause(8) // give the test ad time to load
-        tap("Export")
-        XCTAssertTrue(button("Export video").waitForExistence(timeout: 15))
+        openExportSheet()
         tap("720p")
         tap("30 fps")
         tap("H.264")
