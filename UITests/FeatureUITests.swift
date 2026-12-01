@@ -529,8 +529,13 @@ class QAUITestCase: XCTestCase {
             guard (state()["panel"] ?? "none") != "none" else { return }
             let done = app.buttons.matching(NSPredicate(format: "label == 'Done' AND identifier == 'checkmark'")).allElementsBoundByIndex
                 .first { $0.frame.width > 0 && onScreen($0) } ?? app.buttons["Done"]
-            guard done.exists, done.isHittable else { return }
-            if attempt == 0 { done.tap() } else { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            // A Done that is not hittable yet (the panel is still sliding in, or the simulator has not settled) is waited
+            // for, then tapped by coordinate; it never leaves the panel open silently.
+            guard done.exists else { pause(1); continue }
+            if attempt == 0 && done.isHittable { done.tap() } else {
+                if !done.isHittable { pause(1.5) }
+                done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            }
             if waitStateSoft(timeout: 3, { ($0["panel"] ?? "none") == "none" }) {
                 if attempt > 0 {
                     let note = XCTAttachment(string: "Done needed \(attempt + 1) taps to close the panel")
@@ -995,7 +1000,9 @@ final class FeatureUITests: QAUITestCase {
                 if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
             }
             tapCell(images.element(boundBy: 0))
-            if images.count > 1 && inWindow(images.element(boundBy: 1)) { tapCell(images.element(boundBy: 1)) }
+            // The picker redraws after the first selection: read the cells from one snapshot, never by index twice.
+            let cells = images.allElementsBoundByIndex
+            if cells.count > 1, cells[1].exists, inWindow(cells[1]) { tapCell(cells[1]) }
             pickerConfirm(near: images.element(boundBy: 0))
             if !waitStateSoft(timeout: 180, { Int($0["clips"] ?? "0") ?? 0 >= 1 }) {
                 let dump = XCTAttachment(string: app.debugDescription)
@@ -1139,8 +1146,15 @@ final class FeatureUITests: QAUITestCase {
             // The picker's own Done (identifier Add) first; never the app's panel Done (identifier checkmark) behind it.
             // The picker runs out of process: its buttons can report "not hittable" while drawn, so a button inside
             // the window counts and is tapped by coordinate.
+            // The picker's own Done is found without indexing (the picker redraws its buttons as cells are selected, and
+            // a query bound by index then fails with "no matches found for element at index 1").
+            let ownDone = app.buttons.matching(NSPredicate(format: "identifier == 'Add'")).firstMatch
+            if ownDone.exists && inWindow(ownDone) {
+                if ownDone.isHittable { ownDone.tap() } else { ownDone.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+                return
+            }
             let candidates = app.buttons.matching(p).allElementsBoundByIndex
-                .filter { $0.identifier != "checkmark" && $0.isEnabled && inWindow($0) }
+                .filter { $0.exists && $0.identifier != "checkmark" && $0.isEnabled && inWindow($0) }
             let own = candidates.filter { $0.identifier == "Add" }
             if let best = (own.isEmpty ? candidates : own).min(by: { distance($0.frame, anchor) < distance($1.frame, anchor) }) {
                 if best.isHittable { best.tap() } else { best.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
