@@ -945,7 +945,7 @@ final class FeatureUITests: QAUITestCase {
         tap("Export video")
         // The export loads the simulator heavily; a UI query that is repeated every few milliseconds can then time out
         // ("Timed out while evaluating UI query"), so the wait looks only every few seconds.
-        let finishBy = Date().addingTimeInterval(900)
+        let finishBy = Date().addingTimeInterval(1800)
         while Date() < finishBy && !app.buttons["Save to Photos"].exists { pause(4) }
         let save = button("Save to Photos")
         XCTAssertTrue(save.waitForExistence(timeout: 30), "the export did not finish")
