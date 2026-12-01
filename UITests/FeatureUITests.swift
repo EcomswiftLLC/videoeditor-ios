@@ -427,6 +427,45 @@ class QAUITestCase: XCTestCase {
         XCTFail("\(prefix) was not selected after three taps. State: \(state())", file: file, line: line)
     }
 
+    /// Selects the music ribbon, the lowest lane. On a small phone it can sit under the tool strip, and a tap on its visible
+    /// part then lands on a tool (Opacity) instead: when the music is not selected afterwards, any panel that tap opened is
+    /// closed, the lanes are dragged up (the way a finger brings a lower lane into view) and the ribbon is tapped again.
+    func selectMusicRibbon(file: StaticString = #filePath, line: UInt = #line) {
+        for attempt in 0..<4 {
+            if (state()["sel"] ?? "").hasPrefix("audio:") { return }
+            if (state()["panel"] ?? "none") != "none" { closePanel() }
+            if attempt > 0 { dragLanesUp() }
+            selectRibbon("Music", file: file, line: line)
+            if waitStateSoft(timeout: 4, { ($0["sel"] ?? "").hasPrefix("audio:") }) {
+                if attempt > 0 {
+                    let note = XCTAttachment(string: "Music needed \(attempt + 1) tries to be selected")
+                    note.name = "music-select-retry"
+                    note.lifetime = .keepAlways
+                    add(note)
+                }
+                return
+            }
+        }
+        let dump = XCTAttachment(string: app.debugDescription)
+        dump.name = "music-select-ignored-tree"
+        dump.lifetime = .keepAlways
+        add(dump)
+        XCTFail("Music was not selected after four tries. State: \(state())", file: file, line: line)
+    }
+
+    /// Drags the timeline's lanes up from the empty strip at its left edge, inside the part of it that shows.
+    func dragLanesUp() {
+        let timeline = app.otherElements["timeline"]
+        guard timeline.exists else { return }
+        let t = timeline.frame.intersection(app.windows.firstMatch.frame)
+        guard !t.isNull, t.height > 80 else { return }
+        let x = t.minX + 24
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        origin.withOffset(CGVector(dx: x, dy: t.maxY - 40))
+            .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: t.minY + 40)), withVelocity: .slow, thenHoldForDuration: 0.1)
+        pause(0.8)
+    }
+
     func selectRibbon(_ prefix: String, file: StaticString = #filePath, line: UInt = #line) {
         let r = element(prefix, prefix: true)
         XCTAssertTrue(r.waitForExistence(timeout: 10), "no timeline item \(prefix)", file: file, line: line)
@@ -684,8 +723,7 @@ final class FeatureUITests: QAUITestCase {
             closePanel()
         }
         // The music.
-        selectRibbon("Music")
-        waitState("music selected") { ($0["sel"] ?? "").hasPrefix("audio:") }
+        selectMusicRibbon()
         for (tool, panel) in [("Volume", "volume"), ("Beats", "beats")] {
             openPanel(tool, panel)
             shot("music-panel-\(panel)")
