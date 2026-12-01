@@ -199,17 +199,21 @@ class QAUITestCase: XCTestCase {
             let holders = Array(app.scrollViews.containing(predicate).allElementsBoundByIndex.reversed())
             guard !holders.isEmpty else { break }
             let scroller = holders[min(level, holders.count - 1)]
+            guard scroller.exists else { pause(0.4); continue }
             let before = b.frame
+            // Everything about the scroll view is read before it scrolls: afterwards its query ("the scroll view
+            // containing X") can stop matching while a lazy grid swaps cells, and touching it then fails the test.
+            let area = visibleArea(of: scroller, for: label)
             let direction = scrollDirection(toward: b, in: scroller, attempt: tries - 1)
             let f = before
             if f.minX.isFinite && f.minY.isFinite && f.width > 0 && f.height > 0 {
                 // Its place is known: drag by about that distance and hold, so the strip cannot coast past it.
-                dragToward(b, in: scroller, direction)
+                dragToward(f, in: area, direction)
             } else {
-                swipe(scroller, direction)
+                drag(in: area, direction, fraction: 0.5)
             }
             pause(0.4)
-            last = (visibleArea(of: scroller, for: label), direction)
+            last = (area, direction)
             // That scroll view did not move the control (it scrolls the other way): use the one around it.
             if b.exists && b.frame == before { level += 1 }
         }
@@ -260,8 +264,7 @@ class QAUITestCase: XCTestCase {
 
     /// Drags a scroll view by about the distance to an element (plus the touch slop) and holds before lifting, so
     /// there is no momentum. A swipe moved a 4.7" iPhone's tool strip past the tool and back again, forever.
-    func dragToward(_ e: XCUIElement, in scroller: XCUIElement, _ direction: SwipeDirection) {
-        let sf = visibleArea(of: scroller, for: e.label), f = e.frame
+    func dragToward(_ f: CGRect, in sf: CGRect, _ direction: SwipeDirection) {
         let horizontal = direction == .left || direction == .right
         let need = (horizontal ? abs(f.midX - sf.midX) : abs(f.midY - sf.midY)) + 12
         let span = max(horizontal ? sf.width : sf.height, 1)
@@ -333,6 +336,7 @@ class QAUITestCase: XCTestCase {
         let predicate = NSPredicate(format: "label == %@", label)
         guard let holder = app.scrollViews.containing(predicate).allElementsBoundByIndex.last, holder.exists else { return false }
         let area = visibleArea(of: holder, for: label)
+        guard e.exists else { return false }
         let f = e.frame
         guard f.width > 0, f.height > 0, f.width <= area.width, f.height <= area.height else { return false }
         let shown = f.intersection(area)
@@ -883,13 +887,24 @@ final class FeatureUITests: QAUITestCase {
         // The cells can exist before the picker finishes loading (still covered by its spinner): wait until tappable.
         var ready = false
         let readyBy = Date().addingTimeInterval(150)
+        // The picker runs in another process: in landscape (with its "Private Access" banner up) its cells can stay
+        // "not hittable" although they are drawn and tappable, so after a while a cell inside the window counts too.
+        var seenSince: Date?
         while Date() < readyBy {
-            if images.firstMatch.exists && onScreen(images.element(boundBy: 0)) { ready = true; break }
+            let first = images.element(boundBy: 0)
+            if images.firstMatch.exists && onScreen(first) { ready = true; break }
+            if images.firstMatch.exists && inWindow(first) {
+                if seenSince == nil { seenSince = Date(); dismissPickerBanner() }
+                if Date().timeIntervalSince(seenSince!) > 20 { ready = true; break }
+            } else { seenSince = nil }
             pause(1)
         }
         if ready {
-            images.element(boundBy: 0).tap()
-            if images.count > 1 && onScreen(images.element(boundBy: 1)) { images.element(boundBy: 1).tap() }
+            func tapCell(_ e: XCUIElement) {
+                if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            }
+            tapCell(images.element(boundBy: 0))
+            if images.count > 1 && inWindow(images.element(boundBy: 1)) { tapCell(images.element(boundBy: 1)) }
             pickerConfirm(near: images.element(boundBy: 0))
             if !waitStateSoft(timeout: 180, { Int($0["clips"] ?? "0") ?? 0 >= 1 }) {
                 let dump = XCTAttachment(string: app.debugDescription)
@@ -1052,21 +1067,43 @@ final class FeatureUITests: QAUITestCase {
         // The picker's own scroll view (also there while it is still loading) tells whether it is up.
         let pickerView = app.scrollViews["photosView_content_scroll_view"]
         let cells = app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo, ' OR label BEGINSWITH 'Video, ' OR label BEGINSWITH 'Live Photo, '"))
-        func pickerUp() -> Bool { pickerView.exists || (cells.firstMatch.exists && onScreen(cells.firstMatch)) }
-        // Try Cancel, then each Close from right to left (the editor's own Close sits at the far left), until it is gone.
-        var tried = Set<String>()
-        for _ in 0..<4 {
-            let all = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).allElementsBoundByIndex
-                .filter { onScreen($0) && !tried.contains("\($0.label)@\(Int($0.frame.minX)),\(Int($0.frame.minY))") }
-                .sorted { ($0.label == "Cancel" ? 1 : 0, $0.frame.minX) > ($1.label == "Cancel" ? 1 : 0, $1.frame.minX) }
-            guard let next = all.first else { break }
-            tried.insert("\(next.label)@\(Int(next.frame.minX)),\(Int(next.frame.minY))")
-            next.tap()
-            pause(1.5)
-            if !pickerUp() { return }
+        func pickerUp() -> Bool { pickerView.exists || (cells.firstMatch.exists && inWindow(cells.firstMatch)) }
+        // The picker's elements live in another process and can report "not hittable" while drawn (landscape, banner up),
+        // so they are tapped by coordinate. The editor's own Close (identifier xmark) is never a way out of the picker.
+        func press(_ e: XCUIElement) {
+            if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
         }
-        // Still up: swipe the sheet away.
+        for _ in 0..<3 where pickerUp() {
+            let cancel = app.buttons.matching(NSPredicate(format: "identifier == 'Cancel' OR label == 'Cancel'")).allElementsBoundByIndex
+                .first { inWindow($0) }
+            if let cancel { press(cancel); pause(1.5); continue }
+            // No Cancel: the picker's Close (not the editor's xmark, not the banner's close on the right).
+            let close = app.buttons.matching(NSPredicate(format: "label == 'Close' AND identifier != 'xmark'")).allElementsBoundByIndex
+                .filter { inWindow($0) }
+                .min { $0.frame.minX < $1.frame.minX }
+            if let close { press(close); pause(1.5); continue }
+            break
+        }
+        // Still up: swipe the sheet away (works for the portrait sheet).
         if pickerUp() { (pickerView.exists ? pickerView : app.windows.firstMatch).swipeDown(velocity: .fast); pause(1.5) }
+        if pickerUp() {
+            let dump = XCTAttachment(string: app.debugDescription)
+            dump.name = "photos-picker-would-not-close"
+            dump.lifetime = .keepAlways
+            add(dump)
+        }
+    }
+
+    /// Dismisses the picker's "Private Access to Photos" banner (its close sits on the right half, unlike the editor's Close).
+    func dismissPickerBanner() {
+        guard app.staticTexts["Private Access to Photos"].exists else { return }
+        let w = app.windows.firstMatch.frame
+        let close = app.buttons.matching(NSPredicate(format: "label == 'Close'")).allElementsBoundByIndex
+            .filter { inWindow($0) && $0.frame.midX > w.midX }
+            .min { $0.frame.minY < $1.frame.minY }
+        guard let close else { return }
+        if close.isHittable { close.tap() } else { close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        pause(1)
     }
 
 
