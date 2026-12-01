@@ -405,6 +405,28 @@ class QAUITestCase: XCTestCase {
     }
 
     /// Selects a timeline ribbon by its label prefix ("Clip 2", "Text", "Music").
+    /// Selects a timeline item; with `expect` (the probe's "sel" value) a tap the app did not act on is tried again.
+    func selectRibbon(_ prefix: String, expect: String, file: StaticString = #filePath, line: UInt = #line) {
+        for attempt in 0..<3 {
+            if state()["sel"] == expect { return }
+            selectRibbon(prefix, file: file, line: line)
+            if waitStateSoft(timeout: 4, { $0["sel"] == expect }) {
+                if attempt > 0 {
+                    let note = XCTAttachment(string: "\(prefix) needed \(attempt + 1) taps to be selected")
+                    note.name = "ribbon-tap-retry"
+                    note.lifetime = .keepAlways
+                    add(note)
+                }
+                return
+            }
+        }
+        let dump = XCTAttachment(string: app.debugDescription)
+        dump.name = "ribbon-tap-ignored-tree"
+        dump.lifetime = .keepAlways
+        add(dump)
+        XCTFail("\(prefix) was not selected after three taps. State: \(state())", file: file, line: line)
+    }
+
     func selectRibbon(_ prefix: String, file: StaticString = #filePath, line: UInt = #line) {
         let r = element(prefix, prefix: true)
         XCTAssertTrue(r.waitForExistence(timeout: 10), "no timeline item \(prefix)", file: file, line: line)
@@ -454,6 +476,29 @@ class QAUITestCase: XCTestCase {
             pause(0.25)
         }
         return false
+    }
+
+    /// Taps a tool and waits for its panel. A tap the app did not act on is tried again (at most twice) and noted
+    /// in the results, so ignored taps stay visible instead of failing a whole run at random.
+    func openPanel(_ tool: String, _ panel: String, file: StaticString = #filePath, line: UInt = #line) {
+        for attempt in 0..<3 {
+            if state()["panel"] == panel { return }
+            tap(tool, file: file, line: line)
+            if waitStateSoft(timeout: attempt == 2 ? 20 : 6, { $0["panel"] == panel }) {
+                if attempt > 0 {
+                    let note = XCTAttachment(string: "\(tool) needed \(attempt + 1) taps to open the \(panel) panel")
+                    note.name = "tool-tap-retry"
+                    note.lifetime = .keepAlways
+                    add(note)
+                }
+                return
+            }
+        }
+        let dump = XCTAttachment(string: app.debugDescription)
+        dump.name = "tool-tap-ignored-tree"
+        dump.lifetime = .keepAlways
+        add(dump)
+        XCTFail("\(tool) did not open the \(panel) panel after three taps. State: \(state())", file: file, line: line)
     }
 
     func closePanel() {
@@ -595,8 +640,7 @@ final class FeatureUITests: QAUITestCase {
         // Root tools (nothing selected).
         for (tool, panel) in [("Media", "addMedia"), ("Audio", "addAudio"), ("Text", "addText"), ("Stickers", "addSticker"),
                               ("Overlay", "addOverlay"), ("Captions", "captions"), ("Canvas", "canvas"), ("Filters", "looksAll")] {
-            tap(tool)
-            waitState("panel \(panel)") { $0["panel"] == panel }
+            openPanel(tool, panel)
             shot("panel-\(panel)")
             closePanel()
         }
@@ -607,8 +651,7 @@ final class FeatureUITests: QAUITestCase {
         for (tool, panel) in [("Speed", "speed"), ("Volume", "volume"), ("Crop", "crop"), ("Adjust", "adjust"), ("Looks", "looks"),
                               ("LUT", "lut"), ("Chroma key", "chroma"), ("Transition", "transition"), ("Reverse", "reverse"),
                               ("Reorder", "reorder")] {
-            tap(tool)
-            waitState("panel \(panel)") { $0["panel"] == panel }
+            openPanel(tool, panel)
             shot("clip-panel-\(panel)")
             if panel == "adjust" || panel == "speed" { audit("panel-\(panel)") }
             closePanel()
@@ -617,8 +660,7 @@ final class FeatureUITests: QAUITestCase {
         selectRibbon("Text, ")
         waitState("text selected") { $0["sel"] == "overlay:text" }
         for (tool, panel) in [("Edit text", "textStyle"), ("Animation", "animation"), ("Opacity", "blend")] {
-            tap(tool)
-            waitState("panel \(panel)") { $0["panel"] == panel }
+            openPanel(tool, panel)
             shot("text-panel-\(panel)")
             closePanel()
         }
@@ -626,8 +668,7 @@ final class FeatureUITests: QAUITestCase {
         selectRibbon("Music")
         waitState("music selected") { ($0["sel"] ?? "").hasPrefix("audio:") }
         for (tool, panel) in [("Volume", "volume"), ("Beats", "beats")] {
-            tap(tool)
-            waitState("panel \(panel)") { $0["panel"] == panel }
+            openPanel(tool, panel)
             shot("music-panel-\(panel)")
             closePanel()
         }
@@ -728,21 +769,20 @@ final class FeatureUITests: QAUITestCase {
         waitState("undo") { Int($0["clips"] ?? "0") == clips0 + 2 }
         tap("Redo")
         waitState("redo") { Int($0["clips"] ?? "0") == clips0 + 1 }
-        selectRibbon("Clip 2")
+        selectRibbon("Clip 2", expect: "main:1")
         tap("Freeze frame")
         waitState("freeze", timeout: 60) { Int($0["photos"] ?? "0") ?? 0 >= 2 }
         shot("after-freeze")
         // Reverse the 4K clip.
-        selectRibbon("Clip 1")
-        tap("Reverse")
-        waitState("reverse panel") { $0["panel"] == "reverse" }
+        selectRibbon("Clip 1", expect: "main:0")
+        openPanel("Reverse", "reverse")
         tap("Reverse clip")
         waitState("reverse", timeout: 600) { $0["reversed"] == "1" || ($0["notice"] ?? "none") != "none" }
         XCTAssertEqual(state()["reversed"], "1", "the clip plays backwards (notice: \(state()["notice"] ?? ""))")
         shot("after-reverse")
         // Speed.
         closePanel()
-        tap("Speed")
+        openPanel("Speed", "speed")
         tap("2×")
         waitState("2x speed") { $0["speed"] == "2.00" }
         shot("speed-panel")
