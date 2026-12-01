@@ -8,10 +8,14 @@ status, data = api("GET", f"/v1/builds?filter[app]={APP_ID}&sort=-uploadedDate&l
 for b in (data or {}).get("data", []):
     a = b["attributes"]
     print("build", a.get("version"), a.get("processingState"), a.get("uploadedDate"), "expired" if a.get("expired") else "", "nonExemptEncryption=", a.get("usesNonExemptEncryption"))
-valid = [b for b in (data or {}).get("data", []) if b["attributes"].get("processingState") == "VALID" and not b["attributes"].get("expired")]
-if not valid:
-    print("no processed build yet")
+builds = (data or {}).get("data", [])
+newest = builds[0] if builds else None
+if newest is None or newest["attributes"].get("processingState") != "VALID" or newest["attributes"].get("expired"):
+    # Never fall back to an older build while the newest upload is still processing.
+    state = newest["attributes"].get("processingState") if newest else "none"
+    print("newest build not ready:", newest["attributes"].get("version") if newest else "-", state)
+    raise SystemExit(1)
 else:
-    b = valid[0]
+    b = newest
     st, _ = api("PATCH", f"/v1/appStoreVersions/{vid}/relationships/build", {"data": {"type": "builds", "id": b["id"]}})
     print("attached build", b["attributes"]["version"], "status", st)
