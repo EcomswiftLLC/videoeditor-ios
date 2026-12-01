@@ -192,6 +192,20 @@ final class QARegressionTests: XCTestCase {
     /// person's latest choice or the device has no HEVC.
     /// A short title on a 4.7" iPhone (about 56 pt wide) could not be dragged: the two trim handles' touch areas
     /// covered the whole ribbon, so every drag trimmed it instead.
+    /// QA run on a 4.7" iPhone: a tap on the middle of a 1 s clip (39 pt) opened the transition panel, because the
+    /// 44 pt marks on both sides covered the whole clip.
+    func testShortClipsKeepAMiddleToTapBetweenTransitionMarks() {
+        XCTAssertEqual(TransitionMarkMetrics.hitWidth(before: 200, after: 120), 44, "normal clips keep a 44 pt mark")
+        XCTAssertEqual(TransitionMarkMetrics.hitWidth(before: 4, after: 300), 22, "never smaller than the drawn mark")
+        for w in stride(from: CGFloat(34), through: 400, by: 1) {
+            // A clip with a mark on each side keeps at least 12 pt in the middle.
+            let half = TransitionMarkMetrics.hitWidth(before: w, after: 300) / 2
+            XCTAssertGreaterThanOrEqual(w - 2 * half, min(12, w), "a \(w) pt clip keeps a middle to tap")
+        }
+        let half = TransitionMarkMetrics.hitWidth(before: 39, after: 121) / 2
+        XCTAssertLessThan(half, 39 / 2, "the middle of the 39 pt clip from the QA run is outside the mark")
+    }
+
     func testShortRibbonsKeepAMiddleToDrag() {
         XCTAssertEqual(TrimHandleMetrics.trimHandleWidth(ribbonWidth: 200), 28, "normal ribbons keep the full handle")
         XCTAssertEqual(TrimHandleMetrics.trimHandleWidth(ribbonWidth: 96), 28)

@@ -256,7 +256,7 @@ struct TimelineContent: View, Equatable {
                 mainRibbon(slot, slots: slots)
             }
             ForEach(slots.filter { $0.index > 0 }, id: \.clipID) { slot in
-                transitionButton(slot)
+                transitionButton(slot, slots: slots)
             }
             if !slots.isEmpty {
                 addButton.offset(x: CGFloat(mainEnd) * pps + 10, y: 0)
@@ -295,9 +295,11 @@ struct TimelineContent: View, Equatable {
             .offset(x: range.x, y: 0)
     }
 
-    private func transitionButton(_ slot: MainSlot) -> some View {
+    private func transitionButton(_ slot: MainSlot, slots: [MainSlot]) -> some View {
         let clip = project.mainTrack[slot.index]
         let x = CGFloat(slot.start + slot.overlapIn / 2) * pps
+        let hit = TransitionMarkMetrics.hitWidth(before: visibleRange(slots[slot.index - 1], slots: slots).width,
+                                                 after: visibleRange(slot, slots: slots).width)
         let has = clip.transitionIn != nil
         let label = has ? "Transition before clip \(slot.index + 1): \(clip.transitionIn?.kind.title ?? "")" : "Add a transition before clip \(slot.index + 1)"
         return Button {
@@ -309,12 +311,12 @@ struct TimelineContent: View, Equatable {
                 .frame(width: 22, height: 22)
                 .background(has ? MT.Palette.champagne : MT.Palette.raised, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(MT.Palette.ink, lineWidth: 1.5))
-                .frame(width: 44, height: 44)
+                .frame(width: hit, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(label))
-        .offset(x: x - 22, y: (metrics.mainHeight - 44) / 2)
+        .offset(x: x - hit / 2, y: (metrics.mainHeight - 44) / 2)
     }
 
     private var addButton: some View {
@@ -464,6 +466,15 @@ private struct MoveActions: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// The touch area of the transition mark between two clips. 44 pt wide next to normal clips; next to a short clip it
+/// narrows so the clip keeps a middle to tap (a 1 s clip on a 4.7" iPhone is about 39 pt wide, and two 44 pt marks
+/// covered all of it: a tap on the clip opened the transition panel instead of selecting it).
+enum TransitionMarkMetrics {
+    static func hitWidth(before: CGFloat, after: CGFloat) -> CGFloat {
+        max(22, min(44, min(before, after) - 12))
     }
 }
 
