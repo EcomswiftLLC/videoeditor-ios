@@ -447,9 +447,42 @@ class QAUITestCase: XCTestCase {
         return CGPoint(x: shown.midX, y: shown.midY)
     }
 
+    func waitStateSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition(state()) { return true }
+            pause(0.25)
+        }
+        return false
+    }
+
     func closePanel() {
-        let done = app.buttons["Done"]
-        if done.exists && done.isHittable { done.tap(); pause(0.4) }
+        // The panel's own Done (a real frame; hidden keyboard-shortcut buttons have none). Checked through the state
+        // probe and tapped again if the panel is still open: once in a while a synthesized tap right after a long
+        // background job (reverse) is not delivered on the iPad mini simulator. Three missed taps is a real failure.
+        if (state()["panel"] ?? "none") == "none" {
+            // Not a tool panel (a sheet or the text keyboard): one plain tap, as before.
+            let done = app.buttons["Done"]
+            if done.exists && done.isHittable { done.tap(); pause(0.4) }
+            return
+        }
+        for attempt in 0..<3 {
+            guard (state()["panel"] ?? "none") != "none" else { return }
+            let done = app.buttons.matching(NSPredicate(format: "label == 'Done' AND identifier == 'checkmark'")).allElementsBoundByIndex
+                .first { $0.frame.width > 0 && onScreen($0) } ?? app.buttons["Done"]
+            guard done.exists, done.isHittable else { return }
+            if attempt == 0 { done.tap() } else { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            if waitStateSoft(timeout: 3, { ($0["panel"] ?? "none") == "none" }) {
+                if attempt > 0 {
+                    let note = XCTAttachment(string: "Done needed \(attempt + 1) taps to close the panel")
+                    note.name = "panel-done-retry"
+                    note.lifetime = .keepAlways
+                    add(note)
+                }
+                return
+            }
+        }
+        XCTFail("The panel's Done did not close it after three taps. State: \(state())")
     }
 
     /// Runs Xcode's accessibility audit and records what it finds (reviewed by hand; it does not fail the test).
@@ -1107,12 +1140,4 @@ final class FeatureUITests: QAUITestCase {
     }
 
 
-    func waitStateSoft(timeout: TimeInterval, _ condition: ([String: String]) -> Bool) -> Bool {
-        let end = Date().addingTimeInterval(timeout)
-        while Date() < end {
-            if condition(state()) { return true }
-            pause(0.25)
-        }
-        return false
-    }
 }
