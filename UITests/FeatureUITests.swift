@@ -214,7 +214,7 @@ class QAUITestCase: XCTestCase {
             if b.exists && b.frame == before { level += 1 }
         }
         if onScreen(b) && isCovered(b, label: label) {
-            XCTFail("\(label) stays under the export bar", file: file, line: line)
+            XCTFail("\(label) stays under the export bar or past the edge of its panel", file: file, line: line)
         } else if onScreen(b) {
             waitUntilStill(b)
             b.tap()
@@ -325,14 +325,19 @@ class QAUITestCase: XCTestCase {
         return area
     }
 
-    /// On screen but under the export sheet's bottom bar.
+    /// "Hittable" but not really showing: under the export sheet's bottom bar, or only a sliver of it inside its scroll
+    /// view (an iPad mini inspector tile 1 pt above the fold took the tap meant for it to the tile above: Transition
+    /// opened Looks).
     func isCovered(_ e: XCUIElement, label: String) -> Bool {
-        guard label != "Export video", e.exists else { return false }
+        guard e.exists else { return false }
         let predicate = NSPredicate(format: "label == %@", label)
         guard let holder = app.scrollViews.containing(predicate).allElementsBoundByIndex.last, holder.exists else { return false }
         let area = visibleArea(of: holder, for: label)
         let f = e.frame
-        return area != holder.frame && f.maxY > area.maxY
+        guard f.width > 0, f.height > 0, f.width <= area.width, f.height <= area.height else { return false }
+        let shown = f.intersection(area)
+        if shown.isNull { return true }
+        return shown.height < f.height * 0.8 || shown.width < f.width * 0.8
     }
 
     /// One scroll step toward an element.
