@@ -482,6 +482,10 @@ class QAUITestCase: XCTestCase {
                 return
             }
         }
+        let dump = XCTAttachment(string: app.debugDescription)
+        dump.name = "panel-done-ignored-tree"
+        dump.lifetime = .keepAlways
+        add(dump)
         XCTFail("The panel's Done did not close it after three taps. State: \(state())")
     }
 
