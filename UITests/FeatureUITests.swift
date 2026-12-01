@@ -904,16 +904,29 @@ final class FeatureUITests: QAUITestCase {
         shot("after-photos-import")
 
         let clipsBefore = Int(state()["clips"] ?? "0") ?? 0
-        tap("Media")
+        // On iPad the Add media panel stays open next to the picker; open it again only when it closed.
+        if !onScreen(button("Choose from Files")) { tap("Media") }
         tap("Choose from Files")
         pause(3)
         shot("files-picker")
         let browse = app.buttons["Browse"]
         if browse.waitForExistence(timeout: 10) { browse.tap(); pause(1) }
         let onDevice = app.descendants(matching: .any).matching(NSPredicate(format: "label == 'On My iPhone' OR label == 'On My iPad'")).firstMatch
-        if onDevice.waitForExistence(timeout: 10) { onDevice.tap(); pause(1.5) }
-        shot("files-browse")
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'clip25' OR label BEGINSWITH 'rotated'")).firstMatch
+        // The iPad sidebar can highlight the location without opening it (the list still shows Recents): tap again.
+        for _ in 0..<3 where !file.exists {
+            if onDevice.waitForExistence(timeout: 10) { onDevice.tap(); pause(2) }
+            if file.waitForExistence(timeout: 4) { break }
+        }
+        if !file.exists {
+            // Last route: the picker's own search.
+            let search = app.searchFields.firstMatch.exists ? app.searchFields.firstMatch : app.buttons["Search"]
+            if search.waitForExistence(timeout: 5) {
+                search.tap(); pause(1)
+                app.typeText("clip25"); pause(3)
+            }
+        }
+        shot("files-browse")
         if file.waitForExistence(timeout: 10) {
             file.tap()
             let open = app.buttons["Open"]
