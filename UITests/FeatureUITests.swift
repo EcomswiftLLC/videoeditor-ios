@@ -459,10 +459,12 @@ class QAUITestCase: XCTestCase {
         guard timeline.exists else { return }
         let t = timeline.frame.intersection(app.windows.firstMatch.frame)
         guard !t.isNull, t.height > 80 else { return }
-        let x = t.minX + 24
+        // Never near a window corner or edge: on iPadOS 26 a drag that starts there resizes the (floating) window, and the
+        // simulator keeps the smaller size for every test after it.
+        let x = min(t.minX + 80, t.midX)
         let origin = app.coordinate(withNormalizedOffset: .zero)
-        origin.withOffset(CGVector(dx: x, dy: t.maxY - 40))
-            .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: t.minY + 40)), withVelocity: .slow, thenHoldForDuration: 0.1)
+        origin.withOffset(CGVector(dx: x, dy: t.minY + t.height * 0.7))
+            .press(forDuration: 0.05, thenDragTo: origin.withOffset(CGVector(dx: x, dy: t.minY + t.height * 0.3)), withVelocity: .slow, thenHoldForDuration: 0.1)
         pause(0.8)
     }
 
@@ -481,8 +483,10 @@ class QAUITestCase: XCTestCase {
             let f = ribbon.frame
             let t = timeline.frame.intersection(app.windows.firstMatch.frame)
             guard !t.isNull, t.height > 40 else { break }
-            let x = t.minX + 24
-            let top = CGPoint(x: x, y: t.minY + 34), bottom = CGPoint(x: x, y: t.maxY - 12)
+            // Mid-height of the timeline, 80 pt in from its left edge: a drag that starts at a window corner or edge
+            // resizes the floating window on iPadOS 26 (and the simulator keeps that size for every later test).
+            let x = min(t.minX + 80, t.midX)
+            let top = CGPoint(x: x, y: t.minY + t.height * 0.3), bottom = CGPoint(x: x, y: t.minY + t.height * 0.7)
             let origin = app.coordinate(withNormalizedOffset: .zero)
             if f.maxY > t.maxY - 2 {
                 origin.withOffset(CGVector(dx: bottom.x, dy: bottom.y))
