@@ -362,6 +362,11 @@ private struct RibbonChrome: ViewModifier {
     let label: String
     let model: EditorModel
 
+    /// The ribbon's frame in global coordinates, to tell where a drag started on it.
+    @State private var globalFrame: CGRect = .zero
+    /// What the current drag does, decided once from where it started.
+    @State private var dragZone: TrimHandleMetrics.Zone?
+
     func body(content: Content) -> some View {
         content
             .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -374,17 +379,27 @@ private struct RibbonChrome: ViewModifier {
                     GeometryReader { g in
                         let w = TrimHandleMetrics.trimHandleWidth(ribbonWidth: g.size.width)
                         ZStack {
-                            TrimHandle(edge: .start, selection: selection, pps: pps, model: model, width: w)
+                            // Movable items: the handles only draw; one drag on the ribbon decides from where it
+                            // started whether it trims or moves (see editGesture). Main clips keep their own handles.
+                            TrimHandle(edge: .start, selection: selection, pps: pps, model: model, width: w, interactive: !movable)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                            TrimHandle(edge: .end, selection: selection, pps: pps, model: model, width: w)
+                            TrimHandle(edge: .end, selection: selection, pps: pps, model: model, width: w, interactive: !movable)
                                 .frame(maxWidth: .infinity, alignment: .trailing)
                         }
                     }
                 }
             }
-            .contentShape(Rectangle())
+            .background {
+                GeometryReader { g in
+                    Color.clear
+                        .onAppear { globalFrame = g.frame(in: .global) }
+                        .onChange(of: g.frame(in: .global)) { _, f in globalFrame = f }
+                }
+            }
+            // A selected movable item also takes touches 8 pt past its ends, where its handles reach.
+            .contentShape(Rectangle().inset(by: selected && movable ? -8 : 0))
             .onTapGesture { model.toggleSelect(selection) }
-            .gesture(moveGesture, including: selected && movable ? .all : .subviews)
+            .gesture(editGesture, including: selected && movable ? .all : .subviews)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : [.isButton])
@@ -397,14 +412,28 @@ private struct RibbonChrome: ViewModifier {
             .modifier(MoveActions(selection: selection, enabled: movable, model: model))
     }
 
-    private var moveGesture: some Gesture {
+    /// Trim from either end, move from the middle. The zone is fixed when the drag starts (in global coordinates, as
+    /// the ribbon itself moves under the finger while it is dragged).
+    private var editGesture: some Gesture {
         DragGesture(minimumDistance: 3, coordinateSpace: .global)
             .onChanged { v in
+                let zone = dragZone ?? TrimHandleMetrics.zone(at: v.startLocation.x - globalFrame.minX, ribbonWidth: globalFrame.width)
+                dragZone = zone
                 model.beginGesture()
-                let lanes = Int((v.translation.height / laneStep).rounded())
-                model.liveMove(selection, delta: Double(v.translation.width / pps), laneDelta: lanes)
+                let dx = Double(v.translation.width / pps)
+                switch zone {
+                case .trimStart: model.liveTrim(selection, edge: .start, delta: dx)
+                case .trimEnd: model.liveTrim(selection, edge: .end, delta: dx)
+                case .move:
+                    let lanes = Int((v.translation.height / laneStep).rounded())
+                    model.liveMove(selection, delta: dx, laneDelta: lanes)
+                }
             }
-            .onEnded { _ in model.endGesture("Move") }
+            .onEnded { _ in
+                let zone = dragZone
+                dragZone = nil
+                model.endGesture(zone == .move ? "Move" : "Trim")
+            }
     }
 }
 
@@ -439,6 +468,18 @@ private struct MoveActions: ViewModifier {
 }
 
 enum TrimHandleMetrics {
+    enum Zone: Equatable { case trimStart, trimEnd, move }
+
+    /// What a drag that starts `x` points from a selected ribbon's left edge does: the handles' touch areas (the
+    /// handle plus 8 pt each side) trim, the rest moves. Short ribbons keep a middle to move by.
+    static func zone(at x: CGFloat, ribbonWidth: CGFloat) -> Zone {
+        guard ribbonWidth > 0 else { return .move }
+        let reach = trimHandleWidth(ribbonWidth: ribbonWidth) + 8
+        if x <= reach { return .trimStart }
+        if x >= ribbonWidth - reach { return .trimEnd }
+        return .move
+    }
+
     /// Width of each trim handle on a selected ribbon (its touch area reaches 8 pt further on every side).
     /// 28 pt normally; on a short ribbon (a 2.5 s title on a 4.7" iPhone is about 56 pt) the handles shrink so the
     /// middle stays free to drag the item. Before, the two 44 pt touch areas covered the whole ribbon and every drag
@@ -459,6 +500,8 @@ private struct TrimHandle: View {
     let pps: CGFloat
     let model: EditorModel
     var width: CGFloat = 28
+    /// False when the ribbon's own drag handles trimming (overlays and audio): the handle only draws.
+    var interactive: Bool = true
 
     var body: some View {
         HStack(spacing: 0) {
@@ -480,8 +523,10 @@ private struct TrimHandle: View {
                     model.beginGesture()
                     model.liveTrim(selection, edge: edge, delta: Double(v.translation.width / pps))
                 }
-                .onEnded { _ in model.endGesture("Trim") }
+                .onEnded { _ in model.endGesture("Trim") },
+            including: interactive ? .all : .none
         )
+        .allowsHitTesting(interactive)
         .accessibilityHidden(true)
     }
 }
@@ -500,12 +545,17 @@ private struct MainRibbon: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
+            // The filmstrip is whole thumbnails, wider than the ribbon. As an overlay it cannot size the ribbon: as a
+            // ZStack child it made the ribbon wider than its slot, and the slot's frame centred it, so every clip was
+            // drawn shifted left over the clip before it (a tap on clip 1's middle selected clip 2).
             MT.Palette.Track.video.opacity(0.45)
-            if let asset {
-                Filmstrip(url: model.store.mediaURL(for: asset, in: projectID), isPhoto: clip.isPhoto,
-                          times: thumbTimes, thumbWidth: thumbWidth, height: height)
-                    .offset(x: -CGFloat(leadIn) * pps)
-            }
+                .overlay(alignment: .leading) {
+                    if let asset {
+                        Filmstrip(url: model.store.mediaURL(for: asset, in: projectID), isPhoto: clip.isPhoto,
+                                  times: thumbTimes, thumbWidth: thumbWidth, height: height)
+                            .offset(x: -CGFloat(leadIn) * pps)
+                    }
+                }
             LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .center, endPoint: .bottom)
             durationLabel
             badges
@@ -608,8 +658,10 @@ private struct OverlayRibbon: View {
 
     var body: some View {
         ZStack(alignment: .leading) {
+            // Content as an overlay so it never sizes the ribbon (a filmstrip or a sticker label wider than a short
+            // item made it wider than its slot, drawn off its time).
             color.opacity(item.clip == nil ? 0.32 : 0.45)
-            content
+                .overlay(alignment: .leading) { content }
             if selected {
                 ZStack(alignment: .topLeading) {
                     ForEach(item.placement.keyframes) { k in

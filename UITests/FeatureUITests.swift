@@ -415,6 +415,7 @@ class QAUITestCase: XCTestCase {
             pause(0.8)
         }
         if onScreen(ribbon) {
+            waitUntilStill(ribbon)
             ribbon.tap()
         } else if let point = visiblePoint(of: ribbon, label: prefix) {
             // A long ribbon whose middle is off screen: tap the part that shows (scrolling sideways would move the
@@ -549,6 +550,7 @@ final class FeatureUITests: QAUITestCase {
         shot("editor")
         audit("editor")
         assertEditorChromeFits("default text size")
+        assertRibbonsInTheirSlots()
         // Root tools (nothing selected).
         for (tool, panel) in [("Media", "addMedia"), ("Audio", "addAudio"), ("Text", "addText"), ("Stickers", "addSticker"),
                               ("Overlay", "addOverlay"), ("Captions", "captions"), ("Canvas", "canvas"), ("Filters", "looksAll")] {
@@ -981,6 +983,20 @@ final class FeatureUITests: QAUITestCase {
             audit("xxxl-\(screen)")
             if screen == "qa-editor" { assertEditorChromeFits("largest text size") }
             app.terminate()
+        }
+    }
+
+    /// Regression (every device, worst on the Pro Max): each main clip was drawn wider than its slot and shifted left
+    /// over the clip before it, so a tap on clip 1 selected clip 2. Clips must sit side by side, each starting at the
+    /// transition mark before it.
+    func assertRibbonsInTheirSlots(file: StaticString = #filePath, line: UInt = #line) {
+        let c1 = button("Clip 1, ", prefix: true), c2 = button("Clip 2, ", prefix: true)
+        guard c1.exists, c2.exists else { return XCTFail("clip ribbons not found", file: file, line: line) }
+        let f1 = c1.frame, f2 = c2.frame
+        XCTAssertLessThanOrEqual(f1.maxX, f2.minX + 3, "clip 1 (\(f1)) does not run under clip 2 (\(f2))", file: file, line: line)
+        let mark = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Transition before clip 2' OR label BEGINSWITH 'Add a transition before clip 2'")).firstMatch
+        if mark.exists {
+            XCTAssertEqual(f2.minX, mark.frame.midX, accuracy: 4, "clip 2 starts at its transition mark", file: file, line: line)
         }
     }
 

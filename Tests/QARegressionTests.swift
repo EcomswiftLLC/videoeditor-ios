@@ -200,6 +200,20 @@ final class QARegressionTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(TrimHandleMetrics.trimHandleWidth(ribbonWidth: w), 12, "the handle stays visible")
         }
         XCTAssertGreaterThanOrEqual(TrimHandleMetrics.movableWidth(ribbonWidth: 56), 16)
+        // Where a drag starts decides what it does. The QA run on an iPhone Pro Max: a drag from the middle of a 67 pt
+        // title made it longer instead of moving it.
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 33.5, ribbonWidth: 67), .move)
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 28, ribbonWidth: 56), .move)
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 4, ribbonWidth: 67), .trimStart)
+        XCTAssertEqual(TrimHandleMetrics.zone(at: -6, ribbonWidth: 200), .trimStart, "8 pt outside the start still trims")
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 63, ribbonWidth: 67), .trimEnd)
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 205, ribbonWidth: 200), .trimEnd, "8 pt outside the end still trims")
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 100, ribbonWidth: 200), .move)
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 30, ribbonWidth: 200), .trimStart, "a full handle reaches 36 pt in")
+        XCTAssertEqual(TrimHandleMetrics.zone(at: 10, ribbonWidth: 0), .move, "no size yet: never trims by accident")
+        for w in stride(from: CGFloat(48), through: 400, by: 4) {
+            XCTAssertEqual(TrimHandleMetrics.zone(at: w / 2, ribbonWidth: w), .move, "the middle of a \(w) pt ribbon moves it")
+        }
     }
 
     func testFourK60IsNeverHalvedSilently() {
