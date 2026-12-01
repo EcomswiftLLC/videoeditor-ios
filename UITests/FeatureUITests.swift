@@ -812,7 +812,21 @@ final class FeatureUITests: QAUITestCase {
         pause(1)
         // Playback near the end may already have stopped by itself; otherwise pause it.
         let pauseButton = button("Pause")
-        if state()["playing"] == "1" && pauseButton.exists && onScreen(pauseButton) { pauseButton.tap() }
+        // A synthesized tap the simulator drops is repeated (by coordinate from the second time), and the repeat is noted.
+        for attempt in 0..<3 where state()["playing"] == "1" {
+            if pauseButton.exists && onScreen(pauseButton) {
+                if attempt == 0 { pauseButton.tap() } else { pauseButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            }
+            if waitStateSoft(timeout: 3, { $0["playing"] == "0" }) {
+                if attempt > 0 {
+                    let note = XCTAttachment(string: "Pause needed \(attempt + 1) taps")
+                    note.name = "pause-tap-retry"
+                    note.lifetime = .keepAlways
+                    add(note)
+                }
+                break
+            }
+        }
         waitState("paused", timeout: 5) { $0["playing"] == "0" }
     }
 
