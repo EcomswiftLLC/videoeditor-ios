@@ -811,11 +811,13 @@ final class FeatureUITests: QAUITestCase {
         waitState("playing", timeout: 5) { $0["playing"] == "1" }
         pause(1)
         // Playback near the end may already have stopped by itself; otherwise pause it.
-        let pauseButton = button("Pause")
+        let pauseButton = app.buttons.matching(NSPredicate(format: "label == %@", "Pause")).firstMatch
         // A synthesized tap the simulator drops is repeated (by coordinate from the second time), and the repeat is noted.
         for attempt in 0..<3 where state()["playing"] == "1" {
-            if pauseButton.exists && onScreen(pauseButton) {
-                if attempt == 0 { pauseButton.tap() } else { pauseButton.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            // Playback can end by itself while the button is looked up (the button then disappears and a plain query
+            // records a failure): the frame comes from a snapshot that throws instead, and the tap is by coordinate.
+            if let frame = try? pauseButton.snapshot().frame, frame.width > 0, frame.height > 0 {
+                app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
             }
             if waitStateSoft(timeout: 3, { $0["playing"] == "0" }) {
                 if attempt > 0 {
