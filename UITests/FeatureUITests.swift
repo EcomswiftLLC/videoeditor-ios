@@ -1110,7 +1110,11 @@ final class FeatureUITests: QAUITestCase {
 
         let clipsBefore = Int(state()["clips"] ?? "0") ?? 0
         // On iPad the Add media panel stays open next to the picker; open it again only when it closed.
-        if !onScreen(button("Choose from Files")) { tap("Media") }
+        // On a phone in landscape the panel stays open too, with Choose from Files below its fold (tap scrolls to it);
+        // the Media tool is then hidden behind the panel, so it is only tapped when the panel really closed.
+        let filesButton = button("Choose from Files")
+        let panelOpen = filesButton.exists || app.staticTexts["Add media"].exists || app.buttons["Choose from Photos"].exists
+        if !panelOpen { tap("Media") }
         tap("Choose from Files")
         pause(3)
         shot("files-picker")
