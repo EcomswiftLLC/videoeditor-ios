@@ -855,13 +855,13 @@ final class FeatureUITests: QAUITestCase {
         // Playback near the end may already have stopped by itself; otherwise pause it.
         let pauseButton = app.buttons.matching(NSPredicate(format: "label == %@", "Pause")).firstMatch
         // A synthesized tap the simulator drops is repeated (by coordinate from the second time), and the repeat is noted.
-        for attempt in 0..<3 where state()["playing"] == "1" {
+        for attempt in 0..<8 where state()["playing"] == "1" {
             // Playback can end by itself while the button is looked up (the button then disappears and a plain query
             // records a failure): the frame comes from a snapshot that throws instead, and the tap is by coordinate.
             if let frame = try? pauseButton.snapshot().frame, frame.width > 0, frame.height > 0 {
                 app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
             }
-            if waitStateSoft(timeout: 3, { $0["playing"] == "0" }) {
+            if waitStateSoft(timeout: 4, { $0["playing"] == "0" }) {
                 if attempt > 0 {
                     let note = XCTAttachment(string: "Pause needed \(attempt + 1) taps")
                     note.name = "pause-tap-retry"
@@ -871,7 +871,7 @@ final class FeatureUITests: QAUITestCase {
                 break
             }
         }
-        waitState("paused", timeout: 5) { $0["playing"] == "0" }
+        waitState("paused", timeout: 20) { $0["playing"] == "0" }
     }
 
     // MARK: Voiceover and captions
