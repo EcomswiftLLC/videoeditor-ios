@@ -400,8 +400,8 @@ private struct RibbonChrome: ViewModifier {
             }
             // A selected movable item also takes touches 8 pt past its ends, where its handles reach.
             .contentShape(Rectangle().inset(by: selected && movable ? -8 : 0))
-            .onTapGesture { model.toggleSelect(selection) }
-            .gesture(editGesture, including: selected && movable ? .all : .subviews)
+            .modifier(ProbeTap(on: ProbeTap.variant < 2) { model.toggleSelect(selection) })
+            .modifier(ProbeDrag(variant: ProbeTap.variant, active: selected && movable, gesture: editGesture))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : [.isButton])
@@ -863,5 +863,28 @@ struct StickerThumb: View {
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)
+    }
+}
+
+// PROBE ONLY (branch scrub-probe): variants of the ribbon's gestures.
+private struct ProbeTap: ViewModifier {
+    static let variant = UserDefaults.standard.integer(forKey: "mtProbe")
+    let on: Bool
+    let action: () -> Void
+    @ViewBuilder func body(content: Content) -> some View {
+        if on { content.onTapGesture(perform: action) } else { content }
+    }
+}
+
+private struct ProbeDrag<G: Gesture>: ViewModifier {
+    let variant: Int
+    let active: Bool
+    let gesture: G
+    @ViewBuilder func body(content: Content) -> some View {
+        switch variant {
+        case 1: if active { content.gesture(gesture) } else { content }
+        case 3: content
+        default: content.gesture(gesture, including: active ? .all : .subviews)
+        }
     }
 }

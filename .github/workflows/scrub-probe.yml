@@ -1,0 +1,63 @@
+name: Scrub probe (temporary)
+on:
+  push:
+    branches: [scrub-probe]
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ios16, current]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build for testing
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild build-for-testing -project Montara.xcodeproj -scheme Montara -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > build/build.log 2>&1 || { grep -E "error:" build/build.log | sort -u | head -60; exit 1; }
+      - name: Simulator
+        run: |
+          if [ "${{ matrix.os }}" = ios16 ]; then
+            xcodebuild -downloadPlatform iOS -buildVersion 16.4 2>&1 | tail -n 3
+            RT=$(xcrun simctl list runtimes | grep -E "^iOS 16" | tail -1 | grep -oE "com\.apple\.CoreSimulator\.SimRuntime\.[A-Za-z0-9-]+")
+          else
+            RT=$(xcrun simctl list runtimes | grep -E "^iOS 26" | tail -1 | grep -oE "com\.apple\.CoreSimulator\.SimRuntime\.[A-Za-z0-9-]+")
+          fi
+          PHONE=$(xcrun simctl create probe com.apple.CoreSimulator.SimDeviceType.iPhone-14 "$RT")
+          echo "PHONE=$PHONE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$PHONE"
+          xcrun simctl bootstatus "$PHONE" -b
+          APP=$(find build/dd/Build/Products -maxdepth 2 -name "Montara.app" | head -1)
+          xcrun simctl install "$PHONE" "$APP"
+          sleep 45
+          xcrun simctl launch "$PHONE" com.ecomswift.montara -mtScreen editor -mtNoAds YES || true
+          sleep 40
+          xcrun simctl terminate "$PHONE" com.ecomswift.montara || true
+      - name: Probe
+        run: |
+          set -o pipefail
+          XCTR=$(find build/dd/Build/Products -maxdepth 1 -name "*.xctestrun" | head -1)
+          run() { rm -rf build/probe.xcresult; xcodebuild test-without-building -xctestrun "$XCTR" -destination "id=$PHONE" -only-testing:MontaraUITests/ScrubProbeUITests -resultBundlePath build/probe.xcresult 2>&1 | tee build/probe.log | grep --line-buffered -E "PROBE|Test Case|error:|Executed" ; }
+          run && exit 0
+          grep -q "PROBE" build/probe.log && exit 1
+          xcrun simctl shutdown "$PHONE" || true; xcrun simctl boot "$PHONE"; xcrun simctl bootstatus "$PHONE" -b; sleep 90
+          run
+        timeout-minutes: 45
+      - name: Export screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path build/probe.xcresult --output-path shots16 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.os }}
+          path: |
+            shots16
+            build/*.log
