@@ -1,0 +1,260 @@
+{
+ "apps": [
+  {
+   "app": "6836742081",
+   "name": "Video Compressor: Shrinkly",
+   "replace": {
+    "APP_IPHONE_67": [
+     {
+      "old": "77f562abb0ced16685aec2c3c00f8a0d",
+      "new": "54679bccb29da1d483fb22922a032918",
+      "repo": "videocompressor-ios",
+      "path": "design/store/6.9/01-home-filled.png",
+      "file": "01-home-filled.png"
+     },
+     {
+      "old": "1094521479865c8f0e0589806de89129",
+      "new": "ff409220143b1da02588586cbbe93158",
+      "repo": "videocompressor-ios",
+      "path": "design/store/6.9/06-result.png",
+      "file": "06-result.png"
+     },
+     {
+      "old": "2323f024ae25b021f9e7277ccc081c23",
+      "new": "79786fa976143ebbe19a0621569e6ffa",
+      "repo": "videocompressor-ios",
+      "path": "design/store/6.9/10-settings.png",
+      "file": "10-settings.png"
+     }
+    ],
+    "APP_IPAD_PRO_3GEN_129": [
+     {
+      "old": "36ba9f5767d29a0616f69ab31f8d7599",
+      "new": "dc60b5bc90ae968fa7958316861fdb39",
+      "repo": "videocompressor-ios",
+      "path": "design/store/ipad13/01-home-filled.png",
+      "file": "01-home-filled.png"
+     },
+     {
+      "old": "41936e56a219152fb0b0883cb55b7dec",
+      "new": "650853b5570e27e599bbf904c87e0f6f",
+      "repo": "videocompressor-ios",
+      "path": "design/store/ipad13/06-result.png",
+      "file": "06-result.png"
+     },
+     {
+      "old": "c415995158c0843462e02cedf85daa38",
+      "new": "55a81305d2d604329abf14f57662e778",
+      "repo": "videocompressor-ios",
+      "path": "design/store/ipad13/08-batch.png",
+      "file": "08-batch.png"
+     },
+     {
+      "old": "80720d33bd199638d42442af3be3c517",
+      "new": "f0d33cfbb46c5be05fc08d01d3315274",
+      "repo": "videocompressor-ios",
+      "path": "design/store/ipad13/10-settings.png",
+      "file": "10-settings.png"
+     }
+    ]
+   },
+   "delete": {},
+   "text": {},
+   "promo": "Pick a size in MB or a preset, shrink a whole batch, and compare before and after. Private and made on your iPhone and iPad."
+  },
+  {
+   "app": "6840748277",
+   "name": "Video Editor & Maker: Montara",
+   "replace": {
+    "APP_IPAD_PRO_3GEN_129": [
+     {
+      "old": "aa09252ca4f61b333021337329313438",
+      "new": "77aa8736a3702e7682010b931d53aebe",
+      "repo": "videoeditor-ios",
+      "path": "design/store/ipad13/09-export.png",
+      "file": "09-export.png"
+     },
+     {
+      "old": "682d596dabfbaac75f6b04dfe0551826",
+      "new": "e406dce5c497cc08290776f8b7f7b6d3",
+      "repo": "videoeditor-ios",
+      "path": "design/store/ipad13/10-home.png",
+      "file": "10-home.png"
+     }
+    ],
+    "APP_IPHONE_67": [
+     {
+      "old": "c9a24fdab1a9769ec891ce728761455c",
+      "new": "5ca45cc796c2f933f1938ec04a2e68de",
+      "repo": "videoeditor-ios",
+      "path": "design/store/iphone69/09-export.png",
+      "file": "09-export.png"
+     },
+     {
+      "old": "7e01cc37619ce0aa7e7609c737b53c66",
+      "new": "e9f93bf87cd69b3b028dea4a063c9d25",
+      "repo": "videoeditor-ios",
+      "path": "design/store/iphone69/10-home.png",
+      "file": "10-home.png"
+     }
+    ]
+   },
+   "delete": {},
+   "text": {}
+  },
+  {
+   "app": "6840665113",
+   "name": "RAW Photo Editor: Kelvara",
+   "replace": {
+    "APP_IPHONE_67": [
+     {
+      "old": "e258af1c697036f34a269a878bb28acb",
+      "new": "f5e4e93a0066ba9191d10590b5a2777c",
+      "repo": "kelvara-ios",
+      "path": "design/store/6.9/10-export.png",
+      "file": "10-export.png"
+     }
+    ],
+    "APP_IPAD_PRO_3GEN_129": [
+     {
+      "old": "26fb3c2688fc2230b5de91390fc48642",
+      "new": "1910aac3e3ebdfebec44a74b69639f90",
+      "repo": "kelvara-ios",
+      "path": "design/store/ipad13/10-export.png",
+      "file": "10-export.png"
+     }
+    ]
+   },
+   "delete": {},
+   "text": {},
+   "promo": "Develop RAW, ProRAW and DNG photos on iPhone and iPad. Curves, color grading, masks and LUTs, all edited on your device. No account."
+  },
+  {
+   "app": "6839258428",
+   "name": "Photo Enhancer HD: Clarivo",
+   "replace": {
+    "APP_IPHONE_67": [
+     {
+      "old": "5412cb8f136d0b965e446d8241a8b829",
+      "new": "6cd84c6de7374b51eea2def8d79ac186",
+      "repo": "photoenhancer-ios",
+      "path": "design/store/iphone69/07-batch.png",
+      "file": "07-batch.png"
+     }
+    ],
+    "APP_IPAD_PRO_3GEN_129": [
+     {
+      "old": "9664f8366f0c031676d7ddf0b8fe918c",
+      "new": "bbc94cebb8160e91284cf48b87d4328d",
+      "repo": "photoenhancer-ios",
+      "path": "design/store/ipad13/07-batch.png",
+      "file": "07-batch.png"
+     }
+    ]
+   },
+   "delete": {
+    "APP_IPHONE_67": [
+     "6768d99670acac4aac36a7b0a6898a52"
+    ],
+    "APP_IPAD_PRO_3GEN_129": [
+     "ff6802be2eb80300fab8122ba0ac137b"
+    ]
+   },
+   "text": {
+    "keywords": "ai,quality,restore,old,colorize,blurry,fix,resolution,clear,denoise,4k,face,clarity,picture"
+   },
+   "promo": "Make photos sharper, cleaner and larger in a few taps. AI upscale up to 8x, unblur, colorize and restore, all on your device."
+  },
+  {
+   "app": "6839164457",
+   "name": "Hair Color Changer: Lustra",
+   "replace": {
+    "APP_IPAD_PRO_3GEN_129": [
+     {
+      "old": "2fd80fb1945c00201b0165f033c10836",
+      "new": "37cd3b3570ea9e260100b7386c258d57",
+      "repo": "hairtryon-ios",
+      "path": "design/store/ipad13/01-home-filled.png",
+      "file": "01-home-filled.png"
+     },
+     {
+      "old": "ef8c952fa0d6e5a741ea337bf642f643",
+      "new": "e97745d10f94f0a2945503228668e98a",
+      "repo": "hairtryon-ios",
+      "path": "design/store/ipad13/10-export.png",
+      "file": "10-export.png"
+     }
+    ],
+    "APP_IPHONE_67": [
+     {
+      "old": "dd9e02780323f282c2e8c3559dc83cac",
+      "new": "618cfe11ae9598c4d988e13d6bbc3c4c",
+      "repo": "hairtryon-ios",
+      "path": "design/store/6.9/01-home-filled.png",
+      "file": "01-home-filled.png"
+     },
+     {
+      "old": "983f43391ae4f6e18ca3298345cb866f",
+      "new": "3c8489c958b61631376855c0c0492d38",
+      "repo": "hairtryon-ios",
+      "path": "design/store/6.9/10-export.png",
+      "file": "10-export.png"
+     }
+    ]
+   },
+   "delete": {},
+   "text": {},
+   "promo": "Preview ombre, balayage, highlights and bold colours on your own photo. Private: your photos stay on your iPhone or iPad. No account needed."
+  },
+  {
+   "app": "6836099515",
+   "name": "PDF Scanner & Editor: Folia",
+   "replace": {
+    "APP_IPAD_PRO_3GEN_129": [
+     {
+      "old": "f6cfc6b021f74694d2e7cdf2ac6d5470",
+      "new": "5d3bdadb7c1d3e4a61bfca0e66029e69",
+      "repo": "folia-ios",
+      "path": "design/store/ipad13/06-tools.png",
+      "file": "ipad-06-tools.png"
+     }
+    ],
+    "APP_IPHONE_67": [
+     {
+      "old": "e208781d3673c8e4e2ddf2f8a5e7bf67",
+      "new": "16cde6364c749dba31614e9be1a13fe7",
+      "repo": "folia-ios",
+      "path": "design/store/6.9/06-tools.png",
+      "file": "06-tools.png"
+     }
+    ]
+   },
+   "delete": {},
+   "text": {},
+   "promo": "Scan paper, sign, merge and compress PDFs. Private and made for iPhone and iPad."
+  },
+  {
+   "app": "6835751843",
+   "name": "Resume & CV Maker: CareerKit",
+   "replace": {},
+   "delete": {
+    "APP_IPHONE_61": [
+     "e8408b6848f05038336c4d71fc040dbd"
+    ],
+    "APP_IPAD_PRO_3GEN_129": [
+     "98761244fcbd3773cdc49c1f5e44a5d1"
+    ]
+   },
+   "text": {},
+   "promo": "Pick from 30 templates, import your old resume, match it to a job ad, then export to PDF or Word. Works offline, and your documents stay on your device."
+  },
+  {
+   "app": "6836010352",
+   "name": "Photo Editor & Collage: Aperta",
+   "replace": {},
+   "delete": {},
+   "text": {},
+   "promo": "Edit, collage, resize, compress and convert photos. Private and made for iPhone and iPad."
+  }
+ ]
+}
