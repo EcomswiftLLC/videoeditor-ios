@@ -39,8 +39,8 @@ SLIDES = [
     ("transitions", "Smooth transitions", "Dissolves, slides, wipes, zooms and more between clips."),
     ("captions", "Captions from your speech", "Made on your device, in supported languages."),
     ("audio", "Music, voiceover, beats", "Record a voiceover and cut on the beat markers."),
-    ("export", "Export up to 4K, no watermark", "4K where your device supports it. One short ad per export."),
-    ("home", "Your projects, autosaved", "Free, no account, and your videos stay on your device."),
+    ("export", "Export up to 4K, no watermark", "4K where your device supports it."),
+    ("home", "Your projects, autosaved", "No account, and your videos stay on your device."),
 ]
 
 # Captures whose bottom edge carries pinned controls are shown whole instead of bleeding off the slide.
