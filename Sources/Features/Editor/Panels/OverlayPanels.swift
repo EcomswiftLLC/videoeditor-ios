@@ -197,7 +197,7 @@ struct TextStylePanel: View {
             PanelToggle(title: "Shadow", isOn: Binding(get: { style.shadow }, set: { v in model.editTextStyle("Shadow") { $0.shadow = v } }))
             PanelToggle(title: "Capital letters", isOn: Binding(get: { style.uppercase }, set: { v in model.editTextStyle("Capital letters") { $0.uppercase = v } }))
         }
-        .onChange(of: editing) { _, focused in model.isEditingText = focused }
+        .onChangeCompat(of: editing) { _, focused in model.isEditingText = focused }
         .onDisappear { model.isEditingText = false }
     }
 

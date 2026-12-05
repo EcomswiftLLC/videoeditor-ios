@@ -88,11 +88,11 @@ struct EditorTimeline: View {
                 model.fitZoom(width: geo.size.width)
                 reveal(model.selection, metrics: metrics, available: available, minOffset: minOffset)
             }
-            .onChange(of: playback.duration) { _, _ in model.fitZoom(width: geo.size.width) }
-            .onChange(of: model.selection) { _, sel in
+            .onChangeCompat(of: playback.duration) { _, _ in model.fitZoom(width: geo.size.width) }
+            .onChangeCompat(of: model.selection) { _, sel in
                 reveal(sel, metrics: metrics, available: available, minOffset: minOffset)
             }
-            .onChange(of: geo.size.height) { _, _ in
+            .onChangeCompat(of: geo.size.height) { _, _ in
                 reveal(model.selection, metrics: metrics, available: available, minOffset: minOffset)
             }
         }
@@ -395,7 +395,7 @@ private struct RibbonChrome: ViewModifier {
                 GeometryReader { g in
                     Color.clear
                         .onAppear { globalFrame = g.frame(in: .global) }
-                        .onChange(of: g.frame(in: .global)) { _, f in globalFrame = f }
+                        .onChangeCompat(of: g.frame(in: .global)) { _, f in globalFrame = f }
                 }
             }
             // A selected movable item also takes touches 8 pt past its ends, where its handles reach.

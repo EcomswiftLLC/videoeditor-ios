@@ -43,7 +43,7 @@ struct EditorView: View {
             ExportView(project: model.project, store: model.store, missingMedia: model.playback.missingMedia)
                 .exportSheetSizing()
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase == .background {
                 model.playback.pause()
                 model.library.flushPendingSaves()

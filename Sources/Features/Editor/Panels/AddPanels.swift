@@ -31,7 +31,7 @@ struct AddMediaPanel: View {
             }
             .buttonStyle(.mtSecondaryWide)
         }
-        .onChange(of: items) { _, picked in
+        .onChangeCompat(of: items) { _, picked in
             guard !picked.isEmpty else { return }
             model.importPicker(picked, to: target)
             items = []

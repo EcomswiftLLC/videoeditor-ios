@@ -59,7 +59,7 @@ struct NewProjectSheet: View {
         .interactiveDismissDisabled(importing)
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .onChange(of: items) { _, picked in
+        .onChangeCompat(of: items) { _, picked in
             guard !picked.isEmpty else { return }
             run { project in await MediaImporter.importPickerItems(picked, into: project.id, store: library.store) }
             items = []

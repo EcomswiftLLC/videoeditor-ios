@@ -52,7 +52,7 @@ struct PreviewStage: View {
             }
             .clipped()
         }
-        .onChange(of: playback.duration) { _, duration in
+        .onChangeCompat(of: playback.duration) { _, duration in
             guard !model.didInitialSeek, duration > 0 else { return }
             model.didInitialSeek = true
             if model.initialTime > 0 { playback.seek(to: min(model.initialTime, duration), precise: true) }

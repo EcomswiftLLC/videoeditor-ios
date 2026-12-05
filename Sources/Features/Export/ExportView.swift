@@ -56,7 +56,7 @@ struct ExportView: View {
         .preferredColorScheme(.dark)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .task { await loadPoster() }
-        .onChange(of: exporter.phase) { _, phase in handle(phase) }
+        .onChangeCompat(of: exporter.phase) { _, phase in handle(phase) }
         .onDisappear {
             if exporter.isRunning { exporter.cancel() }
             stopKeepingAwake()
