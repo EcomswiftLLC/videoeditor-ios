@@ -317,7 +317,7 @@ struct ExportView: View {
             if saveState == .saving {
                 ProgressView().tint(MT.Palette.onIris)
             } else {
-                Label(saveState == .saved ? "Save again" : "Save to Photos", systemImage: "photo.badge.arrow.down")
+                Label(saveState == .saved ? "Save again" : "Save to Photos", systemImage: symbolCompat("photo.badge.arrow.down", else: "square.and.arrow.down"))
             }
         }
         .buttonStyle(.mtPrimaryWide)

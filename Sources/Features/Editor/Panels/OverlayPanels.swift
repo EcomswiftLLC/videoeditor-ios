@@ -136,7 +136,7 @@ struct BeatsPanel: View {
                           ? "Beat markers show on the timeline in champagne. Trims and moves snap to them."
                           : "\(a.timelineBeats.count) beat markers on this clip. Trims and moves snap to them.")
                 PanelActionButton(title: "Add a beat at the playhead", symbol: "plus.circle") { model.addBeatAtPlayhead() }
-                PanelActionButton(title: "Detect beats", symbol: "waveform.badge.magnifyingglass") { model.detectBeats() }
+                PanelActionButton(title: "Detect beats", symbol: symbolCompat("waveform.badge.magnifyingglass", else: "waveform.and.magnifyingglass")) { model.detectBeats() }
                 PanelActionButton(title: "Clear beats", symbol: "trash", role: .destructive, enabled: !a.beats.isEmpty) {
                     model.editAudio("Clear beats") { $0.beats = [] }
                 }
