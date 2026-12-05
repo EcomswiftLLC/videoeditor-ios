@@ -11,70 +11,80 @@
       "new": "f5056c7fab8ef6796fbfafc895848227",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/01-setup-mp4.png",
-      "file": "01-setup-mp4.png"
+      "file": "01-setup-mp4.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "bb15637267c680ddbab5d2475bb65400",
       "new": "2e9dfea714fae151abe8a6371fc13557",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/02-formats-grid.png",
-      "file": "02-formats-grid.png"
+      "file": "02-formats-grid.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "26194a20fefd8fefe423f9f88221949f",
       "new": "ccac19f64d5c85f110e455529608ec6a",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/03-audio-extract.png",
-      "file": "03-audio-extract.png"
+      "file": "03-audio-extract.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "177bc73561cedf5cfedede478d5f08eb",
       "new": "a422567cf088b514dea1ab7fbde7a19b",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/04-gif-maker.png",
-      "file": "04-gif-maker.png"
+      "file": "04-gif-maker.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "3725c76c03ef923fd132f983df509c3c",
       "new": "ae288a61a1eb7d2e4c50ebdf6f0d40d8",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/05-queue.png",
-      "file": "05-queue.png"
+      "file": "05-queue.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "28e9e13b74139fd08488310ddaf88546",
       "new": "9825886304f67f6944c2ab6d5b9af4f8",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/06-presets.png",
-      "file": "06-presets.png"
+      "file": "06-presets.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "1506a336a1b47180ba19c309d7012326",
       "new": "6888df2ad26521dca4f629a6cb224dcb",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/07-advanced.png",
-      "file": "07-advanced.png"
+      "file": "07-advanced.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "189641acccf398fc7c95120a16e016d0",
       "new": "c2454c2152dc6198733a22219c73da4f",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/08-result.png",
-      "file": "08-result.png"
+      "file": "08-result.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "e1b6cfa6af9ea4814449cb6cb3c8ca6a",
       "new": "87cdc10b2dac17e2e272fc643eb552c2",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/09-formats-guide.png",
-      "file": "09-formats-guide.png"
+      "file": "09-formats-guide.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "722c537a2f9d10fdc5bc567a1c5c358b",
       "new": "2edb763fbacf4c7024bf35cc58dd123e",
       "repo": "videoconverter-ios",
       "path": "design/store/ipad13/10-home-filled.png",
-      "file": "10-home-filled.png"
+      "file": "10-home-filled.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      }
     ],
     "APP_IPHONE_67": [
@@ -83,70 +93,80 @@
       "new": "c2f087db3cb68a91572cee603e49c6df",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/01-setup-mp4.png",
-      "file": "01-setup-mp4.png"
+      "file": "01-setup-mp4.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "02a6472ef2ef7588699dc26c354ebda1",
       "new": "e331fbf3d200b0f12021c0f8525a4ae0",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/02-formats-grid.png",
-      "file": "02-formats-grid.png"
+      "file": "02-formats-grid.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "373a1675a0ab9f74e21459bb71a9d623",
       "new": "fb8371ee115c874a4559c99b28ba5221",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/03-audio-extract.png",
-      "file": "03-audio-extract.png"
+      "file": "03-audio-extract.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "971f101619642bba9ef62eacf6320871",
       "new": "cfc7dc792a928916ae108daac1d6ab2f",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/04-gif-maker.png",
-      "file": "04-gif-maker.png"
+      "file": "04-gif-maker.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "41579f5383c5b639ca027739e3858012",
       "new": "a737aabbd7fcd4e4004e54d18c73ac47",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/05-queue.png",
-      "file": "05-queue.png"
+      "file": "05-queue.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "655d81d88f4ea340aaca2965b2e16fea",
       "new": "efe3126ebea384440d47d0b842bf6ccf",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/06-presets.png",
-      "file": "06-presets.png"
+      "file": "06-presets.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "9ebb68e48cb24730f3e619fe006fe2c2",
       "new": "9b2db1cfa94cc6c66d282ec7f9dcf59a",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/07-advanced.png",
-      "file": "07-advanced.png"
+      "file": "07-advanced.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "8054b7652303a086f172a8bd1c8012b6",
       "new": "28dfddf6f5d1ae568d8ffe8387a4f208",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/08-result.png",
-      "file": "08-result.png"
+      "file": "08-result.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "67b54798496c30cd2d4d4fd05782a77c",
       "new": "bc4821b418a63d97c1a0b68642922d86",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/09-formats-guide.png",
-      "file": "09-formats-guide.png"
+      "file": "09-formats-guide.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      },
      {
       "old": "5b40c191c4a5e6defd6ea9e843116b8e",
       "new": "fba32e6ffcbc04d41a1d921d39128f19",
       "repo": "videoconverter-ios",
       "path": "design/store/iphone69/10-home-filled.png",
-      "file": "10-home-filled.png"
+      "file": "10-home-filled.png",
+      "ref": "17c536658e4a82fe9c753c187a99d4fa62958ed7"
      }
     ]
    },
