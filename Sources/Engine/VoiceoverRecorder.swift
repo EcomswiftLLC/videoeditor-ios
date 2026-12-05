@@ -17,16 +17,30 @@ final class VoiceoverRecorder: ObservableObject {
 
     init() {}
 
-    /// Asks for the microphone (iOS 17 API). True when allowed.
+    /// Asks for the microphone. True when allowed.
     static func requestPermission() async -> Bool {
-        switch AVAudioApplication.shared.recordPermission {
+        if #available(iOS 17.0, *) {
+            switch AVAudioApplication.shared.recordPermission {
+            case .granted: return true
+            case .denied: return false
+            default: return await AVAudioApplication.requestRecordPermission()
+            }
+        }
+        let session = AVAudioSession.sharedInstance()
+        switch session.recordPermission {
         case .granted: return true
         case .denied: return false
-        default: return await AVAudioApplication.requestRecordPermission()
+        default:
+            return await withCheckedContinuation { continuation in
+                session.requestRecordPermission { continuation.resume(returning: $0) }
+            }
         }
     }
 
-    static var permissionDenied: Bool { AVAudioApplication.shared.recordPermission == .denied }
+    static var permissionDenied: Bool {
+        if #available(iOS 17.0, *) { return AVAudioApplication.shared.recordPermission == .denied }
+        return AVAudioSession.sharedInstance().recordPermission == .denied
+    }
 
     /// Starts recording into `projectID`'s media folder.
     func start(projectID: UUID, store: ProjectStore) async throws {

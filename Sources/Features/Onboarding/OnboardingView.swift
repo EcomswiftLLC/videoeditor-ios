@@ -44,7 +44,7 @@ struct OnboardingView: View {
                     }
                 }
             }
-            .scrollBounceBehavior(.basedOnSize)
+            .scrollBounceBasedOnSizeCompat()
         }
         .mtScreen()
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)

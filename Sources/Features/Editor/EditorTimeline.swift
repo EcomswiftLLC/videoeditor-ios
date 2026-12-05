@@ -171,10 +171,10 @@ struct EditorTimeline: View {
     private var lastFrameTime: Double { max(0, playback.duration - 1.0 / 30.0) }
 
     private var zoomGesture: some Gesture {
-        MagnifyGesture()
+        MagnificationGesture()
             .onChanged { v in
                 if zoomStart == nil { zoomStart = model.pointsPerSecond }
-                model.setZoom((zoomStart ?? 60) * v.magnification)
+                model.setZoom((zoomStart ?? 60) * v)
             }
             .onEnded { _ in zoomStart = nil }
     }

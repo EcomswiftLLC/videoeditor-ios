@@ -124,11 +124,11 @@ struct PreviewStage: View {
     }
 
     private func pinchGesture() -> some Gesture {
-        MagnifyGesture()
+        MagnificationGesture()
             .onChanged { v in
                 pinching = true
                 begin()
-                magnification = v.magnification
+                magnification = v
                 apply(rect: currentRect)
             }
             .onEnded { _ in
@@ -138,11 +138,11 @@ struct PreviewStage: View {
     }
 
     private func rotateGesture() -> some Gesture {
-        RotateGesture()
+        RotationGesture()
             .onChanged { v in
                 rotating = true
                 begin()
-                rotation = v.rotation
+                rotation = v
                 apply(rect: currentRect)
             }
             .onEnded { _ in
