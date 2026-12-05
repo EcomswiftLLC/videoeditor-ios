@@ -1,260 +1,160 @@
 {
  "apps": [
   {
-   "app": "6836742081",
-   "name": "Video Compressor: Shrinkly",
+   "app": "6836751803",
+   "name": "Video Converter MP4 MKV: Fluxa",
+   "build": "4",
    "replace": {
-    "APP_IPHONE_67": [
-     {
-      "old": "77f562abb0ced16685aec2c3c00f8a0d",
-      "new": "54679bccb29da1d483fb22922a032918",
-      "repo": "videocompressor-ios",
-      "path": "design/store/6.9/01-home-filled.png",
-      "file": "01-home-filled.png"
-     },
-     {
-      "old": "1094521479865c8f0e0589806de89129",
-      "new": "ff409220143b1da02588586cbbe93158",
-      "repo": "videocompressor-ios",
-      "path": "design/store/6.9/06-result.png",
-      "file": "06-result.png"
-     },
-     {
-      "old": "2323f024ae25b021f9e7277ccc081c23",
-      "new": "79786fa976143ebbe19a0621569e6ffa",
-      "repo": "videocompressor-ios",
-      "path": "design/store/6.9/10-settings.png",
-      "file": "10-settings.png"
-     }
-    ],
     "APP_IPAD_PRO_3GEN_129": [
      {
-      "old": "36ba9f5767d29a0616f69ab31f8d7599",
-      "new": "dc60b5bc90ae968fa7958316861fdb39",
-      "repo": "videocompressor-ios",
-      "path": "design/store/ipad13/01-home-filled.png",
-      "file": "01-home-filled.png"
+      "old": "ab431796ff42f300554250ad60445e09",
+      "new": "f5056c7fab8ef6796fbfafc895848227",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/01-setup-mp4.png",
+      "file": "01-setup-mp4.png"
      },
      {
-      "old": "41936e56a219152fb0b0883cb55b7dec",
-      "new": "650853b5570e27e599bbf904c87e0f6f",
-      "repo": "videocompressor-ios",
-      "path": "design/store/ipad13/06-result.png",
-      "file": "06-result.png"
+      "old": "bb15637267c680ddbab5d2475bb65400",
+      "new": "2e9dfea714fae151abe8a6371fc13557",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/02-formats-grid.png",
+      "file": "02-formats-grid.png"
      },
      {
-      "old": "c415995158c0843462e02cedf85daa38",
-      "new": "55a81305d2d604329abf14f57662e778",
-      "repo": "videocompressor-ios",
-      "path": "design/store/ipad13/08-batch.png",
-      "file": "08-batch.png"
+      "old": "26194a20fefd8fefe423f9f88221949f",
+      "new": "ccac19f64d5c85f110e455529608ec6a",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/03-audio-extract.png",
+      "file": "03-audio-extract.png"
      },
      {
-      "old": "80720d33bd199638d42442af3be3c517",
-      "new": "f0d33cfbb46c5be05fc08d01d3315274",
-      "repo": "videocompressor-ios",
-      "path": "design/store/ipad13/10-settings.png",
-      "file": "10-settings.png"
+      "old": "177bc73561cedf5cfedede478d5f08eb",
+      "new": "a422567cf088b514dea1ab7fbde7a19b",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/04-gif-maker.png",
+      "file": "04-gif-maker.png"
+     },
+     {
+      "old": "3725c76c03ef923fd132f983df509c3c",
+      "new": "ae288a61a1eb7d2e4c50ebdf6f0d40d8",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/05-queue.png",
+      "file": "05-queue.png"
+     },
+     {
+      "old": "28e9e13b74139fd08488310ddaf88546",
+      "new": "9825886304f67f6944c2ab6d5b9af4f8",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/06-presets.png",
+      "file": "06-presets.png"
+     },
+     {
+      "old": "1506a336a1b47180ba19c309d7012326",
+      "new": "6888df2ad26521dca4f629a6cb224dcb",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/07-advanced.png",
+      "file": "07-advanced.png"
+     },
+     {
+      "old": "189641acccf398fc7c95120a16e016d0",
+      "new": "c2454c2152dc6198733a22219c73da4f",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/08-result.png",
+      "file": "08-result.png"
+     },
+     {
+      "old": "e1b6cfa6af9ea4814449cb6cb3c8ca6a",
+      "new": "87cdc10b2dac17e2e272fc643eb552c2",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/09-formats-guide.png",
+      "file": "09-formats-guide.png"
+     },
+     {
+      "old": "722c537a2f9d10fdc5bc567a1c5c358b",
+      "new": "2edb763fbacf4c7024bf35cc58dd123e",
+      "repo": "videoconverter-ios",
+      "path": "design/store/ipad13/10-home-filled.png",
+      "file": "10-home-filled.png"
+     }
+    ],
+    "APP_IPHONE_67": [
+     {
+      "old": "48b01fd98a7fc63d5dd441bce0063f99",
+      "new": "c2f087db3cb68a91572cee603e49c6df",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/01-setup-mp4.png",
+      "file": "01-setup-mp4.png"
+     },
+     {
+      "old": "02a6472ef2ef7588699dc26c354ebda1",
+      "new": "e331fbf3d200b0f12021c0f8525a4ae0",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/02-formats-grid.png",
+      "file": "02-formats-grid.png"
+     },
+     {
+      "old": "373a1675a0ab9f74e21459bb71a9d623",
+      "new": "fb8371ee115c874a4559c99b28ba5221",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/03-audio-extract.png",
+      "file": "03-audio-extract.png"
+     },
+     {
+      "old": "971f101619642bba9ef62eacf6320871",
+      "new": "cfc7dc792a928916ae108daac1d6ab2f",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/04-gif-maker.png",
+      "file": "04-gif-maker.png"
+     },
+     {
+      "old": "41579f5383c5b639ca027739e3858012",
+      "new": "a737aabbd7fcd4e4004e54d18c73ac47",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/05-queue.png",
+      "file": "05-queue.png"
+     },
+     {
+      "old": "655d81d88f4ea340aaca2965b2e16fea",
+      "new": "efe3126ebea384440d47d0b842bf6ccf",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/06-presets.png",
+      "file": "06-presets.png"
+     },
+     {
+      "old": "9ebb68e48cb24730f3e619fe006fe2c2",
+      "new": "9b2db1cfa94cc6c66d282ec7f9dcf59a",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/07-advanced.png",
+      "file": "07-advanced.png"
+     },
+     {
+      "old": "8054b7652303a086f172a8bd1c8012b6",
+      "new": "28dfddf6f5d1ae568d8ffe8387a4f208",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/08-result.png",
+      "file": "08-result.png"
+     },
+     {
+      "old": "67b54798496c30cd2d4d4fd05782a77c",
+      "new": "bc4821b418a63d97c1a0b68642922d86",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/09-formats-guide.png",
+      "file": "09-formats-guide.png"
+     },
+     {
+      "old": "5b40c191c4a5e6defd6ea9e843116b8e",
+      "new": "fba32e6ffcbc04d41a1d921d39128f19",
+      "repo": "videoconverter-ios",
+      "path": "design/store/iphone69/10-home-filled.png",
+      "file": "10-home-filled.png"
      }
     ]
    },
    "delete": {},
-   "text": {},
-   "promo": "Pick a size in MB or a preset, shrink a whole batch, and compare before and after. Private and made on your iPhone and iPad."
-  },
-  {
-   "app": "6840748277",
-   "name": "Video Editor & Maker: Montara",
-   "replace": {
-    "APP_IPAD_PRO_3GEN_129": [
-     {
-      "old": "aa09252ca4f61b333021337329313438",
-      "new": "77aa8736a3702e7682010b931d53aebe",
-      "repo": "videoeditor-ios",
-      "path": "design/store/ipad13/09-export.png",
-      "file": "09-export.png"
-     },
-     {
-      "old": "682d596dabfbaac75f6b04dfe0551826",
-      "new": "e406dce5c497cc08290776f8b7f7b6d3",
-      "repo": "videoeditor-ios",
-      "path": "design/store/ipad13/10-home.png",
-      "file": "10-home.png"
-     }
-    ],
-    "APP_IPHONE_67": [
-     {
-      "old": "c9a24fdab1a9769ec891ce728761455c",
-      "new": "5ca45cc796c2f933f1938ec04a2e68de",
-      "repo": "videoeditor-ios",
-      "path": "design/store/iphone69/09-export.png",
-      "file": "09-export.png"
-     },
-     {
-      "old": "7e01cc37619ce0aa7e7609c737b53c66",
-      "new": "e9f93bf87cd69b3b028dea4a063c9d25",
-      "repo": "videoeditor-ios",
-      "path": "design/store/iphone69/10-home.png",
-      "file": "10-home.png"
-     }
-    ]
-   },
-   "delete": {},
-   "text": {}
-  },
-  {
-   "app": "6840665113",
-   "name": "RAW Photo Editor: Kelvara",
-   "replace": {
-    "APP_IPHONE_67": [
-     {
-      "old": "e258af1c697036f34a269a878bb28acb",
-      "new": "f5e4e93a0066ba9191d10590b5a2777c",
-      "repo": "kelvara-ios",
-      "path": "design/store/6.9/10-export.png",
-      "file": "10-export.png"
-     }
-    ],
-    "APP_IPAD_PRO_3GEN_129": [
-     {
-      "old": "26fb3c2688fc2230b5de91390fc48642",
-      "new": "1910aac3e3ebdfebec44a74b69639f90",
-      "repo": "kelvara-ios",
-      "path": "design/store/ipad13/10-export.png",
-      "file": "10-export.png"
-     }
-    ]
-   },
-   "delete": {},
-   "text": {},
-   "promo": "Develop RAW, ProRAW and DNG photos on iPhone and iPad. Curves, color grading, masks and LUTs, all edited on your device. No account."
-  },
-  {
-   "app": "6839258428",
-   "name": "Photo Enhancer HD: Clarivo",
-   "replace": {
-    "APP_IPHONE_67": [
-     {
-      "old": "5412cb8f136d0b965e446d8241a8b829",
-      "new": "6cd84c6de7374b51eea2def8d79ac186",
-      "repo": "photoenhancer-ios",
-      "path": "design/store/iphone69/07-batch.png",
-      "file": "07-batch.png"
-     }
-    ],
-    "APP_IPAD_PRO_3GEN_129": [
-     {
-      "old": "9664f8366f0c031676d7ddf0b8fe918c",
-      "new": "bbc94cebb8160e91284cf48b87d4328d",
-      "repo": "photoenhancer-ios",
-      "path": "design/store/ipad13/07-batch.png",
-      "file": "07-batch.png"
-     }
-    ]
-   },
-   "delete": {
-    "APP_IPHONE_67": [
-     "6768d99670acac4aac36a7b0a6898a52"
-    ],
-    "APP_IPAD_PRO_3GEN_129": [
-     "ff6802be2eb80300fab8122ba0ac137b"
-    ]
-   },
+   "promo": "MKV, AVI, WebM, MOV and more to MP4, or audio to MP3, in a few taps. No account, and every file stays on your iPhone or iPad.",
    "text": {
-    "keywords": "ai,quality,restore,old,colorize,blurry,fix,resolution,clear,denoise,4k,face,clarity,picture"
-   },
-   "promo": "Make photos sharper, cleaner and larger in a few taps. AI upscale up to 8x, unblur, colorize and restore, all on your device."
-  },
-  {
-   "app": "6839164457",
-   "name": "Hair Color Changer: Lustra",
-   "replace": {
-    "APP_IPAD_PRO_3GEN_129": [
-     {
-      "old": "2fd80fb1945c00201b0165f033c10836",
-      "new": "37cd3b3570ea9e260100b7386c258d57",
-      "repo": "hairtryon-ios",
-      "path": "design/store/ipad13/01-home-filled.png",
-      "file": "01-home-filled.png"
-     },
-     {
-      "old": "ef8c952fa0d6e5a741ea337bf642f643",
-      "new": "e97745d10f94f0a2945503228668e98a",
-      "repo": "hairtryon-ios",
-      "path": "design/store/ipad13/10-export.png",
-      "file": "10-export.png"
-     }
-    ],
-    "APP_IPHONE_67": [
-     {
-      "old": "dd9e02780323f282c2e8c3559dc83cac",
-      "new": "618cfe11ae9598c4d988e13d6bbc3c4c",
-      "repo": "hairtryon-ios",
-      "path": "design/store/6.9/01-home-filled.png",
-      "file": "01-home-filled.png"
-     },
-     {
-      "old": "983f43391ae4f6e18ca3298345cb866f",
-      "new": "3c8489c958b61631376855c0c0492d38",
-      "repo": "hairtryon-ios",
-      "path": "design/store/6.9/10-export.png",
-      "file": "10-export.png"
-     }
-    ]
-   },
-   "delete": {},
-   "text": {},
-   "promo": "Preview ombre, balayage, highlights and bold colours on your own photo. Private: your photos stay on your iPhone or iPad. No account needed."
-  },
-  {
-   "app": "6836099515",
-   "name": "PDF Scanner & Editor: Folia",
-   "replace": {
-    "APP_IPAD_PRO_3GEN_129": [
-     {
-      "old": "f6cfc6b021f74694d2e7cdf2ac6d5470",
-      "new": "5d3bdadb7c1d3e4a61bfca0e66029e69",
-      "repo": "folia-ios",
-      "path": "design/store/ipad13/06-tools.png",
-      "file": "ipad-06-tools.png"
-     }
-    ],
-    "APP_IPHONE_67": [
-     {
-      "old": "e208781d3673c8e4e2ddf2f8a5e7bf67",
-      "new": "16cde6364c749dba31614e9be1a13fe7",
-      "repo": "folia-ios",
-      "path": "design/store/6.9/06-tools.png",
-      "file": "06-tools.png"
-     }
-    ]
-   },
-   "delete": {},
-   "text": {},
-   "promo": "Scan paper, sign, merge and compress PDFs. Private and made for iPhone and iPad."
-  },
-  {
-   "app": "6835751843",
-   "name": "Resume & CV Maker: CareerKit",
-   "replace": {},
-   "delete": {
-    "APP_IPHONE_61": [
-     "e8408b6848f05038336c4d71fc040dbd"
-    ],
-    "APP_IPAD_PRO_3GEN_129": [
-     "98761244fcbd3773cdc49c1f5e44a5d1"
-    ]
-   },
-   "text": {},
-   "promo": "Pick from 30 templates, import your old resume, match it to a job ad, then export to PDF or Word. Works offline, and your documents stay on your device."
-  },
-  {
-   "app": "6836010352",
-   "name": "Photo Editor & Collage: Aperta",
-   "replace": {},
-   "delete": {},
-   "text": {},
-   "promo": "Edit, collage, resize, compress and convert photos. Private and made for iPhone and iPad."
+    "description": "Convert any video or audio file into the format you need, right on your iPhone or iPad. Fluxa opens MKV, AVI, WebM, WMV, FLV, MOV and dozens more, and saves them as MP4, MOV, MKV, WebM, AVI, MP3, GIF and other formats. It is free, there is no account, and your files never leave your device.\n\nPICK A FORMAT, TAP CONVERT\n- Choose a video from Photos or Files, or drag it in on iPad\n- Pick the target from a clear grid grouped into Video, Audio and Animated image, or start from a preset\n- When the codecs already fit the new format, Fluxa just re-wraps the file: done in seconds, with no loss in quality\n- Your original file is never changed\n\nPRESETS FOR EVERY DEVICE\nUniversal MP4, iPhone and iPad, Compact MP4, Web (WebM), WMV for older PCs, Old TV and DVD player (MPG), Editing (ProRes MOV), GIF, Audio only, and Fix a video that will not play (re-made as H.264 and AAC in MP4).\n\nFULL CONTROL WHEN YOU WANT IT\n- Video codec: H.264 and HEVC with hardware encoding, VP9, VP8, MPEG-4, MPEG-2, WMV, Motion JPEG, ProRes and Theora, depending on the format\n- Resolution from 4K down to 360p or a custom size, frame rate, quality or bitrate\n- Audio codec, bitrate and sample rate\n- Trim, rotate and flip, keep or remove metadata, and convert HDR to standard colour\n\nEXTRACT AUDIO\nSave the sound of any video as MP3, M4A, WAV, FLAC, OGG, Opus, AIFF or AC3. Audio files can be converted between these formats too.\n\nGIFS AND ANIMATED IMAGES\nTurn a clip into a GIF with an optimised colour palette, or into animated WebP or APNG.\n\nBATCH CONVERT\nAdd several files to the queue and convert them in one go, with progress for each file.\n\nWHAT IT READS\nVideo: MP4, MOV, M4V, 3GP, 3G2, MKV, WebM, AVI (DivX and XviD), WMV, ASF, FLV, F4V, MPG, MPEG, VOB, TS, M2TS, MTS, MXF, OGV, RM, RMVB, DV, MJPEG, plus AV1, VP8 and VP9 video, GIF, animated WebP and APNG.\nAudio: MP3, AAC, M4A, WAV, AIFF, CAF, FLAC, OGG, Opus, WMA, AMR, AC3 and EAC3.\n\nWHAT IT WRITES\nVideo: MP4, MOV, M4V, 3GP, MKV, WebM, AVI, FLV, WMV, MPG, MPEG-TS and OGV.\nAudio: M4A, MP3, WAV, AIFF, CAF, FLAC, OGG, Opus and AC3.\nAnimated image: GIF, animated WebP and APNG.\n\nHONEST LIMITS\nFluxa cannot convert DRM-protected files, such as films bought or rented from a store or downloaded from a streaming service, or encrypted files. Some very old or rare codecs may not open. HEVC hardware encoding needs a device that supports it. Fluxa tells you clearly when a file cannot be converted, and why.\n\nPRIVATE BY DESIGN\nEvery file is converted on your device with Apple's media frameworks and the open-source FFmpeg libraries. Nothing is uploaded, there is no account, and we run no analytics of our own.\n\nFREE, WITH ADS\nFluxa is free, with no subscription, no in-app purchase and no watermark. Ads from Google AdMob pay for it: a banner on the Home screen and, before you save or share, one short video that you choose to watch. One watched ad covers the whole export, even a batch, and further exports for 2 minutes. If no ad is available, your export goes ahead anyway. If you allow tracking when iOS asks, ads may use your advertising identifier. The app works the same either way.\n\nQuestions or ideas? Write to support@ecomswiftllc.com."
+   }
   }
  ]
 }
