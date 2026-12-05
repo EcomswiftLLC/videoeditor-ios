@@ -642,6 +642,8 @@ final class QAFeatureTests: XCTestCase {
     // MARK: Export matrix
 
     func testExportMatrixEveryResolutionFrameRateAndCodec() async throws {
+        // Every size, frame rate and codec: the iOS 16 simulator's software HEVC needs well over ten minutes for these.
+        executionTimeAllowance = 30 * 60
         var (p, store, a) = try await Self.project(["uhd60_portrait.mov", "music.m4a"])
         p.mainTrack = [Self.clip(p, a[0], seconds: 2)]
         _ = p.updateMain(p.mainTrack[0].id) { $0.audio.muted = true }
@@ -727,14 +729,23 @@ final class QAFeatureTests: XCTestCase {
         // The autosave is coalesced (0.8 s) and written off the main thread, so wait for the file itself, read by a
         // fresh library as a relaunch would.
         let fresh = { try? ProjectLibrary(store: qa.library.store).load(m.project.id) }
-        try await QAWait.until(timeout: 30, "autosave on disk") {
-            guard let p = fresh() else { return false }
-            return p.mainTrack == m.project.mainTrack && p.overlays == m.project.overlays && p.canvas == m.project.canvas
+        var difference: String? = "no project file yet"
+        do {
+            try await QAWait.until(timeout: 30, "autosave on disk") {
+                guard let p = fresh() else { return false }
+                difference = jsonRoundTripDifference(p.mainTrack, m.project.mainTrack).map { "mainTrack" + $0 }
+                    ?? jsonRoundTripDifference(p.overlays, m.project.overlays).map { "overlays" + $0 }
+                    ?? jsonRoundTripDifference(p.canvas, m.project.canvas).map { "canvas" + $0 }
+                return difference == nil
+            }
+        } catch {
+            XCTFail("The saved project still differs at \(difference ?? "nothing")")
+            throw error
         }
         let reopened = try ProjectLibrary(store: qa.library.store).load(m.project.id)
-        XCTAssertEqual(reopened.mainTrack, m.project.mainTrack)
-        XCTAssertEqual(reopened.overlays, m.project.overlays)
-        XCTAssertEqual(reopened.canvas, m.project.canvas)
+        XCTAssertNil(jsonRoundTripDifference(reopened.mainTrack, m.project.mainTrack))
+        XCTAssertNil(jsonRoundTripDifference(reopened.overlays, m.project.overlays))
+        XCTAssertNil(jsonRoundTripDifference(reopened.canvas, m.project.canvas))
         XCTAssertEqual(reopened.media.count, m.project.media.count)
         for asset in reopened.media {
             XCTAssertTrue(FileManager.default.fileExists(atPath: qa.library.store.mediaURL(for: asset, in: reopened.id).path), "media \(asset.displayName) kept")
