@@ -29,7 +29,11 @@ struct OnboardingView: View {
                     if wide {
                         HStack(alignment: .center, spacing: MT.Space.xxl) {
                             hero.frame(maxWidth: .infinity).frame(height: min(max(geo.size.height - 120, 220), 480))
-                            copy.frame(maxWidth: 460)
+                            VStack(spacing: 0) {
+                                copy
+                                startButton
+                            }
+                            .frame(maxWidth: 460)
                         }
                         .padding(.horizontal, MT.Space.xl)
                         .frame(minHeight: geo.size.height)
@@ -39,12 +43,22 @@ struct OnboardingView: View {
                             copy
                         }
                         .padding(.horizontal, 20)
-                        .frame(minHeight: geo.size.height)
+                        .padding(.bottom, MT.Space.m)
+                        .frame(minHeight: max(geo.size.height - 92, 0))
                         .readableWidth(MT.Layout.narrow)
                     }
                 }
             }
             .scrollBounceBasedOnSizeCompat()
+            // Pinned below the scrolling copy, so it is on screen on small phones without scrolling.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !wide {
+                    startButton
+                        .padding(.horizontal, 20)
+                        .readableWidth(MT.Layout.narrow)
+                        .background(MT.Palette.ink)
+                }
+            }
         }
         .mtScreen()
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
@@ -86,15 +100,18 @@ struct OnboardingView: View {
                 }
             }
             .padding(.top, MT.Space.l)
-            Button {
-                let change = { appState.hasOnboarded = true }
-                if reduceMotion { change() } else { withAnimation(.easeInOut(duration: 0.25), change) }
-            } label: {
-                Text("Get started")
-            }
-            .buttonStyle(.mtPrimaryWide)
-            .padding(.vertical, MT.Space.l)
         }
+    }
+
+    private var startButton: some View {
+        Button {
+            let change = { appState.hasOnboarded = true }
+            if reduceMotion { change() } else { withAnimation(.easeInOut(duration: 0.25), change) }
+        } label: {
+            Text("Get started")
+        }
+        .buttonStyle(.mtPrimaryWide)
+        .padding(.vertical, MT.Space.m)
     }
 
     private func line(_ point: Point) -> some View {

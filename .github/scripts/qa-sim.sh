@@ -5,14 +5,15 @@
 set -uo pipefail
 KIND="$1"; FIX="$2"; BUNDLE="$3"
 
-RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
+RUNTIME=${QA_RUNTIME:-$(xcrun simctl list runtimes -j | python3 -c '
 import json,sys
 rs=[r for r in json.load(sys.stdin)["runtimes"] if r.get("platform")=="iOS" and r.get("isAvailable")]
 rs.sort(key=lambda r: [int(x) for x in r["version"].split(".")])
-print(rs[-1]["identifier"] if rs else "")')
+print(rs[-1]["identifier"] if rs else "")')}
 echo "Runtime: $RUNTIME" >&2
 
 case "$KIND" in
+  iphone-ios16) PATTERNS=("iPhone 14$") ;;
   iphone-small) PATTERNS=("iPhone SE (3rd generation)" "iPhone 16e" "iPhone 17e" "iPhone 13 mini" "iPhone 16$" "iPhone 17$") ;;
   iphone-max)   PATTERNS=("iPhone 17 Pro Max" "iPhone 16 Pro Max" "iPhone 16 Plus" "iPhone Air") ;;
   ipad-mini)    PATTERNS=("iPad mini (A17 Pro)" "iPad mini" ) ;;
