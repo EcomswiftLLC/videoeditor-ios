@@ -22,7 +22,7 @@ Source of truth: `docs/store/listing/*.txt`. Edit those files, then refresh this
 | Marketing URL | https://ecomswiftllc.github.io/montara/ | |
 | Privacy Policy URL | https://ecomswiftllc.github.io/montara/privacy/ | |
 | Terms of Use | https://ecomswiftllc.github.io/montara/terms/ (linked at the end of the description; Apple's standard EULA applies) | |
-| Platforms | iPhone and iPad (universal), iOS 17.0 or later | |
+| Platforms | iPhone and iPad (universal), iOS 16.0 or later | |
 | Content rights | Uses third-party content: Pexels sample clips and photos (Pexels License), SIL OFL fonts; music bed is our own | |
 
 Fallback names if Apple says the name is taken (keywords first, brand last, one colon): "Video Maker & Editor: Montara" (29)

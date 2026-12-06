@@ -124,7 +124,7 @@ FAQ = [
     ("Can I use my own music?",
      "<p>Yes, from the Files app (for example m4a, mp3 or wav). Music you add is your responsibility: use tracks you have the rights to. Montara can also detect a song's beats and show them as markers to cut on.</p>"),
     ("Which devices does it run on?",
-     "<p>iPhone and iPad with iOS 17 or iPadOS 17 or later. On iPad and in landscape, the editor shows the preview, an inspector and the full-width timeline side by side.</p>"),
+     "<p>iPhone and iPad with iOS 16 or iPadOS 16 or later. On iPad and in landscape, the editor shows the preview, an inspector and the full-width timeline side by side.</p>"),
     ("When can I download it?",
      "<p>Montara is not on the App Store yet, so there is no download link. This page will link to the App Store once the app is available.</p>"),
 ]
@@ -159,7 +159,7 @@ GROUPS = [
 
 def jsonld():
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": SITE_NAME, "alternateName": "Montara",
-           "url": BASE, "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS 17.0 or later",
+           "url": BASE, "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS 16.0 or later",
            "description": "A free multi-track video editor for iPhone and iPad: timeline, picture in picture, keyframes, titles, looks, transitions, music, voiceover and on-device captions. Export with no watermark.",
            "image": BASE + "assets/icon-512.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "publisher": {"@type": "Organization", "name": "Ecom Swift LLC"}}
