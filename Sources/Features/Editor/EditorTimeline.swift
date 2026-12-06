@@ -82,7 +82,7 @@ struct EditorTimeline: View {
             .contentShape(Rectangle())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("timeline")
-            .gesture(scrubGesture(minOffset: minOffset))
+            .modifier(ScrubPriority(itemSelected: model.selection != nil, scrub: scrubGesture(minOffset: minOffset)))
             .simultaneousGesture(zoomGesture)
             .onAppear {
                 model.fitZoom(width: geo.size.width)
@@ -177,6 +177,20 @@ struct EditorTimeline: View {
                 model.setZoom((zoomStart ?? 60) * v)
             }
             .onEnded { _ in zoomStart = nil }
+    }
+}
+
+/// Decides who gets a sideways drag. A tap on an item tolerates quite some movement, so with the scrub at normal
+/// priority a short drag that started on a clip selected it instead of moving through the video. While nothing is
+/// selected the scrub goes first. With a selection, the selected item's own move and trim drags have to win.
+private struct ScrubPriority<Scrub: Gesture>: ViewModifier {
+    let itemSelected: Bool
+    let scrub: Scrub
+
+    func body(content: Content) -> some View {
+        content
+            .gesture(scrub, including: itemSelected ? .all : .subviews)
+            .highPriorityGesture(scrub, including: itemSelected ? .subviews : .all)
     }
 }
 
