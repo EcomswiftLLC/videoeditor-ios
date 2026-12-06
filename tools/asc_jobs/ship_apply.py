@@ -94,7 +94,7 @@ for name in targets:
     vid, state = v["id"], v["attributes"]["appStoreState"]
     created = False
     print("  version", v["attributes"]["versionString"], state)
-    if state in ("IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PROCESSING_FOR_APP_STORE", "PENDING_APPLE_RELEASE"):
+    if state in ("IN_REVIEW", "PROCESSING_FOR_APP_STORE", "PENDING_APPLE_RELEASE"):
         print("  SKIP: not touching a version in", state)
         continue
     if state == "WAITING_FOR_REVIEW":
@@ -117,7 +117,7 @@ for name in targets:
         if state == "WAITING_FOR_REVIEW":
             print("  STOP: could not take it out of review")
             continue
-    elif state in ("READY_FOR_SALE", "REPLACED_WITH_NEW_VERSION", "REMOVED_FROM_SALE"):
+    elif state in ("READY_FOR_SALE", "REPLACED_WITH_NEW_VERSION", "REMOVED_FROM_SALE", "PENDING_DEVELOPER_RELEASE"):
         nv = NEXT_VERSION.get(name)
         if not nv:
             print("  SKIP: no next version planned")
