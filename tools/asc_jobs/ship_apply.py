@@ -7,6 +7,7 @@ Per app: newest build must be VALID, not expired, uploaded after CUTOFF and have
  - IN_REVIEW and PENDING_DEVELOPER_RELEASE are never touched (reported only).
 """
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 from asc import api, pages
@@ -48,7 +49,7 @@ def newest_build(app):
     print("  newest build", a["version"], a["processingState"], a["uploadedDate"], "minOS", a.get("minOsVersion"))
     if a["processingState"] != "VALID" or a.get("expired"):
         return None, "newest build not ready (" + a["processingState"] + ")"
-    if a["uploadedDate"][:19] < CUTOFF:
+    if datetime.fromisoformat(a["uploadedDate"]).astimezone(timezone.utc).replace(tzinfo=None) < datetime.fromisoformat(CUTOFF):
         return None, "newest build is older than the iOS 16 release run"
     if not str(a.get("minOsVersion", "")).startswith("16"):
         return None, "newest build minOS is not 16"
