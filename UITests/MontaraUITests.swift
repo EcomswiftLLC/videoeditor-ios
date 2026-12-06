@@ -121,6 +121,7 @@ final class FirstRunUITests: XCTestCase {
         screenshot(app, "first-run-editor")
 
         // Play for a moment, then pause with the playhead inside the first clip.
+        let spot = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: play.frame.midX, dy: play.frame.midY))
         play.tap()
         let pause = app.buttons["Pause"]
         XCTAssertTrue(pause.waitForExistence(timeout: 10), "Play did not start playback")
@@ -132,7 +133,8 @@ final class FirstRunUITests: XCTestCase {
         }
         RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         // Playback may already have reached the end on a slow simulator; then it has stopped by itself.
-        if pause.exists { pause.tap() }
+        // Tapped by position: the Pause button turns back into Play the moment playback ends.
+        if pause.exists { spot.tap() }
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 20), "playback did not pause")
 
         // Scrub to a known spot whatever playback left behind (it may have run to the very end, where Split has
@@ -170,6 +172,32 @@ final class FirstRunUITests: XCTestCase {
 
         app.buttons["Close"].tap()
         XCTAssertTrue(newProject.waitForExistence(timeout: 15), "closing the editor did not return to Home")
+    }
+
+    /// A short sideways drag that starts on a clip moves through the video; only a tap selects the clip.
+    func testShortDragOnAClipScrubs() {
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication()
+        app.launchArguments = ["-mtScreen", "editor", "-mtNoAds", "YES"]
+        app.launch()
+        let clip = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clip 1,'")).firstMatch
+        XCTAssertTrue(clip.waitForExistence(timeout: 90), "the editor did not open")
+        let time = app.staticTexts["Time"]
+        XCTAssertTrue(time.waitForExistence(timeout: 10), "the editor has no time readout")
+        RunLoop.current.run(until: Date().addingTimeInterval(5))
+
+        let before = "\(time.value ?? "")"
+        let from = clip.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: min(40, clip.frame.width / 2), dy: clip.frame.height / 2))
+        from.press(forDuration: 0.1, thenDragTo: from.withOffset(CGVector(dx: -30, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.4)
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        XCTAssertNotEqual("\(time.value ?? "")", before, "a short drag on a clip did not move the playhead")
+        XCTAssertFalse(clip.isSelected, "a short drag on a clip selected it")
+
+        clip.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: min(40, clip.frame.width / 2), dy: clip.frame.height / 2)).tap()
+        expectation(for: NSPredicate(format: "isSelected == true"), evaluatedWith: clip)
+        waitForExpectations(timeout: 10)
     }
 
     /// The editor never contains an ad.

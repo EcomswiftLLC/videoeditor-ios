@@ -37,6 +37,7 @@ jobs:
           xcrun simctl bootstatus "$PHONE" -b
           APP=$(find build/dd/Build/Products -maxdepth 2 -name "Montara.app" | head -1)
           xcrun simctl install "$PHONE" "$APP"
+          xcrun simctl privacy "$PHONE" grant microphone com.ecomswift.montara || true
           sleep 45
           xcrun simctl launch "$PHONE" com.ecomswift.montara -mtScreen editor -mtNoAds YES || true
           sleep 40

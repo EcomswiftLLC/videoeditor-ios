@@ -107,8 +107,6 @@ final class EditorModel: ObservableObject {
 
     private var history = EditHistory()
     private var gestureBase: Project?
-    var probeBusy: Bool { gestureBase != nil }
-    var probeScrubbed = false
     private var workTask: Task<Void, Never>?
     private var noticeTask: Task<Void, Never>?
     private var lastSnapped = false
@@ -909,9 +907,9 @@ final class EditorModel: ObservableObject {
                     }
                 }
             } catch {
+                if Task.isCancelled { return }
                 self.busy = nil
                 if case MTEngineError.reverseCancelled = error { return }
-                if Task.isCancelled { return }
                 self.show(MTEngineError.describe(error))
             }
         }
@@ -947,8 +945,10 @@ final class EditorModel: ObservableObject {
                 self.edit("Detect beats") { p in p.updateAudio(id) { $0.beats = beats } }
                 self.announce(beats.isEmpty ? "No clear beats found" : "\(beats.count) beats marked")
             } catch {
+                // A cancelled run ends late: it must not clear the progress of one started after it.
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
                 self.busy = nil
-                if !Task.isCancelled { self.show(MTEngineError.describe(error)) }
+                self.show(MTEngineError.describe(error))
             }
         }
     }

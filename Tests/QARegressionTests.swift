@@ -68,7 +68,7 @@ final class QARegressionTests: XCTestCase {
         // Not cancelled: the beats arrive.
         m.detectBeats()
         try await QAWait.until(timeout: 60, "beats") { m.busy == nil }
-        XCTAssertGreaterThan(m.project.audio.first?.beats.count ?? 0, 10)
+        XCTAssertGreaterThan(m.project.audio.first?.beats.count ?? 0, 10, "message shown: \(m.notice ?? "none")")
     }
 
     /// Audit 3 and 4: Export (button and Cmd+E) and Close wait while recording or counting down, and an empty

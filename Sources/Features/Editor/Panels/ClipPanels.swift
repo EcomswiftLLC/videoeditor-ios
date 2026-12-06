@@ -201,12 +201,14 @@ struct LooksPanel: View {
     let allClips: Bool
 
     @State private var previews: [String: CGImage] = [:]
+    @State private var probe = "start"
 
     private var clip: Clip? { allClips ? model.project.mainTrack.first : model.selectedClip }
     private var currentLook: String? { allClips ? model.project.mainTrack.first?.visual.lookID : model.selectedClip?.visual.lookID }
 
     var body: some View {
         VStack(alignment: .leading, spacing: MT.Space.m) {
+            Text(verbatim: "probe \(probe) tiles \(previews.count)").font(.caption).foregroundStyle(.yellow)
             if allClips {
                 PanelNote(text: "Applies the look to every clip on the main track. Select a clip to give it its own look.")
             }
@@ -257,10 +259,12 @@ struct LooksPanel: View {
     }
 
     private func loadPreviews() async {
-        guard let clip, let asset = model.project.asset(clip.mediaID) else { return }
+        guard let clip, let asset = model.project.asset(clip.mediaID) else { probe = "noclip"; return }
+        probe = "loading"
         let url = model.store.mediaURL(for: asset, in: model.project.id)
         let time = clip.sourceStart + min(0.5, clip.sourceDuration / 2)
-        guard let base = await ThumbnailCache.shared.thumbnail(for: url, isPhoto: clip.isPhoto, time: time, height: 180) else { return }
+        guard let base = await ThumbnailCache.shared.thumbnail(for: url, isPhoto: clip.isPhoto, time: time, height: 180) else { probe = "nobase"; return }
+        probe = "base \(base.width)x\(base.height) bpc \(base.bitsPerComponent)" 
         let rendered = await Task.detached(priority: .userInitiated) { () -> [String: CGImage] in
             var out: [String: CGImage] = [:]
             let input = CIImage(cgImage: base)
@@ -275,6 +279,7 @@ struct LooksPanel: View {
             return out
         }.value
         previews = rendered
+        probe += " done cancelled=\(Task.isCancelled)"
     }
 }
 

@@ -82,7 +82,7 @@ struct EditorTimeline: View {
             .contentShape(Rectangle())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("timeline")
-            .modifier(ProbeScrub(selected: model.selection != nil, scrub: scrubGesture(minOffset: minOffset)))
+            .modifier(ScrubPriority(itemSelected: model.selection != nil, scrub: scrubGesture(minOffset: minOffset)))
             .simultaneousGesture(zoomGesture)
             .onAppear {
                 model.fitZoom(width: geo.size.width)
@@ -142,10 +142,6 @@ struct EditorTimeline: View {
     private func scrubGesture(minOffset: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { v in
-                if ProbeTap.variant == 5 {
-                    if model.probeBusy { return }
-                    model.probeScrubbed = true
-                }
                 if horizontal == nil {
                     horizontal = abs(v.translation.width) >= abs(v.translation.height)
                     scrubStart = playback.currentTime
@@ -160,7 +156,6 @@ struct EditorTimeline: View {
                 }
             }
             .onEnded { v in
-                DispatchQueue.main.async { model.probeScrubbed = false }
                 if horizontal == true, let start = scrubStart {
                     // A short flick carries on a little, like a scroll view.
                     let extra = (v.predictedEndTranslation.width - v.translation.width) * 0.35
@@ -182,6 +177,20 @@ struct EditorTimeline: View {
                 model.setZoom((zoomStart ?? 60) * v)
             }
             .onEnded { _ in zoomStart = nil }
+    }
+}
+
+/// Decides who gets a sideways drag. A tap on an item tolerates quite some movement, so with the scrub at normal
+/// priority a short drag that started on a clip selected it instead of moving through the video. While nothing is
+/// selected the scrub goes first. With a selection, the selected item's own move and trim drags have to win.
+private struct ScrubPriority<Scrub: Gesture>: ViewModifier {
+    let itemSelected: Bool
+    let scrub: Scrub
+
+    func body(content: Content) -> some View {
+        content
+            .gesture(scrub, including: itemSelected ? .all : .subviews)
+            .highPriorityGesture(scrub, including: itemSelected ? .subviews : .all)
     }
 }
 
@@ -405,7 +414,7 @@ private struct RibbonChrome: ViewModifier {
             }
             // A selected movable item also takes touches 8 pt past its ends, where its handles reach.
             .contentShape(Rectangle().inset(by: selected && movable ? -8 : 0))
-            .onTapGesture { if ProbeTap.variant == 5 && model.probeScrubbed { return }; model.toggleSelect(selection) }
+            .onTapGesture { model.toggleSelect(selection) }
             .gesture(editGesture, including: selected && movable ? .all : .subviews)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
@@ -868,24 +877,5 @@ struct StickerThumb: View {
         }
         .frame(width: side, height: side)
         .accessibilityHidden(true)
-    }
-}
-
-// PROBE ONLY (branch scrub-probe): variants of how the timeline's scrub competes with taps on its items.
-private enum ProbeTap { static let variant = UserDefaults.standard.integer(forKey: "mtProbe") }
-
-private struct ProbeScrub<G: Gesture>: ViewModifier {
-    let selected: Bool
-    let scrub: G
-    @ViewBuilder func body(content: Content) -> some View {
-        switch ProbeTap.variant {
-        case 4: content.highPriorityGesture(scrub)
-        case 5: content.simultaneousGesture(scrub)
-        case 6:
-            content
-                .gesture(scrub, including: selected ? .all : .subviews)
-                .highPriorityGesture(scrub, including: selected ? .subviews : .all)
-        default: content.gesture(scrub)
-        }
     }
 }
