@@ -121,6 +121,7 @@ final class FirstRunUITests: XCTestCase {
         screenshot(app, "first-run-editor")
 
         // Play for a moment, then pause with the playhead inside the first clip.
+        let spot = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: play.frame.midX, dy: play.frame.midY))
         play.tap()
         let pause = app.buttons["Pause"]
         XCTAssertTrue(pause.waitForExistence(timeout: 10), "Play did not start playback")
@@ -132,7 +133,8 @@ final class FirstRunUITests: XCTestCase {
         }
         RunLoop.current.run(until: Date().addingTimeInterval(0.6))
         // Playback may already have reached the end on a slow simulator; then it has stopped by itself.
-        if pause.exists { pause.tap() }
+        // Tapped by position: the Pause button turns back into Play the moment playback ends.
+        if pause.exists { spot.tap() }
         XCTAssertTrue(app.buttons["Play"].waitForExistence(timeout: 20), "playback did not pause")
 
         // Scrub to a known spot whatever playback left behind (it may have run to the very end, where Split has
