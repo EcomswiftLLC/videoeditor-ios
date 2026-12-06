@@ -48,7 +48,7 @@ struct PreviewStage: View {
                     .accessibilityHint(Text("Double-tap to play or pause."))
                     .accessibilityAddTraits(.allowsDirectInteraction)
                     .accessibilityAction { playback.toggle() }
-                statusLayer(rect: rect)
+                statusLayer(rect: rect, stage: geo.size)
             }
             .clipped()
         }
@@ -157,8 +157,11 @@ struct PreviewStage: View {
     // MARK: Status
 
     @ViewBuilder
-    private func statusLayer(rect: CGRect) -> some View {
-        ZStack {
+    private func statusLayer(rect: CGRect, stage: CGSize) -> some View {
+        // A 9:16 canvas above an open drawer is only about 100 pt wide: messages, the recording badge and the empty
+        // state get a readable width around it, or their words break apart.
+        let width = max(rect.width, min(stage.width, 300))
+        return ZStack {
             if model.project.mainTrack.isEmpty && model.project.overlays.isEmpty && model.busy == nil {
                 emptyState
             } else if playback.isPreparing {
@@ -201,8 +204,8 @@ struct PreviewStage: View {
                     .accessibilityAddTraits(.isStaticText)
             }
         }
-        .frame(width: rect.width, height: rect.height)
-        .offset(x: rect.minX, y: rect.minY)
+        .frame(width: width, height: rect.height)
+        .offset(x: rect.midX - width / 2, y: rect.minY)
     }
 
     private var emptyState: some View {
