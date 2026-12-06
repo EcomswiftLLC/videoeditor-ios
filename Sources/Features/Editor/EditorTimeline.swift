@@ -82,7 +82,7 @@ struct EditorTimeline: View {
             .contentShape(Rectangle())
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("timeline")
-            .gesture(scrubGesture(minOffset: minOffset))
+            .modifier(ProbeScrub(selected: model.selection != nil, scrub: scrubGesture(minOffset: minOffset)))
             .simultaneousGesture(zoomGesture)
             .onAppear {
                 model.fitZoom(width: geo.size.width)
@@ -142,6 +142,10 @@ struct EditorTimeline: View {
     private func scrubGesture(minOffset: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { v in
+                if ProbeTap.variant == 5 {
+                    if model.probeBusy { return }
+                    model.probeScrubbed = true
+                }
                 if horizontal == nil {
                     horizontal = abs(v.translation.width) >= abs(v.translation.height)
                     scrubStart = playback.currentTime
@@ -156,6 +160,7 @@ struct EditorTimeline: View {
                 }
             }
             .onEnded { v in
+                DispatchQueue.main.async { model.probeScrubbed = false }
                 if horizontal == true, let start = scrubStart {
                     // A short flick carries on a little, like a scroll view.
                     let extra = (v.predictedEndTranslation.width - v.translation.width) * 0.35
@@ -400,8 +405,8 @@ private struct RibbonChrome: ViewModifier {
             }
             // A selected movable item also takes touches 8 pt past its ends, where its handles reach.
             .contentShape(Rectangle().inset(by: selected && movable ? -8 : 0))
-            .modifier(ProbeTap(on: ProbeTap.variant < 2) { model.toggleSelect(selection) })
-            .modifier(ProbeDrag(variant: ProbeTap.variant, active: selected && movable, gesture: editGesture))
+            .onTapGesture { if ProbeTap.variant == 5 && model.probeScrubbed { return }; model.toggleSelect(selection) }
+            .gesture(editGesture, including: selected && movable ? .all : .subviews)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(label))
             .accessibilityAddTraits(selected ? [.isButton, .isSelected] : [.isButton])
@@ -866,25 +871,21 @@ struct StickerThumb: View {
     }
 }
 
-// PROBE ONLY (branch scrub-probe): variants of the ribbon's gestures.
-private struct ProbeTap: ViewModifier {
-    static let variant = UserDefaults.standard.integer(forKey: "mtProbe")
-    let on: Bool
-    let action: () -> Void
-    @ViewBuilder func body(content: Content) -> some View {
-        if on { content.onTapGesture(perform: action) } else { content }
-    }
-}
+// PROBE ONLY (branch scrub-probe): variants of how the timeline's scrub competes with taps on its items.
+private enum ProbeTap { static let variant = UserDefaults.standard.integer(forKey: "mtProbe") }
 
-private struct ProbeDrag<G: Gesture>: ViewModifier {
-    let variant: Int
-    let active: Bool
-    let gesture: G
+private struct ProbeScrub<G: Gesture>: ViewModifier {
+    let selected: Bool
+    let scrub: G
     @ViewBuilder func body(content: Content) -> some View {
-        switch variant {
-        case 1: if active { content.gesture(gesture) } else { content }
-        case 3: content
-        default: content.gesture(gesture, including: active ? .all : .subviews)
+        switch ProbeTap.variant {
+        case 4: content.highPriorityGesture(scrub)
+        case 5: content.simultaneousGesture(scrub)
+        case 6:
+            content
+                .gesture(scrub, including: selected ? .all : .subviews)
+                .highPriorityGesture(scrub, including: selected ? .subviews : .all)
+        default: content.gesture(scrub)
         }
     }
 }

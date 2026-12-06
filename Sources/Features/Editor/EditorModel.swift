@@ -107,6 +107,8 @@ final class EditorModel: ObservableObject {
 
     private var history = EditHistory()
     private var gestureBase: Project?
+    var probeBusy: Bool { gestureBase != nil }
+    var probeScrubbed = false
     private var workTask: Task<Void, Never>?
     private var noticeTask: Task<Void, Never>?
     private var lastSnapped = false
