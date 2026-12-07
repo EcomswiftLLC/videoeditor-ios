@@ -15,15 +15,20 @@ from asc import api, pages
 APPS = {"Aperta": "6836010352", "CareerKit": "6835751843", "Folia": "6836099515", "Lustra": "6839164457",
         "Kelvara": "6840665113", "PhotoAnimator": "6836546948", "Clarivo": "6839258428",
         "Shrinkly": "6836742081", "Fluxa": "6836751803", "Montara": "6840748277"}
-CUTOFF = "2026-12-06T07:50:00"          # builds uploaded before this are not the iOS 16 builds
-NEXT_VERSION = {"PhotoAnimator": "1.0.1", "CareerKit": "1.1.0"}
+CUTOFF = "2026-12-07T19:00:00"          # builds uploaded before this are not the builds being shipped
+NEXT_VERSION = {"PhotoAnimator": "1.0.2", "CareerKit": "1.1.0"}
 PEOPLE_ONLY = {
     "Aperta": "On iOS 16, cutting out a background or subject works for people only. iOS 17 and later also finds pets and objects.",
     "Kelvara": "On iOS 16, the Subject and Background masks find people only. iOS 17 and later also finds pets and objects.",
     "PhotoAnimator": "On iOS 16, the subject for depth effects is found for people only. iOS 17 and later also finds pets and objects.",
 }
 WHATS_NEW = {
-    "PhotoAnimator": "Now works on iPhone and iPad with iOS 16 or later. On iOS 16, the subject for depth effects is found for people only.",
+    "PhotoAnimator": ("- Adding a photo opens the editor right away, and preset previews appear sooner.\n"
+                      "- More natural water, cloud and wind motion.\n"
+                      "- New: Keep people still, so flow and effects leave people untouched.\n"
+                      "- Change a preset's speed, or remove it.\n"
+                      "- Smoother preview playback.\n"
+                      "- The Export button sits clear of the status bar."),
     "CareerKit": "Now works on iPhone and iPad with iOS 16 or later.",
 }
 MARKERS = ("Questions or ideas?", "Privacy policy:", "Terms of use:", "Support:", "Kelvara is made by", "Montara is made by")
