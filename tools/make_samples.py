@@ -5,8 +5,8 @@ Run: python tools/make_samples.py
   required; we credit anyway), trims each clip, scales to 1080x1920, removes the audio and re-encodes H.264.
 - Synthesises the music bed "Night Edit" (our own composition, rendered in numpy, no samples or third-party audio)
   at 100 BPM and encodes it to AAC (.m4a).
-- Writes samples.json (the SampleManifest format read by Sources/Engine/SampleProject.swift), credits.md and
-  docs/store/media-credits.md, and checks every file with ffprobe.
+- Writes samples.json (the SampleManifest format read by Sources/Engine/SampleProject.swift), credits.txt (shown on the
+  Licences screen) and docs/store/media-credits.md, and checks every file with ffprobe.
 Needs ffmpeg/ffprobe on PATH, numpy, scipy and Pillow.
 """
 import json
@@ -45,18 +45,10 @@ VIDEOS = [
     dict(file="clay-hands.mp4", title="Clay", id=6693577, slug="a-person-creating-a-pot-out-of-clay",
          creator="cottonbro studio", src="6693577/6693577-hd_1080_2048_25fps.mp4", start=3.0, dur=6.0,
          desc="Close-up of hands shaping wet clay (hands only, no face)"),
-    dict(file="coffee-pour.mp4", title="Morning pour", id=6963730, slug="pouring-coffee-on-ceramic-cup",
-         creator="Cup of Couple", src="6963730/6963730-hd_1080_1920_24fps.mp4", start=4.0, dur=6.0,
-         desc="An arm pours coffee from a carafe into a cup on a shelf (no face)"),
-    dict(file="bokeh-lights.mp4", title="Light play", id=6133586, slug="blurred-colorful-lights",
-         creator="Alexander Grey", src="6133586/6133586-hd_1080_1920_30fps.mp4", start=1.0, dur=6.0,
-         desc="Out-of-focus coloured lights drifting on black"),
 ]
 PHOTOS = [
     dict(file="desert-dunes.jpg", title="Dunes", id=28428819, slug="golden-sand-dunes-at-sunset-in-scenic-desert",
          creator="Chinar Minar", desc="Wind-rippled sand dunes in low golden light"),
-    dict(file="mountain-lake.jpg", title="Still lake", id=35981963, slug="serene-mountain-lake-at-sunrise-with-reflective-waters",
-         creator="정규송 Nui MALAMA", desc="Mountain lake at sunrise with reeds in the foreground"),
 ]
 MUSIC = dict(file="night-edit-100bpm.m4a", title="Night Edit (100 BPM)", bpm=100, beats=64)
 
@@ -266,10 +258,9 @@ def main():
             f"Retrieved {RETRIEVED}. The music bed is original work synthesised in code by Ecom Swift LLC, with no "
             "samples, loops or third-party audio.\n\n"
             "None of the clips or photos shows an identifiable face, a logo, a brand or legible text "
-            "(clay-hands and coffee-pour show hands and an arm only). The Pexels pages carry no editorial-only flag.\n\n")
+            "(clay-hands shows hands only). The Pexels pages carry no editorial-only flag.\n\n")
     foot = f"\n\nTotal: {total / 1e6:.1f} MB. Rebuild with `python tools/make_samples.py`.\n"
-    (OUT / "credits.md").write_text(head + body + foot, encoding="utf-8", newline="\n")
-    # credits.txt: plain lines for the in-app licences screen (credits.md is excluded from the app bundle).
+    # credits.txt: plain lines for the in-app licences screen.
     plain = ["Sample clips and photos from Pexels, used under the Pexels License (pexels.com/license). Thank you to:"]
     for kind, m, path, dur, px in rows:
         if kind == "music":

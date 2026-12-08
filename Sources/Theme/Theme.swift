@@ -68,7 +68,6 @@ enum MT {
         static let readable: CGFloat = 760
         static let narrow: CGFloat = 560
         static let inspector: CGFloat = 360
-        static let homeRail: CGFloat = 400
         /// Editor inspector column on iPad and in landscape.
         static let editorInspector: CGFloat = 340
     }

@@ -14,7 +14,6 @@ struct FontEntry: Identifiable, Equatable, Decodable {
     /// Licence name, e.g. "SIL Open Font License 1.1" (bundled fonts) or "Apple system font".
     let licence: String
 
-    var isSystem: Bool { id.hasPrefix("system-") }
 
     enum CodingKeys: String, CodingKey { case id, family, postScriptName, displayName, file, licence, license }
 

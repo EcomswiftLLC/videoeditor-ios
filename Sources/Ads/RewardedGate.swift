@@ -2,64 +2,25 @@ import SwiftUI
 import UIKit
 import GoogleMobileAds
 
-/// Pure rules for the rewarded export gate, so they can be unit tested.
-struct RewardedPolicy: Equatable {
-    /// Every export asks again (owner rule: one ad before each export). Saving or sharing a finished file never asks.
-    static let graceInterval: TimeInterval = 0
-
-    /// Longest an export that a watched ad paid for is assumed to be running (a safety net if it never reports back).
-    static let longestExport: TimeInterval = 30 * 60
-
-    private(set) var lastReward: Date?
-    /// Set when the export a watched ad paid for starts, cleared when that export ends.
-    private(set) var coveredExportStart: Date?
-
-    /// True when the person should be offered an ad before this export. Never when no ad is ready.
-    func shouldOffer(adReady: Bool, now: Date = Date()) -> Bool {
-        guard adReady else { return false }
-        if isWithinGrace(now: now) { return false }
-        return true
-    }
-
-    /// A watched ad pays for the export that follows it.
-    mutating func didEarnReward(now: Date = Date()) {
-        lastReward = now
-        coveredExportStart = now
-    }
-
-    /// The export the ad paid for ended, whether it worked, failed or was cancelled. The two minutes count from here, so
-    /// a long render followed by Save and then Share still asks only once.
-    mutating func exportDidEnd(now: Date = Date()) {
-        guard coveredExportStart != nil else { return }
-        coveredExportStart = nil
-        lastReward = now
-    }
-
-    /// True while a watched ad still covers exports: during the export it paid for, and for two minutes after it ends.
-    func isWithinGrace(now: Date = Date()) -> Bool {
-        if let start = coveredExportStart, now.timeIntervalSince(start) < Self.longestExport { return true }
-        guard let lastReward else { return false }
-        return now.timeIntervalSince(lastReward) < Self.graceInterval
-    }
-
-    /// What to do when the person asks to save or share.
+/// Pure rules for the rewarded export gate, so they can be unit tested. Every export asks again.
+enum RewardedPolicy {
+    /// What to do when the person asks to export.
     enum Decision: Equatable {
-        /// Run the export now (no ads, no ad ready and none coming, or an ad was just watched).
+        /// Run the export now (no ads, or no ad ready and none coming).
         case exportNow
         /// Ask whether to watch the ready ad.
         case offerAd
         /// The ad was closed early and a new one is loading right now: wait for it (briefly) instead of letting an
-        /// immediate second tap export for free.
+        /// immediate second tap export without one.
         case waitForAd
     }
 
     /// `reloadInFlightAfterEarlyClose` is true only after an ad was closed before its reward and its replacement is still
     /// loading. Waiting is capped by the caller (`maxWait`), so an export is never blocked for good.
-    func decision(adsReady: Bool, adReady: Bool, reloadInFlightAfterEarlyClose: Bool, now: Date = Date()) -> Decision {
+    static func decision(adsReady: Bool, adReady: Bool, reloadInFlightAfterEarlyClose: Bool) -> Decision {
         guard adsReady else { return .exportNow }
-        if shouldOffer(adReady: adReady, now: now) { return .offerAd }
-        if !adReady && reloadInFlightAfterEarlyClose && !isWithinGrace(now: now) { return .waitForAd }
-        return .exportNow
+        if adReady { return .offerAd }
+        return reloadInFlightAfterEarlyClose ? .waitForAd : .exportNow
     }
 
     /// Longest a tap waits for the replacement ad after an early close, in seconds.
@@ -78,7 +39,6 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
     private var ad: RewardedAd?
     private var loadedAt: Date?
     private var loading = false
-    private var policy = RewardedPolicy()
     private let maxAge: TimeInterval = 55 * 60
 
     private var failedLoads = 0
@@ -132,7 +92,7 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
     /// watched to the end, or when the ad could not be shown. "Not now" runs nothing.
     func requestExport(_ action: @escaping () -> Void) {
         guard !waiting else { return }
-        let decision = policy.decision(
+        let decision = RewardedPolicy.decision(
             adsReady: AdsManager.shared.adsReady,
             adReady: hasUsableAd,
             reloadInFlightAfterEarlyClose: earlyCloseReloadPending && loading
@@ -208,11 +168,6 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
         }
     }
 
-    /// Call when an export finishes, fails or is cancelled. Restarts the two-minute cover of a watched ad.
-    func exportEnded() {
-        policy.exportDidEnd()
-    }
-
     private func show(then action: @escaping () -> Void) {
         guard let ad, let presenter = AdsPresenter.topViewController() else {
             action()
@@ -236,7 +191,6 @@ final class RewardedGate: NSObject, FullScreenContentDelegate {
         let action = proceed
         proceed = nil
         if earned {
-            policy.didEarnReward()
             earned = false
             earlyCloseReloadPending = false
             action?()

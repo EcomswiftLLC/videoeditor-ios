@@ -466,6 +466,7 @@ final class FrameRenderer: @unchecked Sendable {
 
     // MARK: Output
 
+#if DEBUG
     /// Mean colour of an image (tests and checks).
     func averageColor(_ image: CIImage) -> (r: Double, g: Double, b: Double) {
         let e = image.extent
@@ -474,6 +475,7 @@ final class FrameRenderer: @unchecked Sendable {
         context.render(avg, toBitmap: &px, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBA8, colorSpace: sRGB)
         return (Double(px[0]) / 255, Double(px[1]) / 255, Double(px[2]) / 255)
     }
+#endif
 }
 
 final class CIImageBox {

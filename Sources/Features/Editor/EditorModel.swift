@@ -56,6 +56,7 @@ struct BusyState: Equatable {
     var cancellable: Bool
 }
 
+#if DEBUG
 /// How a debug screen or store capture opens the editor (selection, panel, time).
 struct EditorSetup {
     var prepare: ((inout Project) -> Void)? = nil
@@ -65,6 +66,26 @@ struct EditorSetup {
     var pointsPerSecond: CGFloat? = nil
     var showExport = false
 }
+
+extension EditorModel {
+    convenience init(project: Project, library: ProjectLibrary, setup: EditorSetup) {
+        var p = project
+        if let prepare = setup.prepare {
+            prepare(&p)
+            library.save(p)
+        }
+        self.init(project: p, library: library)
+        initialTime = setup.time
+        if let pps = setup.pointsPerSecond {
+            pointsPerSecond = pps
+            zoomInitialized = true
+        }
+        showExport = setup.showExport
+        if let select = setup.select { selection = select(p) }
+        panel = setup.panel
+    }
+}
+#endif
 
 /// Everything the editor does goes through here: one project value, one undo history, one preview.
 @MainActor
@@ -135,25 +156,12 @@ final class EditorModel: ObservableObject {
     static let minPPS: CGFloat = 8
     static let maxPPS: CGFloat = 400
 
-    init(project: Project, library: ProjectLibrary, setup: EditorSetup? = nil) {
-        var p = project
-        if let prepare = setup?.prepare { prepare(&p) }
-        self.project = p
+    init(project: Project, library: ProjectLibrary) {
+        self.project = project
         self.library = library
         self.playback = PlaybackController(store: library.store)
-        if let setup {
-            initialTime = setup.time
-            if let pps = setup.pointsPerSecond {
-                pointsPerSecond = pps
-                zoomInitialized = true
-            }
-            showExport = setup.showExport
-            if setup.prepare != nil { library.save(p) }
-            if let select = setup.select { selection = select(p) }
-            panel = setup.panel
-        }
-        playback.update(project: p)
-        library.editorOpened(p.id)
+        playback.update(project: project)
+        library.editorOpened(project.id)
         // A call, Siri or an alarm takes the audio session: pause the preview and keep what was recorded so far.
         interruptionObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
                                                                       object: nil, queue: .main) { [weak self] note in

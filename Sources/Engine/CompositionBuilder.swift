@@ -60,9 +60,9 @@ enum CompositionBuilder {
         }
     }
 
-    static func frameRate(for project: Project, purpose: CompositionPurpose) -> Int {
+    static func frameRate(purpose: CompositionPurpose) -> Int {
         switch purpose {
-        case .preview: return [24, 25, 30, 60].contains(project.canvas.frameRate) ? project.canvas.frameRate : 30
+        case .preview: return 30
         case .export(let s): return s.fps
         }
     }
@@ -190,7 +190,7 @@ enum CompositionBuilder {
         }
 
         let size = renderSize(for: project, purpose: purpose)
-        let fps = frameRate(for: project, purpose: purpose)
+        let fps = frameRate(purpose: purpose)
         var isPreview = false
         if case .preview = purpose { isPreview = true }
         let plan = makePlan(project, store: store, layout: layout, renderSize: size, fps: fps, preview: isPreview)
@@ -206,7 +206,7 @@ enum CompositionBuilder {
         guard structureKey(project) == built.structureKey else { return nil }
         let total = TimeMath.quantize(project.duration)
         let size = renderSize(for: project, purpose: purpose)
-        let fps = frameRate(for: project, purpose: purpose)
+        let fps = frameRate(purpose: purpose)
         var isPreview = false
         if case .preview = purpose { isPreview = true }
         var layout = built.layout
@@ -388,30 +388,30 @@ enum CompositionBuilder {
         for (i, clip) in project.mainTrack.enumerated() {
             guard let id = layout.mainAudio[clip.id], tracks.contains(id) else { continue }
             addEnvelope(p(id), start: slots[i].start, duration: slots[i].duration, volume: clip.audio.volume, muted: clip.audio.muted,
-                        fadeIn: clip.audio.fadeIn, fadeOut: clip.audio.fadeOut, keyframes: clip.audio.keyframes)
+                        fadeIn: clip.audio.fadeIn, fadeOut: clip.audio.fadeOut)
         }
         for item in project.overlays {
             guard let clip = item.clip, let id = layout.overlayAudio[item.id], tracks.contains(id) else { continue }
             addEnvelope(p(id), start: item.start, duration: item.duration, volume: clip.audio.volume, muted: clip.audio.muted,
-                        fadeIn: clip.audio.fadeIn, fadeOut: clip.audio.fadeOut, keyframes: clip.audio.keyframes)
+                        fadeIn: clip.audio.fadeIn, fadeOut: clip.audio.fadeOut)
         }
         for a in project.audio {
             guard let id = layout.audioLane[a.id], tracks.contains(id) else { continue }
             addEnvelope(p(id), start: a.start, duration: a.duration, volume: a.volume, muted: a.muted,
-                        fadeIn: a.fadeIn, fadeOut: a.fadeOut, keyframes: a.keyframes)
+                        fadeIn: a.fadeIn, fadeOut: a.fadeOut)
         }
         let mix = AVMutableAudioMix()
         mix.inputParameters = params.keys.sorted().compactMap { params[$0] }
         return mix
     }
 
-    /// Volume ramps that follow fades and keyframes (sampled every 0.1 s inside eased stretches).
+    /// Volume ramps that follow the fades (sampled every 0.1 s inside them).
     static func addEnvelope(_ params: AVMutableAudioMixInputParameters, start: Double, duration: Double, volume: Double, muted: Bool,
-                            fadeIn: Double, fadeOut: Double, keyframes: [VolumeKeyframe]) {
+                            fadeIn: Double, fadeOut: Double) {
         func level(_ t: Double) -> Float {
-            Float(VolumeEnvelope.level(at: t, duration: duration, volume: volume, muted: muted, fadeIn: fadeIn, fadeOut: fadeOut, keyframes: keyframes))
+            Float(VolumeEnvelope.level(at: t, duration: duration, volume: volume, muted: muted, fadeIn: fadeIn, fadeOut: fadeOut))
         }
-        let times = VolumeEnvelope.sampleTimes(duration: duration, fadeIn: fadeIn, fadeOut: fadeOut, keyframes: keyframes)
+        let times = VolumeEnvelope.sampleTimes(duration: duration, fadeIn: fadeIn, fadeOut: fadeOut)
         guard times.count >= 2 else {
             params.setVolume(level(0), at: .mt(start))
             return

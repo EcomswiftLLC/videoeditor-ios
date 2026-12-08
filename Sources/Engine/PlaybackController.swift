@@ -77,18 +77,6 @@ final class PlaybackController: ObservableObject {
         }
     }
 
-    /// Re-renders the current frame after a visual-only change (same as `update` for such a change).
-    func refreshFrame() {
-        guard let project, let built, let item = player.currentItem else { return }
-        if let fresh = CompositionBuilder.refreshed(built, project: project, store: store, purpose: .preview) {
-            cancelPendingRebuild()
-            self.built = fresh
-            item.videoComposition = fresh.videoComposition
-            item.audioMix = fresh.audioMix
-        }
-        redrawCurrentFrame()
-    }
-
     /// Drops a debounced or running rebuild (its result would be older than the current project).
     private func cancelPendingRebuild() {
         debounceTask?.cancel()

@@ -317,8 +317,10 @@ final class ProjectLibrary: ObservableObject {
         }
     }
 
+#if DEBUG
     /// True while an unsaved copy is waiting.
     func hasPendingSave(_ id: UUID) -> Bool { pending[id] != nil }
+#endif
 
     private func thumbnailUpdated(_ id: UUID) {
         guard let i = projects.firstIndex(where: { $0.id == id }) else { return }
@@ -422,17 +424,6 @@ final class ProjectLibrary: ObservableObject {
         return p
     }
 
-    /// Bytes used by a project folder (for a settings or info line).
-    nonisolated static func folderSize(_ url: URL) -> Int64 {
-        let fm = FileManager.default
-        guard let e = fm.enumerator(at: url, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
-        var total: Int64 = 0
-        for case let f as URL in e {
-            total += Int64((try? f.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
-        }
-        return total
-    }
-
     nonisolated static func thumbnailSignature(_ p: Project) -> String {
         guard let c = p.mainTrack.first else { return "empty-\(p.overlays.count)" }
         return "\(c.mediaID)-\(c.sourceStart)-\(c.visual.lookID ?? "")-\(c.visual.quarterTurns)-\(p.canvas.aspect.rawValue)"
@@ -476,15 +467,6 @@ enum ImageFiles {
             kCGImageSourceShouldCacheImmediately: true,
         ]
         return CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary)
-    }
-
-    /// Pixel size after the EXIF orientation.
-    static func orientedSize(_ url: URL) -> CGSize? {
-        guard let src = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let props = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
-              let w = props[kCGImagePropertyPixelWidth] as? Double, let h = props[kCGImagePropertyPixelHeight] as? Double else { return nil }
-        let orientation = (props[kCGImagePropertyOrientation] as? UInt32) ?? 1
-        return orientation >= 5 ? CGSize(width: h, height: w) : CGSize(width: w, height: h)
     }
 
     static func jpegData(_ image: CGImage, quality: Double) -> Data? {

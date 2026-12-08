@@ -129,6 +129,7 @@ struct ExportView: View {
                 .foregroundStyle(MT.Palette.pearl)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Try again") { startExport() }.buttonStyle(.mtPrimaryWide)
+            adNote
             Button("Change settings") { exporter.reset() }.buttonStyle(.mtSecondaryWide)
         case .idle, .cancelled:
             settings
@@ -242,10 +243,11 @@ struct ExportView: View {
     }
 
     private var adNote: some View {
-        Text("Montara is free. A short ad may play before your export starts.")
+        Text(AdDisclosure.export)
             .font(MT.Font.caption)
             .foregroundStyle(MT.Palette.mist)
             .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("adDisclosure")
     }
 
     private var shortHeight: Bool { verticalSizeClass == .compact }
@@ -358,18 +360,13 @@ struct ExportView: View {
             #endif
             _ = url
             stopKeepingAwake()
-            RewardedGate.shared.exportEnded()
             MTHaptics.success()
             UIAccessibility.post(notification: .announcement, argument: "Your video is ready")
         case .failed:
             stopKeepingAwake()
-            RewardedGate.shared.exportEnded()
-            ReviewPromptTracker.shared.recordExport(.failed, adOrShareSheetOnScreen: false)
             MTHaptics.warning()
         case .cancelled:
             stopKeepingAwake()
-            RewardedGate.shared.exportEnded()
-            ReviewPromptTracker.shared.recordExport(.cancelled, adOrShareSheetOnScreen: false)
         case .idle:
             break
         }
@@ -388,7 +385,7 @@ struct ExportView: View {
                 try await ExportController.saveToPhotos(url)
                 saveState = .saved
                 MTHaptics.success()
-                let show = ReviewPromptTracker.shared.recordExport(.saved, adOrShareSheetOnScreen: RewardedGate.shared.isPresentingAd)
+                let show = ReviewPromptTracker.shared.recordSavedExport(adOrShareSheetOnScreen: RewardedGate.shared.isPresentingAd)
                 if show {
                     // A moment after "Saved" appears, never over an ad.
                     try? await Task.sleep(nanoseconds: 1_200_000_000)

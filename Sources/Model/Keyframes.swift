@@ -86,12 +86,10 @@ extension Placement {
 
 enum VolumeEnvelope {
     /// Volume multiplier at `time` (seconds from the clip start) for a clip of `duration` seconds:
-    /// base volume x keyframe level x fade in x fade out. Muted clips return 0.
-    static func level(at time: Double, duration: Double, volume: Double, muted: Bool, fadeIn: Double, fadeOut: Double,
-                      keyframes: [VolumeKeyframe]) -> Double {
+    /// base volume x fade in x fade out. Muted clips return 0.
+    static func level(at time: Double, duration: Double, volume: Double, muted: Bool, fadeIn: Double, fadeOut: Double) -> Double {
         if muted { return 0 }
-        var level = volume.clamped(0, ClipAudio.maxVolume)
-        level *= keyframeLevel(at: time, keyframes)
+        var level = volume.clamped(0, 1)
         if fadeIn > TimeMath.epsilon && time < fadeIn {
             level *= (time / fadeIn).clamped(0, 1)
         }
@@ -101,25 +99,8 @@ enum VolumeEnvelope {
         return level
     }
 
-    static func keyframeLevel(at time: Double, _ keyframes: [VolumeKeyframe]) -> Double {
-        guard !keyframes.isEmpty else { return 1 }
-        let frames = keyframes.sorted { $0.time < $1.time }
-        if time <= frames[0].time { return frames[0].level }
-        if let last = frames.last, time >= last.time { return last.level }
-        for i in 0..<(frames.count - 1) {
-            let a = frames[i], b = frames[i + 1]
-            if time >= a.time && time <= b.time {
-                let span = b.time - a.time
-                guard span > TimeMath.epsilon else { return b.level }
-                return lerp(a.level, b.level, a.easing.apply((time - a.time) / span))
-            }
-        }
-        return 1
-    }
-
-    /// Sample times for building an audio mix ramp: every keyframe, fade edges and a point every `step` seconds
-    /// inside fades and between keyframes, so AVAudioMix's linear ramps follow eased curves closely.
-    static func sampleTimes(duration: Double, fadeIn: Double, fadeOut: Double, keyframes: [VolumeKeyframe], step: Double = 0.1) -> [Double] {
+    /// Sample times for building an audio mix ramp: the ends and a point every `step` seconds inside the fades.
+    static func sampleTimes(duration: Double, fadeIn: Double, fadeOut: Double, step: Double = 0.1) -> [Double] {
         var times: Set<Double> = [0, duration]
         func addRange(_ a: Double, _ b: Double) {
             guard b > a else { return }
@@ -129,13 +110,6 @@ enum VolumeEnvelope {
         }
         if fadeIn > 0 { addRange(0, min(fadeIn, duration)) }
         if fadeOut > 0 { addRange(max(0, duration - fadeOut), duration) }
-        let sorted = keyframes.sorted { $0.time < $1.time }
-        for k in sorted where k.time >= 0 && k.time <= duration { times.insert(TimeMath.quantize(k.time)) }
-        if sorted.count > 1 {
-            for i in 0..<(sorted.count - 1) where sorted[i].easing != .linear {
-                addRange(max(0, sorted[i].time), min(duration, sorted[i + 1].time))
-            }
-        }
         return times.filter { $0 >= 0 && $0 <= duration }.sorted()
     }
 }

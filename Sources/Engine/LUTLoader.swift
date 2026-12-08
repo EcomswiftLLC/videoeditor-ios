@@ -75,10 +75,12 @@ enum LUTLoader {
         return LUTCube(title: title, dimension: size, domainMin: domainMin, domainMax: domainMax, data: data)
     }
 
+#if DEBUG
     /// `load` off the main thread.
     static func loadAsync(_ url: URL) async throws -> LUTCube {
         try await Task.detached(priority: .userInitiated) { try load(url) }.value
     }
+#endif
 
     /// `importLUT` off the main thread (parsing a 65³ cube takes a moment). Prefer this from the UI.
     static func importLUTAsync(from url: URL, into projectID: UUID, store: ProjectStore) async throws -> LUTAsset {

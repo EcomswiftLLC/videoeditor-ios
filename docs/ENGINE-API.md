@@ -31,10 +31,10 @@ as is; the messages are plain and say what to do. Times are timeline seconds unl
 | `func purgeUnusedMedia(_ project: Project) -> Project` | Call ONLY when the editor closes (after clearing history): drops unused media, deletes every file in media/ and luts/ that no asset refers to (undone imports, reversed copies, freeze frames, voiceovers, `.reverse-*` work folders), returns the cleaned project. The same orphan sweep runs at launch for every readable project (files younger than 10 minutes are left alone; damaged projects are never touched). |
 | `store.removeOrphanFiles(of: Project, minimumAge: TimeInterval = 0) -> Int` | The sweep itself (thread safe). The close-time sweep also keeps files younger than 10 minutes; imports, LUT copies and reversed copies are stamped with the current date. |
 | `func editorOpened(_ id: UUID)`, `func editorClosed(_ id: UUID)` | The editor reports which project is open; the launch sweep (on its own background queue) skips it. |
-| `func hasPendingSave(_ id: UUID) -> Bool` | An unsaved copy is waiting. Failed saves are numbered per project: only the newest failed save is kept for retry, never over a newer edit, and a deleted project is never saved again. |
+| `func hasPendingSave(_ id: UUID) -> Bool` (debug builds) | An unsaved copy is waiting. Failed saves are numbered per project: only the newest failed save is kept for retry, never over a newer edit, and a deleted project is never saved again. |
 | `func isDamaged(_ id: UUID) -> Bool` | |
-| `static func defaultName(date:) -> String`, `static func folderSize(_ url:) -> Int64` | Helpers. |
-| `enum ImageFiles { downsampled(_:maxPixel:), orientedSize(_:), jpegData(_:quality:) }` | ImageIO helpers (thread safe). |
+| `static func defaultName(date:) -> String` | Helper. |
+| `enum ImageFiles { downsampled(_:maxPixel:), jpegData(_:quality:) }` | ImageIO helpers (thread safe). |
 
 ## Sample project — `SampleProject.swift`
 
@@ -67,7 +67,6 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `@Published currentTime, duration: Double; isPlaying, isPreparing: Bool; errorMessage: String?; missingMedia: [String]` | Read-only state. |
 | `let player: AVPlayer` | For `PlayerSurface`. |
 | `func update(project: Project)` | Call with every new project value (after each edit, undo, redo). Structural changes rebuild after 0.15 s keeping the time; visual-only changes (colour, transforms, text, stickers, volume, fades, transition kind) redraw at once. |
-| `func refreshFrame()` | Force-redraw the current frame (rarely needed; `update` already does it). |
 | `func play() / pause() / toggle()` | Loop is off; play at the end restarts from 0. |
 | `func seek(to: Double, precise: Bool = true)` | Coalesced: one seek in flight, the latest target wins. Scrub with `precise: false`, then `true` on release. |
 | `func step(by frames: Int)` | ±1 frame. |
@@ -81,7 +80,7 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `enum CompositionPurpose { case preview, export(ExportSettings) }` | |
 | `CompositionBuilder.build(_ project:, store:, purpose:) async throws -> BuiltComposition` | Tracks, custom-compositor video composition, audio mix. Throws `emptyProject`. |
 | `CompositionBuilder.refreshed(_ built:, project:, store:, purpose:) -> BuiltComposition?` | New video composition + mix when the structure did not change (nil otherwise). |
-| `CompositionBuilder.renderSize(for:purpose:) -> CGSize`, `.frameRate(for:purpose:) -> Int`, `.structureKey(_:) -> String` | |
+| `CompositionBuilder.renderSize(for:purpose:) -> CGSize`, `.frameRate(purpose:) -> Int`, `.structureKey(_:) -> String` | |
 | `struct BuiltComposition { composition, videoComposition, audioMix, duration, renderSize, frameRate, plan, missingMedia; func makePlayerItem() -> AVPlayerItem }` | |
 | `FrameRenderer.shared.render(_ plan: RenderPlan, time:, frames:) -> CIImage` | One frame (the compositor uses it; store captures may too). |
 | `EngineMemory.purgeAll()` | Clears every engine cache (also runs on memory warnings automatically). |
@@ -107,7 +106,7 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `@Published private(set) var phase: Phase` | `.idle, .preparing, .exporting, .finished(URL), .failed(String), .cancelled`. |
 | `@Published private(set) var progress: Double` | 0...1. |
 | `var isRunning: Bool; availableResolutions; availableCodecs; canUseHEVC` | |
-| `func start(project: Project, store: ProjectStore)` | Runs the export. Call inside `RewardedGate.shared.requestExport { ... }`. The controller itself calls `RewardedGate.shared.exportEnded()` on every finish (finished, failed, cancelled); a second call from the view is harmless. |
+| `func start(project: Project, store: ProjectStore)` | Runs the export. Call inside `RewardedGate.shared.requestExport { ... }`. |
 | `func cancel()`, `func reset()` | |
 | `func estimatedSizeText(for project: Project) -> String` | |
 | `static func saveToPhotos(_ url: URL) async throws` | Add-only Photos permission, then saves. Throws `photosAccessDenied` / `photosSaveFailed`. Share with `ShareLink(item: url)`. |
@@ -124,12 +123,12 @@ the screen…"; no partial file is kept. Progress is polled on a `.common` run-l
 | `ReverseRenderer.makeReversedCopy(of: MediaAsset, projectID:, store:, progress: @Sendable (Double) -> Void) async throws -> MediaAsset` | Reversed copy (picture and sound). Add to `project.media`, then set `clip.reversed = true; clip.reversedMediaID = asset.id`. Cancel the Task to stop (`reverseCancelled`). |
 | `FrameGrabber.grabFreezeFrame(project:, at time:, store:) async throws -> MediaAsset` | Photo of the exact frame at the playhead. Add to `project.media`, then `project.insertFreezeFrame(asset, at: time)`. |
 | `LUTLoader.importLUTAsync(from url:, into projectID:, store:) async throws -> LUTAsset` | Preferred: validates a .cube off the main thread and copies it into luts/. Append to `project.luts`; set `visual.lutID`. Errors are `lutInvalid("…")`. (`importLUT` is the synchronous version.) |
-| `LUTLoader.parse(_ text:) throws -> LUTCube`, `LUTLoader.load(_ url:) throws -> LUTCube`, `LUTLoader.loadAsync(_:) async throws -> LUTCube` | Parser. DOMAIN_MIN/MAX describe the input range and are applied once, at render time. |
+| `LUTLoader.parse(_ text:) throws -> LUTCube`, `LUTLoader.load(_ url:) throws -> LUTCube`, `LUTLoader.loadAsync(_:) async throws -> LUTCube` (debug builds) | Parser. DOMAIN_MIN/MAX describe the input range and are applied once, at render time. |
 | `CaptionGenerator.currentAvailability(locale:) -> CaptionAvailability` | `.available, .needsPermission, .denied, .notSupported(language:), .temporarilyUnavailable`; `.message` is the text to show. Hide/disable Auto captions unless available or needsPermission. |
 | `CaptionGenerator.requestAuthorization() async -> SFSpeechRecognizerAuthorizationStatus` | |
 | `CaptionGenerator.generate(project:, store:, locale:) async throws -> [CaptionLine]` | On-device only. Apply with `project.replaceCaptions(lines.map { ($0.text, $0.start, $0.end) })`. |
 | `@MainActor final class VoiceoverRecorder: ObservableObject` | `@Published isRecording, level (0...1), elapsed`. |
-| `VoiceoverRecorder.requestPermission() async -> Bool`, `.permissionDenied` | Microphone permission (iOS 17 API). |
+| `VoiceoverRecorder.requestPermission() async -> Bool` | Microphone permission (iOS 17 API). |
 | `recorder.start(projectID:, store:) async throws`, `recorder.stop(displayName:) async throws -> MediaAsset`, `recorder.cancel()` | Records AAC into media/. Add the asset, then `project.addAudio(asset, role: .voiceover, at: playhead)`. |
 | `BeatDetector.detectBeats(in url: URL) async throws -> [Double]` | "Detect beats": loudness peaks in source seconds; assign to `audioClip.beats`. |
 | `BeatDetector.detect(peaks:peaksPerSecond:minSpacing:sensitivity:) -> [Double]` | Pure version. |
@@ -139,7 +138,7 @@ the screen…"; no partial file is kept. Progress is polled on a `.common` run-l
 | Signature | What it does |
 |---|---|
 | `FontCatalog.all: [FontEntry]` | System fonts (`system-regular`, `system-bold`, `system-serif`, `system-rounded`, `system-mono`) then bundled fonts from `Sources/Resources/Fonts/fonts.json`. |
-| `FontEntry { id, family, postScriptName, displayName, file, licence, isSystem }` | `FontCatalog.bundled` for the licences screen. |
+| `FontEntry { id, family, postScriptName, displayName, file, licence }` | `FontCatalog.bundled` for the licences screen. |
 | `FontCatalog.font(_ id: String, size: CGFloat) -> UIFont` | For UI previews of a font. |
 | `TextRenderer.render(_ content: TextContent, canvas: CGSize, reveal: TextReveal = .full) -> CGImage?` | Text item image at its natural pixel size on a canvas. |
 | `StickerRenderer.render(_ sticker: StickerContent, size: CGSize) -> CGImage?`, `.naturalSize(_:canvas:)` | Sticker image (also usable for picker thumbnails). |

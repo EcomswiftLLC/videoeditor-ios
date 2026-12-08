@@ -30,25 +30,16 @@ enum AdsConfiguration {
         return trimmed
     }
 
+    #if DEBUG
     // MARK: Test devices (debug builds only)
 
-    /// DEBUG ONLY. Add your own device's hashed id between the brackets to get test ads on a real device.
-    /// The id is printed in the Xcode console on the first ad request, in the line that starts with
-    /// "To get test ads on this device, set: ...". Leave this list empty for anything you commit or ship.
-    ///
-    /// To test the consent form for Europe, also set `debug.geography = .EEA` in `AdsManager.consentRequestParameters()`.
-    private static let debugTestDeviceIdentifiers: [String] = [
+    /// Add your own device's hashed id between the brackets to get test ads on a real device. The id is printed in the
+    /// Xcode console on the first ad request, in the line that starts with "To get test ads on this device, set: ...".
+    /// Leave this list empty for anything you commit.
+    static let testDeviceIdentifiers: [String] = [
         // "00000000000000000000000000000000",
     ]
-
-    /// Always empty in Release builds.
-    static var testDeviceIdentifiers: [String] {
-        #if DEBUG
-        return debugTestDeviceIdentifiers
-        #else
-        return []
-        #endif
-    }
+    #endif
 }
 
 /// Finds the view controller that ads, consent forms and share sheets should be presented from.

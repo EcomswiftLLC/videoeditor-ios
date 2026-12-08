@@ -95,8 +95,8 @@ ffmpeg -v error -y -f lavfi -i "color=c=0x00B040:s=1080x1920:r=30:d=4" -f lavfi 
 
 # Photos: the bundled dunes JPEG, a 48 MP JPEG and a HEIC.
 cp "$SAMPLES/desert-dunes.jpg" "$OUT/photo.jpg"
-ffmpeg -v error -y -i "$SAMPLES/mountain-lake.jpg" -vf "scale=8064:6048:flags=lanczos" -q:v 3 "$OUT/photo_48mp.jpg" && note "photo_48mp.jpg ok"
-sips -s format heic "$SAMPLES/mountain-lake.jpg" --out "$OUT/photo.heic" >/dev/null 2>&1 && note "photo.heic ok" || note "WARNING: no HEIC"
+ffmpeg -v error -y -i "$SAMPLES/desert-dunes.jpg" -vf "scale=8064:6048:force_original_aspect_ratio=increase:flags=lanczos,crop=8064:6048" -q:v 3 "$OUT/photo_48mp.jpg" && note "photo_48mp.jpg ok"
+sips -s format heic "$SAMPLES/desert-dunes.jpg" --out "$OUT/photo.heic" >/dev/null 2>&1 && note "photo.heic ok" || note "WARNING: no HEIC"
 
 # A warm 17-point LUT and a broken one.
 python3 - "$OUT" <<'PY'

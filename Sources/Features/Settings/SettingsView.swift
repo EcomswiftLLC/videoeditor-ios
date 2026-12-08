@@ -1,10 +1,12 @@
 import SwiftUI
-import StoreKit
+
+/// The sentence shown wherever an export is offered, and in onboarding and Settings.
+enum AdDisclosure {
+    static let export = "Exporting may ask you to watch a short ad first, when one is available."
+}
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.requestReview) private var requestReview
-    @Environment(\.openURL) private var openURL
     @ObservedObject private var ads = AdsManager.shared
 
     private let mailURL = URL(string: "mailto:support@ecomswiftllc.com")!
@@ -22,7 +24,7 @@ struct SettingsView: View {
                             MTHairline()
                         }
                         link("Privacy policy", symbol: "lock", url: AppInfo.privacyURL)
-                        Text("Ads are shown by Google AdMob. Your videos, photos and projects are never shared with them.")
+                        Text("Ads are shown by Google AdMob. Your videos, photos and projects are never shared with them. \(AdDisclosure.export)")
                             .font(MT.Font.caption)
                             .foregroundStyle(MT.Palette.mist)
                             .fixedSize(horizontal: false, vertical: true)
@@ -34,7 +36,7 @@ struct SettingsView: View {
                         MTHairline()
                         link("Email support@ecomswiftllc.com", symbol: "envelope", url: mailURL)
                         MTHairline()
-                        row("Rate this app", symbol: "star") { rate() }
+                        link("Rate Montara", symbol: "star", url: AppInfo.writeReviewURL)
                     }
 
                     section("About") {
@@ -71,15 +73,6 @@ struct SettingsView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    /// Opens the App Store review page once the app has an App Store id, otherwise Apple's rating prompt.
-    private func rate() {
-        if let url = AppInfo.writeReviewURL() {
-            openURL(url)
-        } else {
-            requestReview()
-        }
-    }
-
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: MT.Space.s) {
             MTSectionTitle(text: title)
@@ -99,7 +92,7 @@ struct SettingsView: View {
 
     private func link(_ title: String, symbol: String, url: URL) -> some View {
         Link(destination: url) { MTRow(title: title, symbol: symbol, external: true) }
-            .accessibilityHint(Text(url.scheme == "mailto" ? "Opens Mail" : "Opens in Safari"))
+            .accessibilityHint(Text(url.scheme == "mailto" ? "Opens Mail" : (url.host == "apps.apple.com" ? "Opens the App Store" : "Opens in Safari")))
             .hoverEffect(.highlight)
     }
 }
@@ -178,17 +171,12 @@ struct LicensesView: View {
         .mtCard(radius: MT.Radius.tile)
     }
 
-    /// Lines of Samples/credits.md (headings and list markers removed), when the build has it.
+    /// The lines of Samples/credits.txt, written for this screen.
     static func sampleCredits(bundle: Bundle = .main) -> [String] {
-        let url = SampleProject.url(for: "credits.md", bundle: bundle) ?? SampleProject.url(for: "credits.txt", bundle: bundle)
-        guard let url, let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
+        guard let url = SampleProject.url(for: "credits.txt", bundle: bundle),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return [] }
         return text.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
-            .map { line in
-                var l = line
-                while l.hasPrefix("#") || l.hasPrefix("-") || l.hasPrefix("*") { l = String(l.dropFirst()).trimmingCharacters(in: .whitespaces) }
-                return l.replacingOccurrences(of: "**", with: "")
-            }
             .filter { !$0.isEmpty }
     }
 

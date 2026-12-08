@@ -37,11 +37,6 @@ final class VoiceoverRecorder: ObservableObject {
         }
     }
 
-    static var permissionDenied: Bool {
-        if #available(iOS 17.0, *) { return AVAudioApplication.shared.recordPermission == .denied }
-        return AVAudioSession.sharedInstance().recordPermission == .denied
-    }
-
     /// Starts recording into `projectID`'s media folder.
     func start(projectID: UUID, store: ProjectStore) async throws {
         guard !isRecording else { return }

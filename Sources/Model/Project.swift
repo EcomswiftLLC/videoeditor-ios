@@ -57,8 +57,6 @@ struct CanvasSettings: Codable, Equatable {
     var aspect: AspectRatio = .portrait9x16
     /// What fills the canvas around footage that does not cover it.
     var background: CanvasBackground = .blur
-    /// Frame rate for preview and the default for export.
-    var frameRate: Int = 30
 }
 
 enum AspectRatio: String, Codable, CaseIterable, Identifiable {
@@ -249,22 +247,11 @@ struct SpeedCurve: Codable, Equatable, Identifiable {
 }
 
 struct ClipAudio: Codable, Equatable {
-    /// 0...2 (200 %).
+    /// 0...1.
     var volume: Double = 1
     var muted: Bool = false
     var fadeIn: Double = 0
     var fadeOut: Double = 0
-    /// Volume over time, as multipliers of `volume`. Times are relative to the clip's start on the timeline.
-    var keyframes: [VolumeKeyframe] = []
-
-    static let maxVolume = 2.0
-}
-
-struct VolumeKeyframe: Codable, Equatable, Identifiable {
-    var id: UUID = UUID()
-    var time: Double
-    var level: Double
-    var easing: Easing = .linear
 }
 
 // MARK: - Look of a clip
@@ -717,7 +704,6 @@ struct AudioClip: Codable, Identifiable, Equatable {
     var muted: Bool = false
     var fadeIn: Double = 0
     var fadeOut: Double = 0
-    var keyframes: [VolumeKeyframe] = []
     /// Beat markers in source time (seconds), placed by tapping or by Detect beats.
     var beats: [Double] = []
 

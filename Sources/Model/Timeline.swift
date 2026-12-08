@@ -166,8 +166,6 @@ extension Clip {
             left.placement.setKeyframe(at: o, value: placement.transform(at: o), easing: .linear)
         }
         right.placement.shiftKeyframes(by: o)
-        left.audio.keyframes = audio.keyframes.filter { $0.time <= o }
-        right.audio.keyframes = audio.keyframes.filter { $0.time >= o }.map { var k = $0; k.time -= o; return k }
         return (left, right)
     }
 
@@ -204,10 +202,8 @@ extension Clip {
         c.sourceStart = TimeMath.quantize(reversed ? mediaDuration - (visibleStart + visibleDuration) : visibleStart)
         if abs(appliedStartTimeline) > TimeMath.epsilon {
             c.placement.shiftKeyframes(by: appliedStartTimeline)
-            c.audio.keyframes = c.audio.keyframes.map { var k = $0; k.time -= appliedStartTimeline; return k }.filter { $0.time >= 0 }
         }
         c.placement.clampKeyframes(to: c.timelineDuration)
-        c.audio.keyframes = c.audio.keyframes.filter { $0.time <= c.timelineDuration + TimeMath.epsilon }
         return c
     }
 
@@ -226,7 +222,6 @@ extension Clip {
         guard oldDuration > TimeMath.epsilon else { return }
         let factor = newDuration / oldDuration
         placement.keyframes = placement.keyframes.map { var k = $0; k.time = TimeMath.quantize(k.time * factor); return k }
-        audio.keyframes = audio.keyframes.map { var k = $0; k.time = TimeMath.quantize(k.time * factor); return k }
         audio.fadeIn = min(audio.fadeIn, newDuration / 2)
         audio.fadeOut = min(audio.fadeOut, newDuration / 2)
     }

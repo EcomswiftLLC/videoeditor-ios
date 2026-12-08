@@ -314,8 +314,6 @@ final class ExportController: ObservableObject {
         phase = result
         exporter = nil
         task = nil
-        // Idempotent; the gate never depends on the view seeing every phase change.
-        RewardedGate.shared.exportEnded()
         endBackgroundTask()
     }
 

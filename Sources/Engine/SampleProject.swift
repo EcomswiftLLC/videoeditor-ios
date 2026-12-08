@@ -98,7 +98,7 @@ enum SampleProject {
             if let a = try? await MediaImporter.importLocalFile(src, kind: .video, displayName: item.title, into: p.id, store: store) { videos.append(a) }
         }
         var photos: [MediaAsset] = []
-        for item in m.photos.prefix(2) {
+        for item in m.photos.prefix(1) {
             guard let src = url(for: item.file, bundle: bundle), let data = try? Data(contentsOf: src) else { continue }
             if let a = try? MediaImporter.importPhotoData(data, ext: src.pathExtension, displayName: item.title, into: p.id, store: store) { photos.append(a) }
         }

@@ -513,10 +513,12 @@ enum TrimHandleMetrics {
         max(12, min(28, (ribbonWidth - 24) / 2 - 8))
     }
 
+#if DEBUG
     /// The part of a ribbon left for moving it, between the two handles' touch areas.
     static func movableWidth(ribbonWidth: CGFloat) -> CGFloat {
         max(0, ribbonWidth - 2 * (trimHandleWidth(ribbonWidth: ribbonWidth) + 8))
     }
+#endif
 }
 
 private struct TrimHandle: View {

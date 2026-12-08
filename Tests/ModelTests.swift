@@ -138,15 +138,14 @@ final class ModelTests: XCTestCase {
 
     func testVolumeEnvelope() {
         let level = { (t: Double) in
-            VolumeEnvelope.level(at: t, duration: 10, volume: 1, muted: false, fadeIn: 2, fadeOut: 2, keyframes: [])
+            VolumeEnvelope.level(at: t, duration: 10, volume: 1, muted: false, fadeIn: 2, fadeOut: 2)
         }
         XCTAssertEqual(level(0), 0, accuracy: 1e-9)
         XCTAssertEqual(level(1), 0.5, accuracy: 1e-9)
         XCTAssertEqual(level(5), 1, accuracy: 1e-9)
         XCTAssertEqual(level(9), 0.5, accuracy: 1e-9)
-        XCTAssertEqual(VolumeEnvelope.level(at: 5, duration: 10, volume: 1, muted: true, fadeIn: 0, fadeOut: 0, keyframes: []), 0)
-        let keys = [VolumeKeyframe(time: 0, level: 1), VolumeKeyframe(time: 4, level: 0)]
-        XCTAssertEqual(VolumeEnvelope.keyframeLevel(at: 2, keys), 0.5, accuracy: 1e-9)
+        XCTAssertEqual(VolumeEnvelope.level(at: 5, duration: 10, volume: 1, muted: true, fadeIn: 0, fadeOut: 0), 0)
+        XCTAssertEqual(VolumeEnvelope.level(at: 5, duration: 10, volume: 2, muted: false, fadeIn: 0, fadeOut: 0), 1, "no boost")
     }
 
     func testOverlayLanesDoNotCollide() {

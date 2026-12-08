@@ -9,10 +9,17 @@ struct EditorView: View {
     @Environment(\.scenePhase) private var scenePhase
     let onClose: () -> Void
 
-    init(project: Project, library: ProjectLibrary, setup: EditorSetup? = nil, onClose: @escaping () -> Void) {
+    init(project: Project, library: ProjectLibrary, onClose: @escaping () -> Void) {
+        _model = StateObject(wrappedValue: EditorModel(project: project, library: library))
+        self.onClose = onClose
+    }
+
+    #if DEBUG
+    init(project: Project, library: ProjectLibrary, setup: EditorSetup, onClose: @escaping () -> Void) {
         _model = StateObject(wrappedValue: EditorModel(project: project, library: library, setup: setup))
         self.onClose = onClose
     }
+    #endif
 
     var body: some View {
         GeometryReader { geo in
@@ -31,7 +38,6 @@ struct EditorView: View {
                 .padding(.top, 58)
                 .padding(.horizontal, MT.Space.m)
         }
-        .background(EditorKeyboardShortcuts(model: model))
         #if DEBUG
         .overlay(alignment: .topLeading) {
             QAStateProbe(model: model, playback: model.playback, recorder: model.recorder)
@@ -178,9 +184,11 @@ private struct EditorTopBar: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: MT.Space.s)
             MTIconButton(symbol: "arrow.uturn.backward", label: "Undo", disabled: !model.canUndo) { model.undo() }
+                .editorShortcut(EditorShortcut.undo, model)
                 .accessibilityHint(Text(model.undoLabel ?? ""))
                 .hoverEffect(.highlight)
             MTIconButton(symbol: "arrow.uturn.forward", label: "Redo", disabled: !model.canRedo) { model.redo() }
+                .editorShortcut(EditorShortcut.redo, model)
                 .accessibilityHint(Text(model.redoLabel ?? ""))
                 .hoverEffect(.highlight)
             Button {
@@ -190,6 +198,7 @@ private struct EditorTopBar: View {
                 ExportPillLabel()
             }
             .buttonStyle(.plain)
+            .editorShortcut(EditorShortcut.export, model)
             .disabled(!model.canExport)
             .opacity(model.canExport ? 1 : 0.4)
             .hoverEffect(.lift)
@@ -237,9 +246,11 @@ private struct TransportBar: View {
                 .fixedSize()
             Spacer(minLength: MT.Space.s)
             MTIconButton(symbol: "backward.frame.fill", label: "Previous frame") { playback.step(by: -1) }
+                .editorShortcut(EditorShortcut.previousFrame, model)
                 .hoverEffect(.highlight)
             playButton
             MTIconButton(symbol: "forward.frame.fill", label: "Next frame") { playback.step(by: 1) }
+                .editorShortcut(EditorShortcut.nextFrame, model)
                 .hoverEffect(.highlight)
             Spacer(minLength: MT.Space.s)
             if zoom {
@@ -276,6 +287,7 @@ private struct TransportBar: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .editorShortcut(EditorShortcut.playPause, model)
         .hoverEffect(.lift)
         .accessibilityLabel(Text(playback.isPlaying ? "Pause" : "Play"))
     }
@@ -357,6 +369,7 @@ private struct ShortEditorBar: View {
                 .accessibilityValue(Text("\(TimeMath.spoken(playback.currentTime)) of \(TimeMath.spoken(playback.duration))"))
             Spacer(minLength: MT.Space.s)
             MTIconButton(symbol: "backward.frame.fill", label: "Previous frame") { playback.step(by: -1) }
+                .editorShortcut(EditorShortcut.previousFrame, model)
             Button {
                 playback.toggle()
             } label: {
@@ -368,13 +381,17 @@ private struct ShortEditorBar: View {
                     .contentShape(Circle())
             }
             .buttonStyle(.plain)
+            .editorShortcut(EditorShortcut.playPause, model)
             .accessibilityLabel(Text(playback.isPlaying ? "Pause" : "Play"))
             MTIconButton(symbol: "forward.frame.fill", label: "Next frame") { playback.step(by: 1) }
+                .editorShortcut(EditorShortcut.nextFrame, model)
             Spacer(minLength: MT.Space.s)
             KeyframeButton(model: model, playback: model.playback)
             MTIconButton(symbol: "arrow.uturn.backward", label: "Undo", disabled: !model.canUndo) { model.undo() }
+                .editorShortcut(EditorShortcut.undo, model)
                 .accessibilityHint(Text(model.undoLabel ?? ""))
             MTIconButton(symbol: "arrow.uturn.forward", label: "Redo", disabled: !model.canRedo) { model.redo() }
+                .editorShortcut(EditorShortcut.redo, model)
                 .accessibilityHint(Text(model.redoLabel ?? ""))
             Button {
                 playback.pause()
@@ -383,6 +400,7 @@ private struct ShortEditorBar: View {
                 ExportPillLabel()
             }
             .buttonStyle(.plain)
+            .editorShortcut(EditorShortcut.export, model)
             .disabled(!model.canExport)
             .opacity(model.canExport ? 1 : 0.4)
             .accessibilityLabel(Text("Export"))
@@ -418,6 +436,7 @@ private struct ToolStrip: View {
                 HStack(spacing: 2) {
                     ForEach(model.tools) { tool in
                         ToolButton(tool: tool)
+                            .editorShortcut(EditorShortcut.forTool(tool.id), model)
                     }
                 }
                 .padding(.horizontal, MT.Space.s)
@@ -555,9 +574,21 @@ private struct InspectorColumn: View {
             .padding(.horizontal, MT.Space.m)
             .padding(.top, MT.Space.s)
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                    ForEach(model.tools) { tool in
-                        ToolButton(tool: tool, large: true, tileHeight: compact ? 60 : 80)
+                // Not lazy: a tile below the fold still has to answer its keyboard shortcut (Delete, Duplicate).
+                let tools = model.tools
+                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    ForEach(Array(stride(from: 0, to: tools.count, by: 3)), id: \.self) { start in
+                        GridRow {
+                            ForEach(start..<start + 3, id: \.self) { index in
+                                if index < tools.count {
+                                    ToolButton(tool: tools[index], large: true, tileHeight: compact ? 60 : 80)
+                                        .editorShortcut(EditorShortcut.forTool(tools[index].id), model)
+                                        .id(tools[index].id)
+                                } else {
+                                    Color.clear.gridCellUnsizedAxes([.horizontal, .vertical])
+                                }
+                            }
+                        }
                     }
                 }
                 .padding(MT.Space.s)
@@ -566,40 +597,29 @@ private struct InspectorColumn: View {
     }
 }
 
-/// Hidden buttons that give the editor its keyboard shortcuts (they also appear in the iPad shortcut list).
-private struct EditorKeyboardShortcuts: View {
-    @ObservedObject var model: EditorModel
+/// Keyboard shortcuts sit on the visible control that does the same thing. They are off while text is being typed and
+/// while the export sheet is up.
+private enum EditorShortcut {
+    static let playPause = KeyboardShortcut(.space, modifiers: [])
+    static let undo = KeyboardShortcut("z", modifiers: .command)
+    static let redo = KeyboardShortcut("z", modifiers: [.command, .shift])
+    static let previousFrame = KeyboardShortcut(.leftArrow, modifiers: [])
+    static let nextFrame = KeyboardShortcut(.rightArrow, modifiers: [])
+    static let export = KeyboardShortcut("e", modifiers: .command)
 
-    var body: some View {
-        ZStack {
-            Button("Play or pause") { model.playback.toggle() }
-                .keyboardShortcut(.space, modifiers: [])
-            Button("Undo last change") { model.undo() }
-                .keyboardShortcut("z", modifiers: .command)
-            Button("Redo last change") { model.redo() }
-                .keyboardShortcut("z", modifiers: [.command, .shift])
-            Button("Split at playhead") { model.split() }
-                .keyboardShortcut("b", modifiers: .command)
-            Button("Delete selection") { model.deleteSelection() }
-                .keyboardShortcut(.delete, modifiers: [])
-            Button("Previous frame") { model.playback.step(by: -1) }
-                .keyboardShortcut(.leftArrow, modifiers: [])
-            Button("Next frame") { model.playback.step(by: 1) }
-                .keyboardShortcut(.rightArrow, modifiers: [])
-            Button("Duplicate selection") { model.duplicateSelection() }
-                .keyboardShortcut("d", modifiers: .command)
-            Button("Export video") {
-                model.playback.pause()
-                model.showExport = true
-            }
-            .keyboardShortcut("e", modifiers: .command)
-            .disabled(!model.canExport)
+    static func forTool(_ id: String) -> KeyboardShortcut? {
+        switch id {
+        case "split": return KeyboardShortcut("b", modifiers: .command)
+        case "duplicate": return KeyboardShortcut("d", modifiers: .command)
+        case "delete": return KeyboardShortcut(.delete, modifiers: [])
+        default: return nil
         }
-        .disabled(model.isEditingText || model.showExport)
-        .opacity(0)
-        .frame(width: 0, height: 0)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    }
+}
+
+private extension View {
+    @MainActor func editorShortcut(_ shortcut: KeyboardShortcut?, _ model: EditorModel) -> some View {
+        keyboardShortcut(model.isEditingText || model.showExport ? nil : shortcut)
     }
 }
 

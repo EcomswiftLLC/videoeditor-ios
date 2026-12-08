@@ -156,7 +156,6 @@ extension Project {
         a.volume = clip.audio.volume
         a.fadeIn = clip.audio.fadeIn
         a.fadeOut = clip.audio.fadeOut
-        a.keyframes = clip.audio.keyframes
         audio.append(a)
         mainTrack[i].audio.muted = true
         return a.id

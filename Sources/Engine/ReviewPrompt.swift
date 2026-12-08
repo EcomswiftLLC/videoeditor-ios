@@ -2,18 +2,15 @@ import Foundation
 
 /// When Montara may ask for an App Store rating (Apple's `requestReview` only, no custom star screens, no rewards).
 ///
-/// Asked right after a successful export, once the person has made at least 3, and only if all of these hold:
-/// (a) the export really saved or shared a result, (b) at least 2 days or 3 sessions since install, (c) no ad shown in the
-/// last 60 seconds and no ad or share sheet on screen, (d) not yet asked in this app version and not in the last 120 days,
-/// (e) never after an error or a cancel.
+/// Asked only right after a video was saved to Photos, from the 3rd such save, and only if all of these hold:
+/// (a) at least 2 days or 3 sessions since install, (b) no ad shown in the last 60 seconds and no ad on screen,
+/// (c) not yet asked in this app version and not in the last 120 days.
 struct ReviewPromptPolicy: Equatable {
     static let minimumExports = 3
     static let minimumDaysSinceInstall: Double = 2
     static let minimumSessions = 3
     static let adQuietSeconds: TimeInterval = 60
     static let minimumDaysBetweenPrompts: Double = 120
-
-    enum Outcome: Equatable { case saved, shared, failed, cancelled }
 
     struct State: Equatable {
         var successfulExports: Int = 0
@@ -24,17 +21,15 @@ struct ReviewPromptPolicy: Equatable {
         var lastAdShownAt: Date?
     }
 
-    static func shouldPrompt(state: State, outcome: Outcome, now: Date, currentVersion: String, adOrShareSheetOnScreen: Bool) -> Bool {
-        // (a) and (e): only right after a real save or share.
-        guard outcome == .saved || outcome == .shared else { return false }
+    static func shouldPrompt(state: State, now: Date, currentVersion: String, adOrShareSheetOnScreen: Bool) -> Bool {
         guard state.successfulExports >= minimumExports else { return false }
-        // (b)
+        // (a)
         let days = now.timeIntervalSince(state.installDate) / 86_400
         guard days >= minimumDaysSinceInstall || state.sessions >= minimumSessions else { return false }
-        // (c)
+        // (b)
         if adOrShareSheetOnScreen { return false }
         if let ad = state.lastAdShownAt, now.timeIntervalSince(ad) < adQuietSeconds { return false }
-        // (d)
+        // (c)
         if state.lastPromptVersion == currentVersion { return false }
         if let last = state.lastPromptDate, now.timeIntervalSince(last) / 86_400 < minimumDaysBetweenPrompts { return false }
         return true
@@ -88,14 +83,11 @@ final class ReviewPromptTracker {
         defaults.set(clock().timeIntervalSince1970, forKey: Key.lastAd)
     }
 
-    /// Records the outcome of an export and returns true when the rating prompt should be shown now.
+    /// Records a video saved to Photos and returns true when the rating prompt should be shown now.
     /// The caller shows it with `requestReview` and then calls `recordPromptShown`.
-    @discardableResult
-    func recordExport(_ outcome: ReviewPromptPolicy.Outcome, adOrShareSheetOnScreen: Bool, version: String = AppInfo.version) -> Bool {
-        if outcome == .saved || outcome == .shared {
-            defaults.set(defaults.integer(forKey: Key.exports) + 1, forKey: Key.exports)
-        }
-        return ReviewPromptPolicy.shouldPrompt(state: state, outcome: outcome, now: clock(), currentVersion: version, adOrShareSheetOnScreen: adOrShareSheetOnScreen)
+    func recordSavedExport(adOrShareSheetOnScreen: Bool, version: String = AppInfo.version) -> Bool {
+        defaults.set(defaults.integer(forKey: Key.exports) + 1, forKey: Key.exports)
+        return ReviewPromptPolicy.shouldPrompt(state: state, now: clock(), currentVersion: version, adOrShareSheetOnScreen: adOrShareSheetOnScreen)
     }
 
     func recordPromptShown(version: String = AppInfo.version) {
@@ -106,18 +98,12 @@ final class ReviewPromptTracker {
 
 /// App identity and links.
 enum AppInfo {
-    /// The App Store id, set once the App Store record exists. While empty, "Rate this app" uses the system prompt.
-    static let appStoreID = ""
+    /// The App Store page, opened at "Write a Review".
+    static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6840748277?action=write-review")!
 
     static let privacyURL = URL(string: "https://ecomswiftllc.github.io/montara/privacy/")!
     static let termsURL = URL(string: "https://ecomswiftllc.github.io/montara/terms/")!
     static let supportURL = URL(string: "https://ecomswiftllc.github.io/montara/support/")!
-
-    static func writeReviewURL(appStoreID: String = appStoreID) -> URL? {
-        let id = appStoreID.trimmingCharacters(in: .whitespaces)
-        guard !id.isEmpty, id.allSatisfy(\.isNumber) else { return nil }
-        return URL(string: "https://apps.apple.com/app/id\(id)?action=write-review")
-    }
 
     static var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"

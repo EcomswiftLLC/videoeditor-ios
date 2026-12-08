@@ -159,7 +159,7 @@ class QAUITestCase: XCTestCase {
     func button(_ label: String, prefix: Bool = false) -> XCUIElement {
         let p = prefix ? NSPredicate(format: "label BEGINSWITH %@", label) : NSPredicate(format: "label == %@", label)
         let matches = app.buttons.matching(p)
-        // Several matches: the editor's hidden keyboard-shortcut buttons share labels ("Export video", "Next frame").
+        // Several matches (a bar and a sheet can use the same label).
         // Prefer the one that can be tapped, then any that has a size and sits in the window.
         if matches.count > 1 {
             let all = matches.allElementsBoundByIndex
@@ -559,7 +559,7 @@ class QAUITestCase: XCTestCase {
     }
 
     func closePanel() {
-        // The panel's own Done (a real frame; hidden keyboard-shortcut buttons have none). Checked through the state
+        // The panel's own Done. Checked through the state
         // probe and tapped again if the panel is still open: once in a while a synthesized tap right after a long
         // background job (reverse) is not delivered on the iPad mini simulator. Three missed taps is a real failure.
         if (state()["panel"] ?? "none") == "none" {
@@ -983,8 +983,7 @@ final class FeatureUITests: QAUITestCase {
         }
     }
 
-    /// Taps Export and waits for the sheet itself (its 720p choice). The editor also holds a hidden "Export video" shortcut
-    /// button, so that label alone does not prove the sheet is up; a tap the simulator dropped is repeated and noted.
+    /// Taps Export and waits for the sheet itself (its 720p choice). A tap the simulator dropped is repeated and noted.
     func openExportSheet() {
         for attempt in 0..<3 {
             tap("Export")

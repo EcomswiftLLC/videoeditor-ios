@@ -549,14 +549,13 @@ final class KeyframeEngineTests: XCTestCase {
         XCTAssertEqual(plain.base.x, 0.9)
     }
 
-    func testVolumeSampleTimesFollowFadesAndKeyframes() {
-        let times = VolumeEnvelope.sampleTimes(duration: 4, fadeIn: 0.5, fadeOut: 0.5,
-                                               keyframes: [VolumeKeyframe(time: 2, level: 0.5, easing: .easeInOut), VolumeKeyframe(time: 3, level: 1)])
+    func testVolumeSampleTimesFollowFades() {
+        let times = VolumeEnvelope.sampleTimes(duration: 4, fadeIn: 0.5, fadeOut: 0.5)
         XCTAssertEqual(times.first, 0)
         XCTAssertEqual(times.last, 4)
-        XCTAssertTrue(times.contains(2))
         XCTAssertTrue(times.contains(0.5))
-        XCTAssertTrue(times.filter { $0 > 2 && $0 < 3 }.count >= 5, "eased stretches are sampled densely")
+        XCTAssertTrue(times.contains(3.5))
+        XCTAssertTrue(times.filter { $0 > 0 && $0 < 0.5 }.count >= 3, "fades are sampled densely")
         XCTAssertEqual(times, times.sorted())
     }
 }

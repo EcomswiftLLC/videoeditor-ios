@@ -57,7 +57,6 @@ struct MTButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == MTButtonStyle {
     static var mtPrimary: MTButtonStyle { MTButtonStyle(kind: .primary) }
     static var mtPrimaryWide: MTButtonStyle { MTButtonStyle(kind: .primary, fullWidth: true) }
-    static var mtSecondary: MTButtonStyle { MTButtonStyle(kind: .secondary) }
     static var mtSecondaryWide: MTButtonStyle { MTButtonStyle(kind: .secondary, fullWidth: true) }
     static var mtQuiet: MTButtonStyle { MTButtonStyle(kind: .quiet) }
 }
@@ -162,38 +161,6 @@ struct FlowLayout: Layout {
             }
             y += lineHeight + spacing
         }
-    }
-}
-
-// MARK: - Strength slider
-
-/// A labelled slider with its value shown as a percentage. Uses the system slider, so VoiceOver can adjust it.
-struct StrengthSlider: View {
-    let title: String
-    @Binding var value: Double
-    var range: ClosedRange<Double> = 0...1
-    var onCommit: () -> Void = {}
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(title).font(MT.Font.label).foregroundStyle(MT.Palette.mist)
-                Spacer()
-                Text(percent).font(MT.Font.readout).foregroundStyle(MT.Palette.pearl)
-            }
-            .accessibilityHidden(true)
-            Slider(value: $value, in: range, onEditingChanged: { editing in if !editing { onCommit() } })
-                .tint(MT.Palette.iris)
-                .frame(minHeight: 44)
-                .accessibilityLabel(Text(title))
-                .accessibilityValue(Text(percent))
-        }
-    }
-
-    private var percent: String {
-        let span = range.upperBound - range.lowerBound
-        let fraction = span > 0 ? (value - range.lowerBound) / span : 0
-        return "\(Int((fraction * 100).rounded())) %"
     }
 }
 
