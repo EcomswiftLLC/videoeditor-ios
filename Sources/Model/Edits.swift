@@ -350,8 +350,6 @@ extension Project {
         right.sourceStart = a.sourceStart + offset
         right.sourceDuration = a.sourceDuration - offset
         right.fadeIn = 0
-        left.keyframes = a.keyframes.filter { $0.time <= offset }
-        right.keyframes = a.keyframes.filter { $0.time >= offset }.map { var k = $0; k.time -= offset; return k }
         audio[i] = left
         audio.insert(right, at: i + 1)
         return right.id
@@ -405,10 +403,6 @@ extension Project {
         a.sourceDuration -= applied
         let maxDuration = media > 0 ? media - a.sourceStart : a.sourceDuration + max(0, endDelta)
         a.sourceDuration = TimeMath.quantize((a.sourceDuration + endDelta).clamped(TimeMath.minimumDuration, max(TimeMath.minimumDuration, maxDuration)))
-        if abs(applied) > TimeMath.epsilon {
-            a.keyframes = a.keyframes.map { var k = $0; k.time -= applied; return k }.filter { $0.time >= 0 }
-        }
-        a.keyframes = a.keyframes.filter { $0.time <= a.sourceDuration + TimeMath.epsilon }
         a.fadeIn = min(a.fadeIn, a.sourceDuration / 2)
         a.fadeOut = min(a.fadeOut, a.sourceDuration / 2)
         guard a != audio[i] else { return false }
