@@ -1,7 +1,7 @@
 Montara is a video editor for iPhone and iPad with a real multi-track timeline. Cut your clips, layer picture in picture, titles and stickers, add music and voiceover, and export a clean video with no watermark. It is free, there is no account, and your projects stay on your device.
 
 A REAL TIMELINE
-- Split, trim, duplicate, reorder and delete clips, then step through frame by frame
+- Split, trim, duplicate, reorder and delete clips, with frame-by-frame buttons on iPad and in landscape
 - A main track plus overlay lanes for video, photos, text and stickers, and separate lanes for music, sound and voiceover
 - Undo and redo every step, and your project saves itself as you edit
 - Formats for every screen: 9:16, 1:1, 4:5, 16:9 and 21:9, with a color or blurred background
@@ -40,10 +40,10 @@ EXPORT
 - Save to Photos or share. No watermark, ever
 
 START IN SECONDS
-- Open the sample project to see every tool at work, or start from your own videos and photos
+- Open the sample project to see transitions, looks, titles, picture in picture and beat markers at work, or start from your own videos and photos
 
 FREE, WITH ADS
-Montara is free. A banner appears on the Home screen, and a short ad plays before each export. If no ad is available, the export still goes ahead. There are no in-app purchases and no sign-up.
+Montara is free. A banner appears on the Home screen, and exporting may ask you to watch a short ad first, when one is available. There are no in-app purchases and no sign-up.
 
 YOUR VIDEOS STAY YOURS
 Editing, captions and voiceover recording all happen on your device. Montara does not upload your videos, photos or recordings. The microphone is used only when you record a voiceover, and Photos access only to save your exports.

@@ -112,9 +112,9 @@ def footer(root):
 # ----------------------------------------------------------------------------- home
 FAQ = [
     ("Is Montara really free?",
-     "<p>Yes. There is no subscription, no in-app purchase and no watermark on your videos. Ads from Google AdMob pay for the app: a banner on the Home screen, and one short ad before each export.</p>"),
+     "<p>Yes. There is no subscription, no in-app purchase and no watermark on your videos. Ads from Google AdMob pay for the app: a banner on the Home screen, and exporting may ask you to watch a short ad first, when one is available.</p>"),
     ("What happens if I do not want to watch the ad?",
-     "<p>Ads pay for Montara, so each export starts once the ad has played. If no ad is available, for example when you are offline, the export goes ahead without one. Saving or sharing a video you already exported never shows another ad.</p>"),
+     "<p>Ads pay for Montara, so when an ad is available the export starts once you have watched it, and \"Not now\" exports nothing. If no ad is available, for example when you are offline, the export goes ahead without one. Saving or sharing a video you already exported never shows another ad.</p>"),
     ("Are my videos uploaded anywhere?",
      "<p>No. Editing, captions and voiceover recording happen on your iPhone or iPad. Montara has no account and no server that receives your videos, and your media is never shared with the ad network.</p>"),
     ("How do auto captions work?",
@@ -130,7 +130,7 @@ FAQ = [
 ]
 
 GROUPS = [
-    ("video", "The timeline", ["Split, trim, duplicate, reorder and delete, frame by frame",
+    ("video", "The timeline", ["Split, trim, duplicate, reorder and delete clips",
                                "A main track plus overlay lanes, and separate music, sound and voiceover lanes",
                                "Undo and redo every step; projects save as you edit",
                                "9:16, 1:1, 4:5, 16:9 and 21:9, with a colour or blurred background"]),
@@ -146,7 +146,7 @@ GROUPS = [
                                                "Dissolves, slides, pushes, wipes, zooms, iris, blur and spin",
                                                "0.25x to 4x, or speed curves",
                                                "Reverse a clip or freeze a frame"]),
-    ("audio", "Music and voiceover", ["Music and sound from your files, with fades and volume keyframes",
+    ("audio", "Music and voiceover", ["Music and sound from your files, with volume and fades",
                                       "Record a voiceover onto the timeline",
                                       "Beat markers to cut on",
                                       "Detach a clip's audio to edit it on its own"]),
@@ -276,7 +276,7 @@ def build_index():
     <div class="wrap">
       <h2 id="h-features">Every tool, on one timeline</h2>
       <div class="section-body">
-        <p>Each colour is a lane on Montara's timeline. Select anything on it and its controls open beside the preview.</p>
+        <p>Each colour is a lane on Montara's timeline. Select anything on it to see its tools.</p>
         <div class="groups">
 {groups}
         </div>
@@ -310,7 +310,7 @@ def build_index():
             <h3>Where you see ads</h3>
             <ul>
               <li>A banner on the Home screen, never over your preview or timeline.</li>
-              <li>One short ad when you tap Export, before the video renders.</li>
+              <li>When you export, a short ad is offered first, if one is available.</li>
             </ul>
           </div>
           <div>
@@ -342,13 +342,13 @@ def build_index():
 # ----------------------------------------------------------------------------- support
 SUPPORT = [
     ("How do I start?",
-     "<ol><li>On Home, open the sample project to see every tool at work, or start a new project and pick the format, such as 9:16.</li><li>Add videos and photos from Photos or Files.</li><li>Tap a clip on the timeline to select it, then choose a tool below the timeline.</li><li>Tap Export, choose resolution and frame rate, and save or share the video.</li></ol>"),
+     "<ol><li>On Home, open the sample project to see a finished edit, or start a new project and pick the format, such as 9:16.</li><li>Add videos and photos from Photos or Files.</li><li>Tap a clip on the timeline to select it, then choose a tool below the timeline.</li><li>Tap Export, choose resolution and frame rate, and save or share the video.</li></ol>"),
     ("Auto captions are not offered",
      "<p>Captions need on-device speech recognition for your language, which depends on your device and iOS version. If Montara says it is not available, check Settings > General > Language and Region, and allow Speech Recognition for Montara in Settings > Privacy and Security. There is no server fallback, so captions never leave your device.</p>"),
     ("My export stopped",
      "<p>Keep Montara open until the export finishes. iOS gives apps only a short time in the background, so an export can stop if you switch apps for long. No partial file is kept; start the export again. Long 4K exports take more time and storage, so try 1080p if space is short.</p>"),
     ("Why am I asked to watch an ad?",
-     "<p>Ads pay for Montara. Each export starts after one short ad. If no ad is available, the export goes ahead for free, and saving or sharing a finished video never shows another ad.</p>"),
+     "<p>Ads pay for Montara. Exporting may ask you to watch a short ad first, when one is available. If no ad is available, the export goes ahead for free, and saving or sharing a finished video never shows another ad.</p>"),
     ("Voiceover does not record",
      "<p>Allow the microphone for Montara in Settings > Privacy and Security > Microphone. Everything else works without it.</p>"),
     ("I want to change my ad or tracking choice",

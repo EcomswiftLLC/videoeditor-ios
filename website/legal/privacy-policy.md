@@ -46,7 +46,7 @@ Montara asks for speech recognition access the first time you start Auto caption
 
 ## 6. Advertising (Google AdMob)
 
-Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The app shows a banner ad on the Home screen and, when you tap Export, offers one short rewarded video ad before the export starts. No ad covers your preview, your timeline or your editing tools.
+Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The app shows a banner ad on the Home screen and, when you export, offers one short rewarded video ad before the export starts, when one is available. No ad covers your preview, your timeline or your editing tools.
 
 To show and measure ads, the Google Mobile Ads SDK in the app may collect and use, according to Google:
 

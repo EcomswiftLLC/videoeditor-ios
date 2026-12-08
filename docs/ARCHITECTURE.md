@@ -76,7 +76,7 @@ enum FontCatalog         // bundled OFL fonts + system fonts, by id
   chroma key, keyframed transform, transition → overlays in lane order with blend modes and entrance/exit animations →
   text, captions and stickers (cached CGImages). The instruction carries an immutable render snapshot, so the
   compositor never touches the live model.
-- Audio: every clip with sound gets an audio track; `AVMutableAudioMix` volume ramps follow fades and keyframes
+- Audio: every clip with sound gets an audio track; `AVMutableAudioMix` volume ramps follow the fades
   (`VolumeEnvelope.sampleTimes`). Speed changes keep pitch with `.spectral` time pitch.
 - Preview renders at a reduced size (canvas short side 720) for speed; export renders at the chosen size.
 - Export: `AVAssetExportSession` with the custom compositor (`HEVCHighestQuality` or `HighestQuality` preset), frame

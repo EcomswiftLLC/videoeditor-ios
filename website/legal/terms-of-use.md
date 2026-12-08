@@ -24,7 +24,7 @@ We give you a personal, non-exclusive, non-transferable, revocable licence to in
 Montara is free. There is no subscription and no in-app purchase, and exports carry no watermark. The app is supported by advertising from Google AdMob:
 
 - a banner ad can appear on the Home screen;
-- when you tap Export, the app offers one short rewarded video ad before the export starts;
+- when you export, the app offers one short rewarded video ad before the export starts, when one is available;
 - if no ad is available, the export goes ahead without one;
 - saving or sharing a finished export does not show another ad.
 

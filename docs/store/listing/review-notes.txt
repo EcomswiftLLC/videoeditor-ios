@@ -1,17 +1,37 @@
-Montara is a free multi-track video editor. There is no account, no login and no demo credentials. Everything works on first launch and offline, except ads.
+Montara is a free multi-track video editor for iPhone and iPad. No account, no login, no in-app purchases. Editing works offline.
 
-How to test:
-1. Launch the app and answer the privacy (consent) and tracking prompts either way.
-2. On Home, tap "Try the sample project". It opens a ready-made edit built from bundled clips: several clips with transitions and looks, a photo with a keyframed zoom, a title, a sticker, a picture in picture and a music track with beat markers. You can also start a new project and pick videos and photos from your library.
-3. In the editor, tap a clip on the timeline to select it, then use the tool bar: split, trim, speed, color and looks, text, stickers, transitions, audio, captions.
-4. Tap Export, choose the resolution and frame rate, and tap Export video. A short rewarded video ad (Google AdMob) plays first; then the video renders and can be saved to Photos or shared. If no ad is available, the export still goes ahead for free.
+FIRST LAUNCH
+Welcome screens come first. After them, Google's consent form appears only where the law requires it, then, if ads are allowed, Apple's tracking prompt. Either answer is fine.
 
-Ads: one AdMob banner on the Home screen only, and one rewarded ad before each export. There are no in-app purchases. The Google UMP consent form and the App Tracking Transparency prompt appear on first launch; ads still work (non-personalised) if tracking is declined.
+QUICK TEST
+Home > "Try the sample project" opens a finished edit made of bundled clips, with transitions, looks, a zooming photo, a title, a sticker, a picture in picture and music with beat markers. "New project" uses your own videos and photos (photo picker or Files).
 
-Captions: Auto captions use Apple's on-device speech recognition (requiresOnDeviceRecognition). They are offered only when the device supports on-device recognition for the current language; otherwise the app says so. Nothing is sent to a server. The bundled sample clips have no speech, so to try captions record a short voiceover first or import a video with speech.
+HOME
+Long press a project: Open, Rename, Duplicate, Delete. The gear opens Settings: privacy, terms, support, Rate Montara (opens the App Store review page), licenses, and "Ad privacy choices" only where consent rules require it.
 
-Permissions: microphone only when you tap Record for a voiceover; speech recognition only when you start Auto captions; "add to photo library" only when you save an export. Videos and photos are picked with the system photo picker, which needs no library permission.
+TOOLS (below the timeline; on iPad and in landscape, tiles beside the preview)
+Nothing selected: Media, Split, Audio (music or sound effect from Files, voiceover), Text, Stickers, Overlay, Captions, Canvas, Filters, Reorder.
+Video or photo on the main track: Split, Speed, Volume, Mute, Extract audio, Reverse, Freeze frame, Crop (with rotate, flip), Fit/Fill frame, Adjust, Looks, LUT (imports .cube), Chroma key, Transition (not on the first clip), Animation (keyframes), Reorder, Duplicate, Delete.
+Overlay: Animation (entrance, exit, keyframes), Opacity (blend modes), Split, Bring forward, Send back, Duplicate, Delete; video and photo overlays add Speed, Volume, Crop, Adjust, Looks, LUT, Chroma key, Reverse; text adds Edit text; stickers add Sticker.
+Audio: Split, Volume (fades), Mute, Beats, Duplicate, Delete.
+Tools that do not fit the selection are dimmed (a photo has no Speed). Easing choices appear with two or more keyframes.
 
-Sample media: the clips and photos are from Pexels (Pexels License, credits in the app's licenses screen); the music bed is our own composition. The text fonts are SIL Open Font License fonts.
+GESTURES
+Timeline: tap to select; drag sideways to scrub, up or down to see more lanes; pinch to zoom; drag a selected clip's ends to trim; drag a selected overlay or audio clip to move it; tap the mark between two clips for a transition. Preview: tap to play or pause, or to select an overlay; drag, pinch or rotate it. Reorder: drag the rows. No drag and drop from other apps.
+
+KEYBOARD (the matching button must be on screen)
+Space play/pause, Command-Z undo, Shift-Command-Z redo, Command-E export, Command-B split, Command-D duplicate, Delete key removes the selection, arrows step one frame (iPad and iPhone landscape, which also have the frame and zoom buttons).
+
+DEPENDS ON THE DEVICE
+Auto captions need on-device speech recognition for your language, otherwise the app says so. The sample has no speech: record a voiceover or import a talking video. 4K and HEVC appear only where the device can encode them.
+
+ADS
+One banner on Home once you have a project. Tap Export, then "Export video": if a rewarded ad is ready, an alert offers "Watch ad" or "Not now". Watching to the end starts the export. Closing early exports nothing; the next tap waits up to 6 seconds for a new ad. With no ad available (offline, no fill) the export just runs. Each export, including "Try again", asks again. Save to Photos and Share show no ad. No watermark.
+
+RATING
+Apple's own prompt only, after saving to Photos: 3rd save or later, 2 days or 3 sessions after install, not within 60 seconds of an ad, once per version, 120 days apart. Apple decides whether it appears.
+
+PERMISSIONS
+Microphone when recording a voiceover, speech recognition for captions, add-to-Photos when saving.
 
 Contact: support@ecomswiftllc.com
