@@ -44,11 +44,14 @@ jobs:
           APIPATH: ${{ inputs.path }}
           BODY: ${{ inputs.body }}
         run: |
+          set -o pipefail
           export ASC_KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8"
+          # This repository is public, so its logs are too: blank every personal field before anything is printed.
+          redact() { sed -u -E 's/("(contact[A-Za-z]*|demoAccount(Name|Password)|email|firstName|lastName|username|phoneNumber)": )"[^"]*"/\1"[redacted]"/g'; }
           if [ "$MODE" = "job" ]; then
-            python tools/asc.py job "$APIPATH" | tee asc-output.txt
+            python tools/asc.py job "$APIPATH" | redact | tee asc-output.txt
           else
-            python tools/asc.py call "$METHOD" "$APIPATH" "$BODY" | tee asc-output.txt
+            python tools/asc.py call "$METHOD" "$APIPATH" "$BODY" | redact | tee asc-output.txt
           fi
       - name: Remove key
         if: always()
