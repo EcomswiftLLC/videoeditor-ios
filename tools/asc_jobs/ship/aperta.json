@@ -1,0 +1,113 @@
+{
+ "appId": "6836010352",
+ "description": "Edit, combine and resize photos on your iPhone or iPad. Aperta is a free photo studio that keeps your pictures on your device. There is no account, and nothing is uploaded.\n\nEDIT\n- Crop, straighten, rotate and flip\n- 13 adjustment dials and auto enhance\n- 24 filters: 17 made for Aperta and 7 built on Apple's photo effects\n- Text, stickers, emoji, shapes and drawing\n- A blur and pixelate brush to soften a face, a number plate or an address. These effects reduce detail but cannot promise to hide something, so cover anything sensitive with a drawing stroke\n- Remove the background, on your device\n- Frames, borders and canvas shapes\n- Save as JPG, PNG or HEIC\n\nMORE TOOLS\n- Collage: combine two to nine photos\n- Compress: make files smaller, with the quality you choose\n- Resize: exact sizes, and presets for popular social networks\n- Convert: HEIC, JPG and PNG, or photos to one PDF\n- Watermark: add your name or logo to many photos at once\n- ID photo: passport and visa photo sizes with a print sheet. Rules differ by country and change over time, so check the requirements of the office that issues your document\n- Photo details: see location and camera details, then save a copy without the location, place names and common identifying details such as serial numbers and owner names\n\nPRIVATE BY DESIGN\nEditing, background removal and every other tool run on your device. Your photos are never uploaded. Very large photos are scaled down when they are opened (up to 4096 pixels on the long side in the batch tools, 3072 in Collage and 6144 in the editor). The editor and the batch tools tell you when that happens.\n\nFREE, WITH ADS\nAperta is free. A Google AdMob banner at the bottom of the Home screen pays for it, and it is the only ad in the app. Saving, sharing and exporting never involve an ad. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.\n\nQuestions or ideas? Write to support@ecomswiftllc.com.",
+ "promotionalText": null,
+ "keywords": "picture,image,filters,crop,background remover,passport,convert,pdf,exif,watermark,heic,blur,visa",
+ "notes": "Aperta is a photo editor and set of photo tools. All photo processing is on the device. No account, no sign-in, no in-app purchases, no remote switches.\n\nSaving, sharing and exporting are never gated: Save to Photos, Share and Share PDF run as soon as they are tapped, with no ad, dialog, wait or purchase before them. The only ad in the app is one banner at the bottom of the Home screen. No other screen shows an ad.\n\nFIRST LAUNCH\nWelcome screen, tap \"Get started\". Then ads start: Google's consent form (only in regions that require it), then Apple's tracking prompt (only if ads are allowed), then the ads SDK.\n\nHOME\n\"Choose a photo\" opens the editor. \"Remove a background\" opens it on Cutout. Below are seven tools: Collage, Compress, Resize, Convert, Watermark, ID photo, Photo details. The gear (top right) opens Settings.\n\nEDITOR\nTool tray: Crop, Adjust, Filters, Text, Stickers, Draw, Blur, Cutout, Frame. Top bar: close, undo, redo, compare, Export (opens format, size, Save to Photos and Share).\nGestures:\n- Press and HOLD the compare button to see the original.\n- DOUBLE-TAP a dial to reset it.\n- Text and stickers: drag to move, pinch to resize, twist with two fingers to rotate. Select one for Duplicate and Delete.\n- Draw and Blur: paint on the photo with a finger.\n- Crop: drag the frame or its corners.\nOther tools: in Collage, tap a photo to select it, then drag and pinch to frame it, or use Swap, Replace and Reset. In ID photo, drag and pinch to position the face.\nThere are no keyboard shortcuts or drag and drop between apps.\n\nONLY WITH CERTAIN CONTENT OR DEVICES\n- Cutout background choices appear after the background is removed.\n- Photo details shows the location rows and \"Open in Maps\" only for a photo that has GPS data.\n- Convert can also make one PDF (\"Share PDF\").\n- On iOS 16 only people can be detected for background removal.\n- HEIC is offered when the device can encode it.\n- Very large photos are scaled down when opened.\n- In landscape on iPhone the editor panel sits beside the photo.\n\nADS\nOne banner at the bottom of Home (scroll to the end of the tool list), labelled \"Advertisement\", shown only when an ad has loaded. It is the only ad in the app; the editor, the tools, Settings and every save or share screen show no ads.\nSettings shows \"Ad privacy choices\" only where Google requires it.\n\nRATING PROMPT\nApple's system prompt only, requested after a successful save or share once there are 3 of them and the app has been installed 2 days or opened 3 times; never while the share sheet is open; at most once per version and every 120 days. Apple decides whether it appears. \"Rate Aperta\" in Settings opens the App Store review page.\n\nPERMISSIONS\nPhotos are picked with Apple's picker. Saving asks for add-only access.\n\nContact: support@ecomswiftllc.com",
+ "shots": {
+  "APP_IPHONE_67": [
+   [
+    "a-01-filters.jpg",
+    579996,
+    "884c50fd7fb301465c6c1307eba466f9"
+   ],
+   [
+    "a-02-adjust.jpg",
+    589654,
+    "cf1f0b48bcd8e4d097e0b83acc13c361"
+   ],
+   [
+    "a-03-cutout.jpg",
+    526311,
+    "0e571497100ffd21a9d30f1a45e80567"
+   ],
+   [
+    "a-04-crop.jpg",
+    689485,
+    "97546701161186d9df794638d247a723"
+   ],
+   [
+    "a-05-text.jpg",
+    549573,
+    "739461d1993d03c12eddc99b411e9ccf"
+   ],
+   [
+    "a-06-collage.jpg",
+    715812,
+    "e739eec80e214b098857b841fe372d25"
+   ],
+   [
+    "a-07-passport.jpg",
+    470287,
+    "b85416c89a6e35ea02f0b5b4ce9cf281"
+   ],
+   [
+    "a-08-resize.jpg",
+    547526,
+    "bf41fff2d240d1cc70167fe51c1e04c7"
+   ],
+   [
+    "a-09-watermark.jpg",
+    535456,
+    "9d2ace1a6a0176ecc42a193d7021141c"
+   ],
+   [
+    "a-10-metadata.jpg",
+    395630,
+    "a57f139760d6026ae63379b09a1190c0"
+   ]
+  ],
+  "APP_IPAD_PRO_3GEN_129": [
+   [
+    "ap-01-filters.jpg",
+    880338,
+    "57b26904e9c8326e9736cc805f7871d0"
+   ],
+   [
+    "ap-02-adjust.jpg",
+    953521,
+    "c58991841fabd5df2224181733a290c5"
+   ],
+   [
+    "ap-03-cutout.jpg",
+    630828,
+    "2a0d362283bba8dd066b8df857b7f44e"
+   ],
+   [
+    "ap-04-crop.jpg",
+    859461,
+    "444055efe1a3bda1ea18cee35921212b"
+   ],
+   [
+    "ap-05-text.jpg",
+    776987,
+    "840560ddddb566e8337ae47671dfb4eb"
+   ],
+   [
+    "ap-06-collage.jpg",
+    731388,
+    "ba0ecdc778c0a81acc3d2b6361994812"
+   ],
+   [
+    "ap-07-passport.jpg",
+    519944,
+    "65edede35cbd7ac8b79f5b8ac4b4b04e"
+   ],
+   [
+    "ap-08-resize.jpg",
+    601079,
+    "082e5c209484746685d0a230ad07d4dc"
+   ],
+   [
+    "ap-09-watermark.jpg",
+    580229,
+    "04065375e1964e1e8a9bce6e6771a41f"
+   ],
+   [
+    "ap-10-metadata.jpg",
+    481190,
+    "26077b0eefaca1322d06a9da093536bc"
+   ]
+  ]
+ }
+}

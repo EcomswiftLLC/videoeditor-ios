@@ -142,6 +142,8 @@ def submit():
     print("attached build", attached)
     if attached != number:
         sys.exit("FAILED wrong build attached")
+    if ARG.get("attachOnly"):
+        return  # a rejected version is answered and resubmitted by hand in App Store Connect
 
     open_states = "READY_FOR_REVIEW,UNRESOLVED_ISSUES"
     subs = need("GET", f"/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]={open_states}")["data"]
