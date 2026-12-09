@@ -142,7 +142,7 @@ GROUPS = [
                                      "Entrance and exit animations, from rise to word by word",
                                      "Auto captions from speech, made on your device",
                                      "Original shape stickers"]),
-    ("sticker", "Colour, transitions, speed", ["Original looks, twelve adjustments and your own .cube LUTs",
+    ("sticker", "Colour, transitions, speed", ["Original looks, eleven adjustments and your own .cube LUTs",
                                                "Dissolves, slides, pushes, wipes, zooms, iris, blur and spin",
                                                "0.25x to 4x, or speed curves",
                                                "Reverse a clip or freeze a frame"]),
