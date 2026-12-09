@@ -15,7 +15,7 @@ Source of truth: `docs/store/listing/*.txt`. Edit those files, then refresh this
 | Primary category | Photo & Video | |
 | Secondary category | Entertainment (or none) | |
 | Age rating | 4+ (advertising: yes; every content descriptor: none) | |
-| Price | Free with ads (AdMob banner on Home + a rewarded ad offered before each export when one is available), no IAP | |
+| Price | Free, banner ads only (one AdMob banner on Home), no IAP | |
 | Bundle id | com.ecomswift.montara | |
 | Copyright | 2026 Ecom Swift LLC | |
 | Support URL | https://ecomswiftllc.github.io/montara/support/ | |
@@ -90,7 +90,7 @@ START IN SECONDS
 - Open the sample project to see transitions, looks, titles, picture in picture and beat markers at work, or start from your own videos and photos
 
 FREE, WITH ADS
-Montara is free. A banner appears on the Home screen, and exporting may ask you to watch a short ad first, when one is available. There are no in-app purchases and no sign-up.
+Montara is free, with banner ads only: one banner appears on the Home screen. Editing, exporting, saving and sharing never show an ad. There are no in-app purchases and no sign-up.
 
 YOUR VIDEOS STAY YOURS
 Editing, captions and voiceover recording all happen on your device. Montara does not upload your videos, photos or recordings. The microphone is used only when you record a voiceover, and Photos access only to save your exports.
@@ -139,10 +139,10 @@ DEPENDS ON THE DEVICE
 Auto captions need on-device speech recognition for your language, otherwise the app says so. The sample has no speech: record a voiceover or import a talking video. 4K and HEVC appear only where the device can encode them.
 
 ADS
-One banner on Home once you have a project. Tap Export, then "Export video": if a rewarded ad is ready, an alert offers "Watch ad" or "Not now". Watching to the end starts the export. Closing early exports nothing; the next tap waits up to 6 seconds for a new ad. With no ad available (offline, no fill) the export just runs. Each export, including "Try again", asks again. Save to Photos and Share show no ad. No watermark.
+Banner ads only. The only ad is one banner on the Home screen (the project list), shown once you have a project; no other screen shows an ad. Exporting, saving and sharing are never gated: "Export video" starts the export at once, and Save to Photos and Share run at once, with no ad, prompt or wait before them, whether or not an ad has loaded. The editor and the Export sheet never show an ad. No watermark.
 
 RATING
-Apple's own prompt only, after saving to Photos: 3rd save or later, 2 days or 3 sessions after install, not within 60 seconds of an ad, once per version, 120 days apart. Apple decides whether it appears.
+Apple's own prompt only, after saving to Photos: 3rd save or later, 2 days or 3 sessions after install, once per version, 120 days apart. Apple decides whether it appears.
 
 PERMISSIONS
 Microphone when recording a voiceover, speech recognition for captions, add-to-Photos when saving.

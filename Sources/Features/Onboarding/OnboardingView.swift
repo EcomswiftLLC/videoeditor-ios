@@ -18,7 +18,7 @@ struct OnboardingView: View {
         Point(id: 1, symbol: "lock.shield", title: "Edits stay on your device",
               text: "Your footage is edited on this iPhone or iPad. Montara never uploads your projects."),
         Point(id: 2, symbol: "checkmark.seal", title: "Free, with no watermark",
-              text: "Montara is free with ads. \(AdDisclosure.export) Your videos never carry a watermark."),
+              text: "Montara is free, with one banner ad on the Home screen. Exporting never shows an ad, and your videos never carry a watermark."),
     ]
 
     var body: some View {

@@ -7,7 +7,7 @@
 **App:** Video Editor & Maker: Montara ("Montara", "the app")
 **Provider:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States ("we", "us")
 **Contact:** support@ecomswiftllc.com
-**Last updated:** November 29, 2026
+**Last updated:** December 9, 2026
 
 By downloading or using Montara you agree to these terms. If you do not agree, do not use the app.
 
@@ -21,12 +21,7 @@ We give you a personal, non-exclusive, non-transferable, revocable licence to in
 
 ## 3. Free to use, paid by ads
 
-Montara is free. There is no subscription and no in-app purchase, and exports carry no watermark. The app is supported by advertising from Google AdMob:
-
-- a banner ad can appear on the Home screen;
-- when you export, the app offers one short rewarded video ad before the export starts, when one is available;
-- if no ad is available, the export goes ahead without one;
-- saving or sharing a finished export does not show another ad.
+Montara is free. There is no subscription and no in-app purchase, and exports carry no watermark. The app is supported by advertising from Google AdMob: a banner ad can appear on the Home screen. That banner is the only ad in the app. Editing, exporting, saving and sharing never show an ad.
 
 Ads are provided by a third party. We do not control which ads are shown and are not responsible for the products, services or websites that ads promote. How ad data is handled is explained in the Privacy Policy.
 
@@ -44,7 +39,7 @@ Auto captions are produced by Apple's on-device speech recognition and can conta
 
 ## 6. Acceptable use
 
-Do not misuse the app: do not interfere with ads or the reward process, tamper with the app or its storage to bypass the ad step, use automated means to generate ad impressions or rewards, or use the app in a way that breaks the law.
+Do not misuse the app: do not interfere with ads, tamper with the app or its storage, use automated means to generate ad impressions or clicks, or use the app in a way that breaks the law.
 
 ## 7. Third-party services
 

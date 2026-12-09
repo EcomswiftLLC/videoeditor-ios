@@ -39,7 +39,7 @@ final class AdsManager: ObservableObject {
     /// Mirrors `ConsentInformation.shared.canRequestAds`. False until the first consent update finishes.
     @Published private(set) var canRequestAds: Bool = false
 
-    /// True once `MobileAds.shared.start` reported completion. Banners and rewarded loads wait for it.
+    /// True once `MobileAds.shared.start` reported completion. Banners wait for it.
     @Published private(set) var sdkReady: Bool = false
 
     /// Bumped whenever consent state is re-read, so views that show the privacy row refresh.

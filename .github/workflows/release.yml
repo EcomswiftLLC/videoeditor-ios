@@ -44,26 +44,34 @@ jobs:
       - name: Validate privacy manifests (ITMS-91064)
         run: |
           # App Store Connect rejects any manifest with NSPrivacyTracking=true and no NSPrivacyTrackingDomains.
-          # We declare no tracking domains (iOS would block them for people who deny ATT), so every manifest must be false/absent.
+          # This step only reads: it never edits a manifest. A bad manifest fails the build so it is fixed at the source.
           PB=/usr/libexec/PlistBuddy
           LMP=build/Montara.xcarchive/Products/Applications/Montara.app
-          find "$LMP" -name PrivacyInfo.xcprivacy | while read -r f; do
+          test -f "$LMP/Info.plist" || { echo "No app at $LMP"; exit 1; }
+          COUNT=0
+          BAD=0
+          while IFS= read -r f; do
+            COUNT=$((COUNT + 1))
             tracking=$($PB -c "Print :NSPrivacyTracking" "$f" 2>/dev/null || echo missing)
+            # PlistBuddy prints an array as "Array {", one line per entry, "}": two lines means it is empty.
             domains=$($PB -c "Print :NSPrivacyTrackingDomains" "$f" 2>/dev/null | grep -c . || true)
             echo "$f: NSPrivacyTracking=$tracking domains-lines=$domains"
             if [ "$tracking" = "true" ] && [ "$domains" -le 2 ]; then
-              $PB -c "Set :NSPrivacyTracking false" "$f"
-              echo "  -> set NSPrivacyTracking false (no tracking domains declared)"
+              echo "::error::$f declares NSPrivacyTracking=true with no NSPrivacyTrackingDomains"
+              BAD=1
             fi
-          done
+          done < <(find "$LMP" -name PrivacyInfo.xcprivacy)
+          echo "Manifests checked: $COUNT"
+          if [ "$COUNT" -eq 0 ]; then echo "No privacy manifest found in $LMP" && exit 1; fi
+          exit $BAD
 
       - name: Check production ad ids in the archive
         run: |
           LMP=build/Montara.xcarchive/Products/Applications/Montara.app
           /usr/libexec/PlistBuddy -c "Print :GADApplicationIdentifier" "$LMP/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$LMP/Info.plist"
-          # The app id and both unit ids must be real: not Google's test id (3940256099942544) and not an unresolved $(...) setting.
-          for KEY in GADApplicationIdentifier MTBannerAdUnitID MTRewardedAdUnitID; do
+          # The app id and the banner unit id must be real: not Google's test id (3940256099942544) and not an unresolved $(...) setting.
+          for KEY in GADApplicationIdentifier MTBannerAdUnitID; do
             VALUE="$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$LMP/Info.plist")"
             echo "$KEY = $VALUE"
             if [ -z "$VALUE" ]; then
@@ -74,6 +82,21 @@ jobs:
               '$('*) echo "$KEY was not filled in (still $VALUE)" && exit 1 ;;
             esac
           done
+          # The banner is the only ad unit: no other ad unit id may be in the app.
+          OTHER=$(/usr/libexec/PlistBuddy -c "Print" "$LMP/Info.plist" | grep -E "AdUnitID" | grep -v "MTBannerAdUnitID" || true)
+          if [ -n "$OTHER" ]; then echo "Unexpected ad unit key in Info.plist: $OTHER" && exit 1; fi
+
+      - name: Check the ad code paths in the Release binary
+        run: |
+          # The banner ships in the Release build. Exporting is never gated: no rewarded gate class or rewarded unit id.
+          LMP=build/Montara.xcarchive/Products/Applications/Montara.app
+          BIN="$LMP/Montara"
+          test -f "$BIN" || { echo "No Release binary at $BIN"; exit 1; }
+          COUNT=$(strings -a "$BIN" | grep -c "BannerAdSlot" || true)
+          echo "BannerAdSlot: $COUNT"
+          if [ "$COUNT" -eq 0 ]; then echo "Missing the banner view in the Release build" && exit 1; fi
+          HITS=$(strings -a "$BIN" | grep -E -x "RewardedGate|RewardedPolicy" ; strings -a "$BIN" | grep -E "Montara[0-9]+Rewarded|MTRewardedAdUnitID|ADMOB_REWARDED" ; grep -r -l -a "9485453134" "$LMP" || true)
+          if [ -n "$HITS" ]; then echo "Rewarded ad code or id found in the Release build:" && echo "$HITS" && exit 1; fi
 
       - name: Create distribution certificate and profile (short-lived)
         env:

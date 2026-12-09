@@ -36,4 +36,4 @@ Everything else: **No**. In particular:
 
 - Answer per Apple's definitions: data a third-party SDK (Google Mobile Ads) collects counts as collected by the app.
 - Privacy Policy URL: https://ecomswiftllc.github.io/montara/privacy/
-- If a later version adds analytics, a crash reporter, sign-in, cloud processing, server captions or any upload, update this file, `PrivacyInfo.xcprivacy`, the policy page and the ASC answers together before submitting.
+- If analytics, a crash reporter, sign-in, cloud processing, server captions or any upload is ever added, update this file, `PrivacyInfo.xcprivacy`, the policy page and the ASC answers together before submitting.

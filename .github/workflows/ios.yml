@@ -52,6 +52,17 @@ jobs:
           set -o pipefail
           xcodebuild build -project Montara.xcodeproj -scheme Montara -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd-release ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > build/release-build.log 2>&1 || { grep -E "error:" build/release-build.log | sort -u | head -80; tail -n 30 build/release-build.log; exit 1; }
           grep -E "BUILD" build/release-build.log | tail -n 3
+      - name: Release build has the banner and no rewarded ad
+        run: |
+          # xcodebuild puts the app at build/dd-release/Build/Products/Release-iphonesimulator/Montara.app (depth 2 below Products).
+          APP=$(find build/dd-release/Build/Products -maxdepth 2 -name Montara.app -type d | head -1)
+          test -n "$APP" && test -f "$APP/Montara" || { echo "No Release app found"; exit 1; }
+          echo "App: $APP"
+          COUNT=$(strings -a "$APP/Montara" | grep -c "BannerAdSlot" || true)
+          echo "BannerAdSlot: $COUNT"
+          if [ "$COUNT" -eq 0 ]; then echo "Missing the banner view in the Release build" && exit 1; fi
+          HITS=$(strings -a "$APP/Montara" | grep -E -x "RewardedGate|RewardedPolicy" ; strings -a "$APP/Montara" | grep -E "Montara[0-9]+Rewarded|MTRewardedAdUnitID|ADMOB_REWARDED" ; /usr/libexec/PlistBuddy -c "Print" "$APP/Info.plist" | grep -E "AdUnitID" | grep -v "MTBannerAdUnitID" || true)
+          if [ -n "$HITS" ]; then echo "Rewarded ad code or id found in the Release build:" && echo "$HITS" && exit 1; fi
       - name: Compiler errors (if any)
         if: failure()
         run: grep -E "error:" build/test.log | sort -u | head -80 || true

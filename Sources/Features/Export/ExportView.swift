@@ -2,8 +2,8 @@ import SwiftUI
 import StoreKit
 import UIKit
 
-/// Export sheet: resolution, frame rate and codec, one rewarded ad per export (the export still runs when no ad is
-/// available), progress with Cancel, then Save to Photos or Share. No watermark.
+/// Export sheet: resolution, frame rate and codec, then Export video starts at once, progress with Cancel, then Save to
+/// Photos or Share. No watermark.
 struct ExportView: View {
     let project: Project
     let store: ProjectStore
@@ -218,20 +218,7 @@ struct ExportView: View {
     }
 
     private var exportControls: some View {
-        Group {
-            if shortHeight {
-                // iPhone in landscape: note and button side by side, so the bar takes one row of the short screen.
-                HStack(alignment: .center, spacing: MT.Space.m) {
-                    adNote.frame(maxWidth: .infinity, alignment: .leading)
-                    exportButton.buttonStyle(.mtPrimary)
-                }
-            } else {
-                VStack(alignment: .leading, spacing: MT.Space.s) {
-                    exportButton.buttonStyle(.mtPrimaryWide)
-                    adNote
-                }
-            }
-        }
+        exportButton.buttonStyle(.mtPrimaryWide)
     }
 
     private var exportButton: some View {
@@ -240,14 +227,6 @@ struct ExportView: View {
         } label: {
             Label("Export video", systemImage: "square.and.arrow.up")
         }
-    }
-
-    private var adNote: some View {
-        Text(AdDisclosure.export)
-            .font(MT.Font.caption)
-            .foregroundStyle(MT.Palette.mist)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityIdentifier("adDisclosure")
     }
 
     private var shortHeight: Bool { verticalSizeClass == .compact }
@@ -340,10 +319,7 @@ struct ExportView: View {
 
     private func startExport() {
         saveState = .idle
-        let p = project, s = store, exporter = self.exporter
-        RewardedGate.shared.requestExport {
-            exporter.start(project: p, store: s)
-        }
+        exporter.start(project: project, store: store)
     }
 
     private func handle(_ phase: ExportController.Phase) {
@@ -385,11 +361,10 @@ struct ExportView: View {
                 try await ExportController.saveToPhotos(url)
                 saveState = .saved
                 MTHaptics.success()
-                let show = ReviewPromptTracker.shared.recordSavedExport(adOrShareSheetOnScreen: RewardedGate.shared.isPresentingAd)
+                let show = ReviewPromptTracker.shared.recordSavedExport()
                 if show {
-                    // A moment after "Saved" appears, never over an ad.
+                    // A moment after "Saved" appears.
                     try? await Task.sleep(nanoseconds: 1_200_000_000)
-                    guard !RewardedGate.shared.isPresentingAd else { return }
                     requestReview()
                     ReviewPromptTracker.shared.recordPromptShown()
                 }

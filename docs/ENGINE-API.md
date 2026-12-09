@@ -106,7 +106,7 @@ Then make clips with `project.makeClip(for:)` / `project.addAudio(_:role:at:)` a
 | `@Published private(set) var phase: Phase` | `.idle, .preparing, .exporting, .finished(URL), .failed(String), .cancelled`. |
 | `@Published private(set) var progress: Double` | 0...1. |
 | `var isRunning: Bool; availableResolutions; availableCodecs; canUseHEVC` | |
-| `func start(project: Project, store: ProjectStore)` | Runs the export. Call inside `RewardedGate.shared.requestExport { ... }`. |
+| `func start(project: Project, store: ProjectStore)` | Runs the export. Called directly by Export video. |
 | `func cancel()`, `func reset()` | |
 | `func estimatedSizeText(for project: Project) -> String` | |
 | `static func saveToPhotos(_ url: URL) async throws` | Add-only Photos permission, then saves. Throws `photosAccessDenied` / `photosSaveFailed`. Share with `ShareLink(item: url)`. |

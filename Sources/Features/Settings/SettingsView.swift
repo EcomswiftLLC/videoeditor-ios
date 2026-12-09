@@ -1,10 +1,5 @@
 import SwiftUI
 
-/// The sentence shown wherever an export is offered, and in onboarding and Settings.
-enum AdDisclosure {
-    static let export = "Exporting may ask you to watch a short ad first, when one is available."
-}
-
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var ads = AdsManager.shared
@@ -24,7 +19,7 @@ struct SettingsView: View {
                             MTHairline()
                         }
                         link("Privacy policy", symbol: "lock", url: AppInfo.privacyURL)
-                        Text("Ads are shown by Google AdMob. Your videos, photos and projects are never shared with them. \(AdDisclosure.export)")
+                        Text("The only ad is a banner on the Home screen, shown by Google AdMob. Your videos, photos and projects are never shared with them. Exporting, saving and sharing never show an ad.")
                             .font(MT.Font.caption)
                             .foregroundStyle(MT.Palette.mist)
                             .fixedSize(horizontal: false, vertical: true)

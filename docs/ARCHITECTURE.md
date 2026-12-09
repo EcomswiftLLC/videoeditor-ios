@@ -2,8 +2,8 @@
 
 Montara ("Video Editor & Maker: Montara") is a free, universal (iPhone + iPad, portrait + landscape) multi-track
 video editor for iOS 17+, by Ecom Swift LLC. SwiftUI + AVFoundation + Core Image. No FFmpeg, no servers, no accounts.
-Ads: AdMob banner on the projects screen only, one rewarded ad before each export (export still runs when no ad is
-available). No in-app purchases, no paywall, no watermark.
+Ads: one AdMob banner on the projects screen only. Exporting, saving and sharing never show an ad. No in-app purchases,
+no paywall, no watermark.
 
 Prefixes: types `MT…`, launch arguments `-mtScreen <name>`, `-mtNoAds YES`, UserDefaults keys `mt.…`.
 
@@ -15,7 +15,7 @@ Prefixes: types `MT…`, launch arguments `-mtScreen <name>`, `-mtNoAds YES`, Us
 | `Sources/Engine` | engine | Everything that touches media: project storage, import, composition, compositor, preview player, thumbnails, waveforms, export, reverse, freeze frame, LUTs, looks, text and sticker rendering, captions, voiceover, beats. |
 | `Sources/Features` | UI | Screens: Home (projects), New project, Editor (preview, timeline, toolbars, inspectors), Export, Settings, Onboarding, Licences. |
 | `Sources/App` | UI | App entry, root view, debug screens (`-mtScreen`), store captures (`-mtScreen shot-…`). |
-| `Sources/Ads`, `Sources/Theme` | shared | From the Clarivo template (consent → ATT → SDK; banner; rewarded gate). Theme tokens in `Theme.swift`. |
+| `Sources/Ads`, `Sources/Theme` | shared | Consent → ATT → SDK start, and the Home banner. Theme tokens in `Theme.swift`. |
 | `Tests`, `UITests` | engine / UI | Unit tests (model + engine), UI tests (landscape screens on iPhone and iPad, first run flow). |
 
 ## Model (the contract between engine and UI)
@@ -93,8 +93,7 @@ decode is never overwritten; it is listed as damaged and can be deleted.
 ## Ads
 
 Order: UMP consent → ATT (only when consent allows ads) → SDK start. Banner: Home only (`MTInlineBanner`), never in the
-editor or export screens. Export: `RewardedGate.shared.requestExport { start export }` (offers the ad, runs the export
-after the reward; exports anyway when no ad is ready).
+editor or export screens. Export video calls `ExportController.start` directly; nothing comes before it.
 
 ## Privacy
 

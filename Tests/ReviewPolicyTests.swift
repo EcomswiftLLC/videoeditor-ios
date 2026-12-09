@@ -1,7 +1,7 @@
 import XCTest
 @testable import Montara
 
-/// The rating rule, the write-review link, the ad sentence and the export gate's decision.
+/// The rating rule, the write-review link and the ad setup (one banner unit, nothing before an export).
 final class ReviewPolicyTests: XCTestCase {
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -9,11 +9,11 @@ final class ReviewPolicyTests: XCTestCase {
 
     private func eligible() -> ReviewPromptPolicy.State {
         ReviewPromptPolicy.State(successfulExports: 3, sessions: 1, installDate: ago(days: 2),
-                                 lastPromptDate: nil, lastPromptVersion: nil, lastAdShownAt: nil)
+                                 lastPromptDate: nil, lastPromptVersion: nil)
     }
 
-    private func asks(_ state: ReviewPromptPolicy.State, onScreen: Bool = false, version: String = "1.0.0") -> Bool {
-        ReviewPromptPolicy.shouldPrompt(state: state, now: now, currentVersion: version, adOrShareSheetOnScreen: onScreen)
+    private func asks(_ state: ReviewPromptPolicy.State, version: String = "1.0.0") -> Bool {
+        ReviewPromptPolicy.shouldPrompt(state: state, now: now, currentVersion: version)
     }
 
     func testAsksFromTheThirdSavedExport() {
@@ -26,14 +26,6 @@ final class ReviewPolicyTests: XCTestCase {
         var s = eligible(); s.installDate = ago(days: 1.9); s.sessions = 2
         XCTAssertFalse(asks(s))
         s.sessions = 3
-        XCTAssertTrue(asks(s))
-    }
-
-    func testNeverNearAnAd() {
-        XCTAssertFalse(asks(eligible(), onScreen: true))
-        var s = eligible(); s.lastAdShownAt = now.addingTimeInterval(-59)
-        XCTAssertFalse(asks(s))
-        s.lastAdShownAt = now.addingTimeInterval(-60)
         XCTAssertTrue(asks(s))
     }
 
@@ -53,28 +45,23 @@ final class ReviewPolicyTests: XCTestCase {
         var clock = now
         let tracker = ReviewPromptTracker(defaults: defaults, clock: { clock })
         for _ in 0..<3 { tracker.recordSession() }
-        XCTAssertFalse(tracker.recordSavedExport(adOrShareSheetOnScreen: false, version: "1.0.0"))
-        XCTAssertFalse(tracker.recordSavedExport(adOrShareSheetOnScreen: false, version: "1.0.0"))
-        XCTAssertTrue(tracker.recordSavedExport(adOrShareSheetOnScreen: false, version: "1.0.0"))
+        XCTAssertFalse(tracker.recordSavedExport(version: "1.0.0"))
+        XCTAssertFalse(tracker.recordSavedExport(version: "1.0.0"))
+        XCTAssertTrue(tracker.recordSavedExport(version: "1.0.0"))
         tracker.recordPromptShown(version: "1.0.0")
         clock = clock.addingTimeInterval(365 * 86_400)
-        XCTAssertFalse(tracker.recordSavedExport(adOrShareSheetOnScreen: false, version: "1.0.0"))
-        XCTAssertTrue(tracker.recordSavedExport(adOrShareSheetOnScreen: false, version: "1.1.0"))
+        XCTAssertFalse(tracker.recordSavedExport(version: "1.0.0"))
+        XCTAssertTrue(tracker.recordSavedExport(version: "1.1.0"))
     }
 
     func testRateRowOpensTheWriteReviewPage() {
         XCTAssertEqual(AppInfo.writeReviewURL.absoluteString, "https://apps.apple.com/app/id6840748277?action=write-review")
     }
 
-    func testAdDisclosureWording() {
-        XCTAssertEqual(AdDisclosure.export, "Exporting may ask you to watch a short ad first, when one is available.")
-    }
-
-    func testTheGateAsksOnlyWhenAnAdIsAvailable() {
-        XCTAssertEqual(RewardedPolicy.decision(adsReady: false, adReady: true, reloadInFlightAfterEarlyClose: true), .exportNow)
-        XCTAssertEqual(RewardedPolicy.decision(adsReady: true, adReady: true, reloadInFlightAfterEarlyClose: false), .offerAd)
-        XCTAssertEqual(RewardedPolicy.decision(adsReady: true, adReady: false, reloadInFlightAfterEarlyClose: true), .waitForAd)
-        XCTAssertEqual(RewardedPolicy.decision(adsReady: true, adReady: false, reloadInFlightAfterEarlyClose: false), .exportNow)
+    func testTheBannerIsTheOnlyAdUnit() {
+        XCTAssertNotNil(AdsConfiguration.bannerUnitID)
+        let keys = (Bundle.main.infoDictionary ?? [:]).keys.filter { $0.hasSuffix("AdUnitID") }
+        XCTAssertEqual(keys.sorted(), [AdsConfiguration.bannerKey])
     }
 
     @MainActor

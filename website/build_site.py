@@ -18,7 +18,7 @@ OUT = ROOT / "website" / "montara"
 LEGAL = ROOT / "website" / "legal"
 
 BASE = "https://ecomswiftllc.github.io/montara/"
-UPDATED = "2026-11-29"
+UPDATED = "2026-12-09"
 SITE_NAME = "Video Editor & Maker: Montara"
 SUPPORT_EMAIL = "support@ecomswiftllc.com"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -112,9 +112,9 @@ def footer(root):
 # ----------------------------------------------------------------------------- home
 FAQ = [
     ("Is Montara really free?",
-     "<p>Yes. There is no subscription, no in-app purchase and no watermark on your videos. Ads from Google AdMob pay for the app: a banner on the Home screen, and exporting may ask you to watch a short ad first, when one is available.</p>"),
-    ("What happens if I do not want to watch the ad?",
-     "<p>Ads pay for Montara, so when an ad is available the export starts once you have watched it, and \"Not now\" exports nothing. If no ad is available, for example when you are offline, the export goes ahead without one. Saving or sharing a video you already exported never shows another ad.</p>"),
+     "<p>Yes. There is no subscription, no in-app purchase and no watermark on your videos. Banner ads only: one banner from Google AdMob on the Home screen pays for the app.</p>"),
+    ("Where do ads appear?",
+     "<p>Only as one banner on the Home screen, never over your preview or timeline. Editing, exporting, saving and sharing never show an ad.</p>"),
     ("Are my videos uploaded anywhere?",
      "<p>No. Editing, captions and voiceover recording happen on your iPhone or iPad. Montara has no account and no server that receives your videos, and your media is never shared with the ad network.</p>"),
     ("How do auto captions work?",
@@ -304,20 +304,20 @@ def build_index():
     <div class="wrap">
       <h2 id="h-free">Free, and paid for by ads</h2>
       <div class="section-body">
-        <p>Montara has no subscription and no in-app purchase. Ads from Google AdMob pay for it.</p>
+        <p>Montara has no subscription and no in-app purchase. Banner ads from Google AdMob pay for it.</p>
         <div class="split">
           <div>
             <h3>Where you see ads</h3>
             <ul>
-              <li>A banner on the Home screen, never over your preview or timeline.</li>
-              <li>When you export, a short ad is offered first, if one is available.</li>
+              <li>One banner on the Home screen, never over your preview or timeline.</li>
+              <li>No other screen shows an ad.</li>
             </ul>
           </div>
           <div>
-            <h3>When no ad is available</h3>
+            <h3>Where you never see ads</h3>
             <ul>
-              <li>The export goes ahead for free.</li>
-              <li>Saving or sharing a finished video never shows another ad.</li>
+              <li>The editor and the Export screen.</li>
+              <li>Exporting, saving and sharing your video.</li>
             </ul>
           </div>
         </div>
@@ -347,8 +347,8 @@ SUPPORT = [
      "<p>Captions need on-device speech recognition for your language, which depends on your device and iOS version. If Montara says it is not available, check Settings > General > Language and Region, and allow Speech Recognition for Montara in Settings > Privacy and Security. There is no server fallback, so captions never leave your device.</p>"),
     ("My export stopped",
      "<p>Keep Montara open until the export finishes. iOS gives apps only a short time in the background, so an export can stop if you switch apps for long. No partial file is kept; start the export again. Long 4K exports take more time and storage, so try 1080p if space is short.</p>"),
-    ("Why am I asked to watch an ad?",
-     "<p>Ads pay for Montara. Exporting may ask you to watch a short ad first, when one is available. If no ad is available, the export goes ahead for free, and saving or sharing a finished video never shows another ad.</p>"),
+    ("Where do ads appear?",
+     "<p>Banner ads pay for Montara. The only ad is one banner on the Home screen. Editing, exporting, saving and sharing never show an ad.</p>"),
     ("Voiceover does not record",
      "<p>Allow the microphone for Montara in Settings > Privacy and Security > Microphone. Everything else works without it.</p>"),
     ("I want to change my ad or tracking choice",

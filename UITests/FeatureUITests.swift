@@ -1000,48 +1000,24 @@ final class FeatureUITests: QAUITestCase {
         XCTFail("The Export sheet did not open after three taps. State: \(state())")
     }
 
-    /// With test ads: Export offers one rewarded ad; "Not now" exports nothing; with no ad ready the export runs free.
-    func testRewardedGateOneAdPerExport() {
+    /// With test ads switched on: Export video starts the export at once (no ad, prompt or wait), and the export sheet
+    /// shows no ad and no ad sentence.
+    func testExportRunsWithNoAdStep() {
         launch("qa-editor", ads: true)
         waitEditor()
-        pause(8) // give the test ad time to load
+        pause(8) // the same wait an ad would have had to load
         openExportSheet()
+        XCTAssertFalse(app.descendants(matching: .any)["adDisclosure"].exists, "no ad sentence beside Export video")
         tap("720p")
         tap("30 fps")
         tap("H.264")
         tap("Export video")
-        let offer = app.alerts["Watch a short ad to export"]
-        var outcome = ""
-        if offer.waitForExistence(timeout: 6) {
-            shot("rewarded-offer")
-            offer.buttons["Not now"].tap()
-            pause(1)
-            XCTAssertTrue(button("Export video").exists, "Not now leaves the settings, nothing exported")
-            tap("Export video")
-            if offer.waitForExistence(timeout: 6) {
-                offer.buttons["Watch ad"].tap()
-                pause(6)
-                shot("rewarded-ad")
-                // Close the test ad when it allows it.
-                for _ in 0..<40 {
-                    if button("Save to Photos").exists || element("Export progress").exists { break }
-                    let closeAd = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'close' OR identifier CONTAINS[c] 'close'")).firstMatch
-                    if closeAd.exists && closeAd.isHittable { closeAd.tap() }
-                    pause(1.5)
-                }
-                outcome = "offer shown, ad watched"
-            } else {
-                outcome = "offer shown once, then no ad ready: export ran free"
-            }
-        } else {
-            outcome = "no ad ready: export ran free"
-        }
-        let a = XCTAttachment(string: outcome)
-        a.name = "rewarded-outcome"
-        a.lifetime = .keepAlways
-        add(a)
-        XCTAssertTrue(button("Save to Photos").waitForExistence(timeout: 600), "the export finishes after the ad or without one (\(outcome))")
-        shot("rewarded-finished")
+        let started = element("Export progress").waitForExistence(timeout: 10) || button("Save to Photos").exists
+        shot("export-started")
+        XCTAssertTrue(started, "Export video starts the export straight away. State: \(state())")
+        XCTAssertFalse(app.alerts.firstMatch.exists, "no prompt before the export")
+        XCTAssertTrue(button("Save to Photos").waitForExistence(timeout: 600), "the export finishes")
+        shot("export-finished")
         XCTAssertFalse(app.descendants(matching: .any)["Advertisement"].exists, "no banner in the export sheet")
     }
 

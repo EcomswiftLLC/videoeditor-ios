@@ -7,7 +7,7 @@
 **App:** Video Editor & Maker: Montara ("Montara")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Last updated:** November 29, 2026
+**Last updated:** December 9, 2026
 
 This policy explains what Montara does with information. The short version: your videos, photos, recordings and captions are edited and stored on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
 
@@ -46,7 +46,7 @@ Montara asks for speech recognition access the first time you start Auto caption
 
 ## 6. Advertising (Google AdMob)
 
-Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The app shows a banner ad on the Home screen and, when you export, offers one short rewarded video ad before the export starts, when one is available. No ad covers your preview, your timeline or your editing tools.
+Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The only ad in the app is a banner on the Home screen. No ad covers your preview, your timeline or your editing tools, and editing, exporting, saving and sharing never show an ad.
 
 To show and measure ads, the Google Mobile Ads SDK in the app may collect and use, according to Google:
 
@@ -64,7 +64,7 @@ Some US state privacy laws treat advertising of this kind as "sharing" or "targe
 - **Consent form (EEA, UK and other regions where required).** On first launch a consent form from Google's User Messaging Platform may appear. You can accept, decline or manage your choices, and reopen it later in the app's settings, in the Privacy choices row.
 - **Tracking prompt.** After the consent step, iOS may ask whether Montara may track you across apps and websites owned by other companies (App Tracking Transparency). If you tap "Ask App Not to Track", the advertising identifier is not shared and ads will be less personalised. The app works the same either way.
 - **iOS settings.** You can change the tracking choice at any time in Settings > Privacy & Security > Tracking.
-- **Ads cannot be switched off inside the app**, because ads are how Montara is paid for. If ads cannot load for you (for example offline, or because of your consent choice), no banner appears and exports go ahead without an ad.
+- **Ads cannot be switched off inside the app**, because ads are how Montara is paid for. If ads cannot load for you (for example offline, or because of your consent choice), no banner appears. Everything else works the same.
 - **Report an ad.** If you see an ad that is offensive or misleading, write to support@ecomswiftllc.com with roughly when you saw it and what it showed. We block ad categories and advertisers through Google AdMob where we can.
 
 ## 8. Deleting your data

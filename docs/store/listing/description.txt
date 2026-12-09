@@ -43,7 +43,7 @@ START IN SECONDS
 - Open the sample project to see transitions, looks, titles, picture in picture and beat markers at work, or start from your own videos and photos
 
 FREE, WITH ADS
-Montara is free. A banner appears on the Home screen, and exporting may ask you to watch a short ad first, when one is available. There are no in-app purchases and no sign-up.
+Montara is free, with banner ads only: one banner appears on the Home screen. Editing, exporting, saving and sharing never show an ad. There are no in-app purchases and no sign-up.
 
 YOUR VIDEOS STAY YOURS
 Editing, captions and voiceover recording all happen on your device. Montara does not upload your videos, photos or recordings. The microphone is used only when you record a voiceover, and Photos access only to save your exports.
