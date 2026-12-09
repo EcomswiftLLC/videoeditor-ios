@@ -129,7 +129,6 @@ struct ExportView: View {
                 .foregroundStyle(MT.Palette.pearl)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Try again") { startExport() }.buttonStyle(.mtPrimaryWide)
-            adNote
             Button("Change settings") { exporter.reset() }.buttonStyle(.mtSecondaryWide)
         case .idle, .cancelled:
             settings
