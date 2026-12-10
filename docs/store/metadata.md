@@ -140,6 +140,7 @@ Auto captions need on-device speech recognition for your language, otherwise the
 
 ADS
 Banner ads only. The only ad is one banner on the Home screen (the project list), shown once you have a project; no other screen shows an ad. Exporting, saving and sharing are never gated: "Export video" starts the export at once, and Save to Photos and Share run at once, with no ad, prompt or wait before them, whether or not an ad has loaded. The editor and the Export sheet never show an ad. No watermark.
+"Report an ad" in Settings, Help section (gear on Home) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a "Copy address" button.
 
 RATING
 Apple's own prompt only, after saving to Photos: 3rd save or later, 2 days or 3 sessions after install, once per version, 120 days apart. Apple decides whether it appears.

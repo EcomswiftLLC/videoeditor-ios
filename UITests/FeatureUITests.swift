@@ -314,7 +314,7 @@ class QAUITestCase: XCTestCase {
         point(from).press(forDuration: 0.05, thenDragTo: point(to), withVelocity: .slow, thenHoldForDuration: 0.3)
     }
 
-    /// The part of a scroll view a person can see: the export sheet's bottom bar (Export video and the ad note) is laid
+    /// The part of a scroll view a person can see: the export sheet's bottom bar (Export video) is laid
     /// over the end of its settings. A chip under it reports itself hittable, but a tap there lands on Export video.
     func visibleArea(of scroller: XCUIElement, for label: String) -> CGRect {
         var area = scroller.frame

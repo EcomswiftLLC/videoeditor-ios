@@ -354,7 +354,7 @@ SUPPORT = [
     ("I want to change my ad or tracking choice",
      "<p>Use Privacy choices in the app's settings where it appears. You can also change tracking in iOS Settings under Privacy and Security, then Tracking.</p>"),
     ("I saw an ad that seems wrong",
-     "<p>Write to us with roughly when you saw it and what it showed. A screenshot helps. We block ad categories and advertisers through Google AdMob where we can.</p>"),
+     "<p>In the app, open Settings and tap Report an ad. It starts an email to us with the subject filled in, and if your device cannot send email it shows our address with a Copy address button. You can also write to us with roughly when you saw it and what it showed. A screenshot helps. We block ad categories and advertisers through Google AdMob where we can.</p>"),
 ]
 
 

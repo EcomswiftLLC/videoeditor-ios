@@ -31,6 +31,10 @@ struct SettingsView: View {
                         MTHairline()
                         link("Email support@ecomswiftllc.com", symbol: "envelope", url: mailURL)
                         MTHairline()
+                        ReportAdButton { MTRow(title: AdReport.title, symbol: "exclamationmark.bubble", external: true) }
+                            .buttonStyle(.plain)
+                            .hoverEffect(.highlight)
+                        MTHairline()
                         link("Rate Montara", symbol: "star", url: AppInfo.writeReviewURL)
                     }
 
