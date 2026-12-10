@@ -43,6 +43,7 @@ for name, app in APPS.items():
         a = l["attributes"]
         entry = {k: a.get(k) for k in ("locale", "supportUrl", "marketingUrl", "keywords", "promotionalText")}
         entry["descriptionLength"] = len(a.get("description") or "")
+        entry["description"] = a.get("description")
         entry["sets"] = {s["attributes"]["screenshotDisplayType"]: len(list(pages(f"/v1/appScreenshotSets/{s['id']}/appScreenshots")))
                          for s in pages(f"/v1/appStoreVersionLocalizations/{l['id']}/appScreenshotSets")}
         out["locs"].append(entry)
@@ -50,7 +51,7 @@ for name, app in APPS.items():
     out["build"] = attrs(b) if b.get("data") else None
     detail = get(f"/v1/appStoreVersions/{v['id']}/appStoreReviewDetail?fields[appStoreReviewDetails]=notes,demoAccountRequired")
     d = attrs(detail) or {}
-    out["review"] = {"notesLength": len(d.get("notes") or ""), "demoAccountRequired": d.get("demoAccountRequired")}
+    out["review"] = {"notesLength": len(d.get("notes") or ""), "demoAccountRequired": d.get("demoAccountRequired"), "notes": d.get("notes")}
     avail = get(f"/v1/apps/{app}/appAvailabilityV2")
     if avail.get("data"):
         terr = list(pages(f"/v2/appAvailabilities/{avail['data']['id']}/territoryAvailabilities?limit=200&include=territory"))
