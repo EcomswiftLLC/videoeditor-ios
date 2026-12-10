@@ -1,104 +1,103 @@
 {
  "appId": "6839258428",
- "description": "Make your photos sharper, cleaner and larger. Clarivo upscales, unblurs, removes noise, colorizes black-and-white photos and restores faded prints, right on your iPhone or iPad. Your photos are processed on your device and never uploaded. It is free and there is no account.\n\nAI UPSCALE 2x, 4x AND 8x\n- Enlarge small or cropped photos with an on-device AI model, for a larger picture with cleaner, sharper-looking edges. Results vary with the photo\n- 8x works in two passes up to 8192 pixels on the long side; Clarivo tells you when a photo had to be reduced first\n- Large photos are processed in tiles, so even big files stay smooth on your device\n\nUNBLUR AND SHARPEN\n- Unblur firms up photos with slight softness or shake: noise cleanup, an on-device AI pass and sharpening\n- Sharpen with a strength slider for photos that are only a little soft\n- Honest note: Unblur cannot undo heavy blur or bring back detail that the camera never captured\n\nREMOVE NOISE\n- Clean up grain from low light and high ISO, with a strength slider that blends with the original\n\nPORTRAIT\n- Sharpens faces it finds in the photo and blends them back smoothly. It enhances what is there; it does not invent or change faces\n\nCOLORIZE BLACK-AND-WHITE PHOTOS\n- Adds natural-looking colour to old black-and-white photos with an AI colorize model, while keeping the full resolution of the original. Colours are an estimate, not a historical record\n\nRESTORE OLD PHOTOS\n- Reduce scratches and dust, lift fading and remove the yellow cast of old prints\n\nAUTO FIX\n- One tap to balance light and colour, with a strength slider\n\nCOMPARE BEFORE AND AFTER\n- Drag the slider, pinch to zoom on both sides at once, or touch and hold to see the original\n\nBATCH\n- Enhance many photos with the same settings, with progress for each photo and a cancel button\n\nEXPORT YOUR WAY\n- JPG, PNG or HEIC, original size, 2x, 4x, 8x or a custom size, and a quality slider\n- Keep or remove photo metadata, including location\n- Save to Photos, save to Files or share. No watermark\n\nPRIVATE BY DESIGN\nEvery photo is processed on your device. Clarivo never uploads your photos, has no account and needs no photo library access to open a photo: you choose each photo in Apple's picker. It only asks for permission to add photos when you save.\n\nFREE, WITH ADS\nClarivo is free. The only ad is a small banner at the end of the home screen, shown by Google AdMob. Saving, sharing and exporting always run straight away. Your photos are never shared with advertisers.\n\nWorks on iPhone and iPad with iOS 16 or later.\n\nTerms of use: https://ecomswiftllc.github.io/clarivo/terms/\nPrivacy policy: https://ecomswiftllc.github.io/clarivo/privacy/\nSupport: support@ecomswiftllc.com",
+ "description": "Make your photos sharper, cleaner and larger. Clarivo upscales, unblurs, removes noise, colorizes black-and-white photos and restores faded prints, right on your iPhone or iPad. Your photos are processed on your device and never uploaded. It is free and there is no account.\n\nAI UPSCALE 2x, 4x AND 8x\n- Enlarge small or cropped photos with an on-device AI model, for a larger picture with cleaner, sharper-looking edges. Results vary with the photo\n- 8x works in two passes up to 8192 pixels on the long side; Clarivo tells you when a photo had to be reduced first\n- Large photos are processed in tiles, so even big files stay smooth on your device\n\nUNBLUR AND SHARPEN\n- Unblur firms up photos with slight softness or shake: noise cleanup, an on-device AI pass and sharpening\n- Sharpen with a strength slider for photos that are only a little soft\n- Honest note: Unblur cannot undo heavy blur or bring back detail that the camera never captured\n\nREMOVE NOISE\n- Clean up grain from low light and high ISO, with a strength slider that blends with the original\n\nPORTRAIT\n- Sharpens the faces it finds with the same AI model as Upscale and blends them back smoothly. Like Upscale, it can add fine texture, but it does not generate a new face or change how someone looks\n\nCOLORIZE BLACK-AND-WHITE PHOTOS\n- Adds natural-looking colour to old black-and-white photos with an AI colorize model, while keeping the full resolution of the original. Colours are an estimate, not a historical record\n\nRESTORE OLD PHOTOS\n- Reduce scratches and dust, lift fading and remove the yellow cast of old prints\n\nAUTO FIX\n- One tap to balance light and colour, with a strength slider\n\nCOMPARE BEFORE AND AFTER\n- Drag the slider, pinch to zoom on both sides at once, or touch and hold to see the original\n\nBATCH\n- Enhance many photos with the same settings, with progress for each photo and a cancel button\n\nEXPORT YOUR WAY\n- JPG, PNG or HEIC, original size, 2x, 4x, 8x or a custom size, and a quality slider\n- Keep or remove photo metadata, including location\n- Save to Photos, save to Files or share. No watermark\n\nPRIVATE BY DESIGN\nEvery photo is processed on your device. Clarivo never uploads your photos, has no account and needs no photo library access to open a photo: you choose each photo in Apple's picker. It only asks for permission to add photos when you save.\n\nFREE, WITH ADS\nClarivo is free. The only ad is a small banner at the end of the home screen, shown by Google AdMob. Saving, sharing and exporting always run straight away. Your photos are never shared with advertisers.\n\nWorks on iPhone and iPad with iOS 16 or later.\n\nTerms of use: https://ecomswiftllc.github.io/clarivo/terms/\nPrivacy policy: https://ecomswiftllc.github.io/clarivo/privacy/\nSupport: support@ecomswiftllc.com",
  "promotionalText": "Make photos sharper, cleaner and larger in a few taps. AI upscale up to 8x, unblur, colorize and restore, all on your device.",
  "keywords": "ai,quality,restore,old,colorize,blurry,fix,resolution,clear,denoise,4k,enlarge,face,clarity,picture",
- "notes": "Clarivo enhances photos on the device with bundled Core ML models and image filters. No account, login, in-app purchase or demo credentials. Photos are never uploaded.\n\nFIRST LAUNCH\nWelcome screen > Get started. After it, Google's consent form appears only where required, then the tracking prompt (only if consent allows ads). Either answer works.\n\nHOME\n- Choose photos (Apple's picker): one photo opens the editor, 2 to 30 open Batch.\n- Import from Files: the same, from Files.\n- Drag and drop images from another app onto Home (iPad, or iOS versions that allow it).\n- Try a sample: six built-in photos, each opens with a matching tool on.\n- Recent: appears filled after a save or share from the editor or Batch, kept 7 days. Open one to Save to Photos, Share, Enhance again or Delete from Recent.\n- Gear: Settings.\n\nEDITOR\nPick a tool, then use its switch: Upscale (2x, 4x, 8x), Unblur, Remove noise (Light or AI, strength), Portrait (acts only on faces found), Colorize, Restore old photo, Auto fix, Sharpen. Several can be on together.\nCompare: drag the divider, pinch to zoom, drag to move when zoomed, double tap to zoom in and out, touch and hold to see the original (VoiceOver: \"Show original\" action). Cancel appears while processing. Close asks first if tools are on. Export opens the export screen.\n\nEXPORT\nFormat JPG, PNG or HEIC (only formats the device can write). Size 1x, 2x, 4x, 8x or custom, limited to 8192 px and 48 MP with a notice. Quality slider for JPG and HEIC. Switch to keep or remove camera details and location. Then Save to Photos, Share or Save to Files.\n\nBATCH (choose 2 or more photos)\nPick a preset: Auto enhance, Unblur and sharpen, Old photo, Upscale 2x, Upscale 4x, Low light. Remove a photo with its x (when more than two). Continue to export.\n\nSETTINGS\nAd privacy choices (only where required), Privacy policy, Clear recent results, Support, Email us, Report an ad, Rate this app (opens the App Store review page), Open-source licences and sample photo credits, Terms of use, Version.\n\nADS\nThe only ad in the app is one banner at the end of the Home screen (below the samples and Recent), shown only once it has loaded. No other screen shows an ad. Saving, sharing and exporting are never gated: Save to Photos, Share and Save to Files on the export screen (single photo and Batch) and on a Recent result run as soon as they are tapped, online or offline, and nothing is asked or shown first. To report an ad: Settings (gear) > Help > \"Report an ad\" opens an email to support@ecomswiftllc.com; without a mail app it shows the address with a \"Copy address\" button.\n\nRATING PROMPT\nApple's requestReview only, never from a button: after a successful save or share, from the 3rd one on, with 2 days since install or 3 sessions, never over a share sheet, once per version and at least 120 days apart. Apple decides whether it shows.\n\nPERMISSIONS\nAdd to Photos (when saving) and tracking. Opening photos needs none.\n\nSample photos: Pexels License and The Met Open Access (CC0). Four are copies we degraded to demonstrate the tools.\n\nContact: support@ecomswiftllc.com",
+ "notes": "Clarivo enhances photos on the device with bundled Core ML models and image filters. No account, login, in-app purchase or demo credentials. Photos are never uploaded.\n\nFIRST LAUNCH\nWelcome screen > Get started. After it, Google's consent form appears only where required, then the tracking prompt (only if consent allows ads). Either answer works.\n\nHOME\n- Choose photos (Apple's picker): one photo opens the editor, 2 to 30 open Batch.\n- Import from Files: the same, from Files. Files and drag and drop open at most 30 photos; past 30, an alert says how many were left out.\n- Drag and drop images from another app onto Home (iPad, or iOS versions that allow it).\n- Try a sample: six built-in photos, each opens with a matching tool on.\n- Recent: appears filled after a save or share from the editor or Batch, kept 7 days. Open one to Save to Photos, Share, Enhance again or Delete from Recent.\n- Gear: Settings.\n\nEDITOR\nPick a tool, then use its switch: Upscale (2x, 4x, 8x), Unblur, Remove noise (Light or AI, strength), Portrait (acts only on faces found), Colorize, Restore old photo, Auto fix, Sharpen. Several can be on together.\nCompare: drag the divider, pinch to zoom, drag to move when zoomed, double tap to zoom in and out, touch and hold to see the original (VoiceOver: \"Show original\" action). Cancel appears while processing. Close asks first if tools are on. Export opens the export screen; it is available once the preview for the tools that are on has finished.\n\nEXPORT\nFormat JPG, PNG or HEIC (only formats the device can write). Size 1x, 2x, 4x, 8x or custom, limited to 8192 px and 48 MP with a notice. Quality slider for JPG and HEIC. Switch to keep or remove camera details and location. Then Save to Photos, Share or Save to Files.\n\nBATCH (choose 2 or more photos)\nPick a preset: Auto enhance, Unblur and sharpen, Old photo, Upscale 2x, Upscale 4x, Low light. Remove a photo with its x (when more than two). Continue to export is available once the preview of the chosen preset has finished.\n\nSETTINGS\nAd privacy choices (only where required), Privacy policy, Clear recent results, Support, Email us, Report an ad, Rate this app (opens the App Store review page), Open-source licences and sample photo credits, Terms of use, Version.\n\nADS\nThe only ad in the app is one banner at the end of the Home screen (below the samples and Recent), shown only once it has loaded. No other screen shows an ad. Saving, sharing and exporting are never gated: Save to Photos, Share and Save to Files on the export screen (single photo and Batch) and on a Recent result run as soon as they are tapped, online or offline, and nothing is asked or shown first. To report an ad: Settings (gear) > Help > \"Report an ad\" opens an email to support@ecomswiftllc.com; without a mail app it shows the address with a \"Copy address\" button.\n\nRATING PROMPT\nApple's requestReview only, never from a button: after a successful save or share, from the 3rd one on, with 2 days since install or 3 sessions, never over a share sheet, once per version and at least 120 days apart. Apple decides whether it shows.\n\nPERMISSIONS\nAdd to Photos (when saving) and tracking. Opening photos needs none.\n\nSample photos: Pexels License and The Met Open Access (CC0). Four are copies we degraded to demonstrate the tools.\n\nContact: support@ecomswiftllc.com",
  "shots": {
   "APP_IPHONE_67": [
    [
-    "c-01-enhance-result.jpg",
+    "iphone-01-enhance-result.jpg",
     651490,
     "79f194827557bcb986175a43e5ba2198"
    ],
    [
-    "c-02-compare.jpg",
+    "iphone-02-compare.jpg",
     573337,
     "f41e4c8df6f4dc71d1ef05110c1929f5"
    ],
    [
-    "c-03-unblur.jpg",
+    "iphone-03-unblur.jpg",
     488337,
     "5533f7041f71900be4977dee0502bc19"
    ],
    [
-    "c-04-restore.jpg",
+    "iphone-04-restore.jpg",
     685503,
     "97b774a79bfe920b81813000cb5789e0"
    ],
    [
-    "c-05-colorize.jpg",
+    "iphone-05-colorize.jpg",
     675761,
     "a6f548f56753b29e19c52635363b7ed9"
    ],
    [
-    "c-06-portrait.jpg",
+    "iphone-06-portrait.jpg",
     499500,
     "223636a44756b24defbf19b68326ea47"
    ],
    [
-    "c-07-batch.jpg",
+    "iphone-07-batch.jpg",
     653293,
     "ae6ede45f23a553654834bed0a9d6925"
    ],
    [
-    "c-08-export.jpg",
+    "iphone-08-export.jpg",
     661449,
     "468432c8b36f279052de0677d29623db"
    ],
    [
-    "c-09-home.jpg",
+    "iphone-09-home.jpg",
     622123,
     "6537958624721fa780c2b136bc96836b"
    ]
   ],
   "APP_IPAD_PRO_3GEN_129": [
    [
-    "cp-01-enhance-result.jpg",
+    "ipad-01-enhance-result.jpg",
     864230,
     "68ccf8db5fc45e5d012f8c889fb277bd"
    ],
    [
-    "cp-02-compare.jpg",
+    "ipad-02-compare.jpg",
     756162,
     "9f5e2e0b135771beebe9dc500569a2a7"
    ],
    [
-    "cp-03-unblur.jpg",
+    "ipad-03-unblur.jpg",
     665311,
     "0678162c4a3328de7c056c8076784e25"
    ],
    [
-    "cp-04-restore.jpg",
+    "ipad-04-restore.jpg",
     925341,
     "2d0f0c9d9360801cfaa189de434c9318"
    ],
    [
-    "cp-05-colorize.jpg",
+    "ipad-05-colorize.jpg",
     797481,
     "100905da2350d4f81478d62124a7b9b6"
    ],
    [
-    "cp-06-portrait.jpg",
+    "ipad-06-portrait.jpg",
     615466,
     "bf8b4cefdaa593606eddefc0193e4240"
    ],
    [
-    "cp-07-batch.jpg",
+    "ipad-07-batch.jpg",
     806620,
     "fdac01c1b8f1d533265d9e334a5a32c3"
    ],
    [
-    "cp-08-export.jpg",
-    800118,
-    "bb4a591ec4a109e03fe04ff2be01f482"
+    "ipad-08-export.jpg",
+    800116,
+    "c6a45fd3fe5fe090e076c465e93ea711"
    ],
    [
-    "cp-09-home.jpg",
+    "ipad-09-home.jpg",
     878414,
     "e438ae18e492fa02647b15bd6a640ffa"
    ]
   ]
- },
- "buildNumber": "3"
+ }
 }
