@@ -1,0 +1,113 @@
+{
+ "appId": "6839164457",
+ "description": "Try a new hair colour before you commit. Lustra finds the hair in your photo, then lets you test natural shades, bold fashion colours, ombre, balayage and highlights, right on your iPhone or iPad. Compare looks side by side, keep your favourites, and save the result. It is free, there is no account, and your photos are never uploaded.\n\nTRY ON A COLOUR\n- Pick a photo from your library, take one with the camera, or start from a sample photo built into the app\n- Choose from natural shades and fashion colours, or set your own custom colour\n- The colour keeps the natural light, shadows and shine of your photo, so the result looks like hair and not like paint\n- Intensity, shine and brightness sliders let you go from a soft tint to a bold change\n- Cover gray: see how gray roots look with colour on top\n\nCOLOUR STYLES\n- Solid colour for a full change\n- Ombre: blend one colour into another from roots to ends, and move the blend where you like\n- Balayage: a soft, hand-painted look with lighter ends\n- Highlights: add lighter streaks through your colour\n- Two-tone: split the hair into two colours\n- Root shadow: a darker root that grows into your colour\n\nFINISH IT PROPERLY\n- Refine brush: add hair the detection missed, or erase colour that landed on the wrong spot\n- Smooth and strand definition tools soften frizz and bring out strands, applied to the hair only\n- Before and after slider to check the change at a glance\n- Undo and redo for every edit\n\nCOMPARE AND SAVE\n- Palette grid: see 16 shades on the same photo at once, then export your photo and 11 colours as one picture\n- Saved looks: keep the colours you love on your device and open them again on another photo\n- Save to Photos or Files, or share your result\n\nHELPFUL HINTS\nLustra tells you when a photo is blurry, dark, very small, or has no clear face, and when a hat or scarf may be covering the hair. If a photo has more than one person, choose the one you want to edit. A clear photo where the hair is visible gives the most natural result.\n\nPRIVATE BY DESIGN\nHair detection runs on your device. Your photos are never uploaded, and there is no account to create. Lustra shows an on-screen preview of how a colour could look. It does not change your real hair, and real dye results vary with your starting colour and lighting.\n\nFREE, WITH ADS\nLustra is free. A banner ad from Google AdMob on the Home screen pays for it, and it is the only ad in the app. Saving, sharing and exporting never wait for an ad. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.\n\nWHAT LUSTRA IS NOT\nLustra is for hair colour. It does not offer haircut, hair styling or wig try-on.\n\nQuestions or ideas? Write to support@ecomswiftllc.com.",
+ "promotionalText": "Preview ombre, balayage, highlights and bold colours on your own photo. Private by design: your photos stay on your iPhone or iPad. No account needed.",
+ "keywords": "colour,balayage,blonde,brunette,redhead,pink,grey,gray,selfie,photo,editor,salon,preview,shade,tint",
+ "notes": "Lustra lets you try new hair colours on a photo. Hair is found on the device; photos are never uploaded. No account, login or in-app purchases.\n\nHOW TO TEST\n1. Finish the welcome screen. On Home, tap a sample photo (\"No photo handy?\"), use Choose a photo, or use Take a photo (shown only on devices with a camera).\n2. The editor has Undo, Redo, Save and six tools:\n- Color: 30 shades, Custom color, Cover grays only, Intensity.\n- Style: Solid, Ombre, Balayage, Highlights, Two-tone, a second color (not for Solid), style sliders, Root shadow, Root depth.\n- Finish: Shine, Brightness, Smooth, Definition, Edge softness.\n- Refine: paint with one finger to add or remove hair, brush size, hardness, Show hair area, Undo last stroke, Reset refine.\n- Compare: 16 shades on your photo, your saved looks, and Export grid (your photo plus 11 colors).\n- Looks: Save this look; the \"...\" button renames or deletes. Saved looks also appear on Home.\n3. Save opens a before/after screen with Save to Photos, Files and Share. Each one runs as soon as it is tapped. Export grid opens the same screen.\n\nGESTURES\nPinch to zoom; drag to move when zoomed (two fingers while Refine is open); double-tap the photo to zoom in or out (not while Refine is open). Press and hold \"Hold to compare\" to see the original. \"Split view\" shows a draggable divider. Drag a slider sideways; double-tap it to reset. There are no keyboard shortcuts or drag and drop.\n\nSHOWN ONLY FOR SOME PHOTOS\n- Face boxes (tap one to choose whose hair) need two or more faces. The samples show hair from behind, so use a group photo.\n- Tips for blurry, dark or small photos, no face, or little visible hair.\n- A \"No hair found\" card with Open Refine.\n\nSETTINGS (gear on Home)\nPrivacy policy, Terms, Support, Email us, Report an ad, Rate Lustra (opens the App Store review page), Open-source licenses, Version. \"Ad privacy choices\" appears only where Google requires it.\n\nADS\nAds (Google AdMob) start after the welcome screen. Where required, Google's consent form is shown first; then, if ads are allowed, the iOS tracking prompt. The app works the same whichever you choose.\n- The only ad in the app is a banner at the bottom of the Home screen, shown once one has loaded. The welcome screen, editor, export screen and Settings show no ad.\n- Saving, sharing and exporting are never gated: Save to Photos, Files, Share and Export grid run at once, every time, with no ad, wait or prompt before them.\n- The welcome screen and Settings say that the Home banner is the only ad.\n- To report an ad: Settings (gear on Home) > Help > \"Report an ad\" opens an email to support@ecomswiftllc.com; without a mail app it shows the address with a \"Copy address\" button.\n\nRATING PROMPT\nApple's StoreKit prompt only, requested after a successful save or share once there have been 3, the app is 2 days installed or launched 3 times, once per version and at least 120 days apart. Apple decides whether it appears.\n\nPERMISSIONS\nAdd to Photos (when saving), Camera (when you tap Take a photo), Tracking (ads). The system photo picker needs no permission.\n\nCREDITS\nHair model: MediaPipe hair segmenter (Apache-2.0) with Apple's Vision face detection. Sample photos: Pexels, credited in Settings > Open-source licenses.",
+ "shots": {
+  "APP_IPHONE_67": [
+   [
+    "l-01-home-filled.jpg",
+    473262,
+    "af39b7ad125bd702422c696389501c20"
+   ],
+   [
+    "l-02-editor-colour.jpg",
+    442197,
+    "f08607ce2399f6ea1ef0764caec08acf"
+   ],
+   [
+    "l-03-editor-ombre.jpg",
+    495030,
+    "61218d07b479ef093bd69bbab47c81b3"
+   ],
+   [
+    "l-04-editor-balayage.jpg",
+    559950,
+    "265f8bbb2a6e73e6a0bd6736b2afacb8"
+   ],
+   [
+    "l-05-editor-highlights.jpg",
+    565070,
+    "d2423d104d00f2a1dcb1fcdd5156b0d7"
+   ],
+   [
+    "l-06-compare-grid.jpg",
+    549741,
+    "1d16a4fce5885d366a201049d5a4e4cc"
+   ],
+   [
+    "l-07-refine.jpg",
+    473523,
+    "56efcca49da0cfed7c336680ec5b3782"
+   ],
+   [
+    "l-08-before-after.jpg",
+    524596,
+    "3b09f902590ceb64ba3a6c74e1afb8ee"
+   ],
+   [
+    "l-09-looks.jpg",
+    454975,
+    "d9826acd15749ba902489c4644e1d8bf"
+   ],
+   [
+    "l-10-export.jpg",
+    565376,
+    "94e883066e742d67cbea9a2ae1139382"
+   ]
+  ],
+  "APP_IPAD_PRO_3GEN_129": [
+   [
+    "lp-01-home-filled.jpg",
+    669212,
+    "a9897ace23a82e87734056fe7aa151f2"
+   ],
+   [
+    "lp-02-editor-colour.jpg",
+    610306,
+    "0b782bd47b59fe5312768b8537297350"
+   ],
+   [
+    "lp-03-editor-ombre.jpg",
+    657589,
+    "b46eefe0e9e936db17cf5714e394e2a7"
+   ],
+   [
+    "lp-04-editor-balayage.jpg",
+    745863,
+    "d922db541afeadc6e81693daff50afd0"
+   ],
+   [
+    "lp-05-editor-highlights.jpg",
+    746945,
+    "cedb43ed57ce030317a783cb4b0a972e"
+   ],
+   [
+    "lp-06-compare-grid.jpg",
+    704795,
+    "fde6cb3e7daa86669fd3eae4b6ed2df7"
+   ],
+   [
+    "lp-07-refine.jpg",
+    658298,
+    "9e0dfab774eea8dea93edb8349e0bc7b"
+   ],
+   [
+    "lp-08-before-after.jpg",
+    706223,
+    "0006e8f5e380f56f44d791dead8ea656"
+   ],
+   [
+    "lp-09-looks.jpg",
+    601707,
+    "fbd3d5a8f191700bc1c756926d1410ad"
+   ],
+   [
+    "lp-10-export.jpg",
+    524319,
+    "1e4a9f084c2db762e8198b6f860ed80b"
+   ]
+  ]
+ }
+}
