@@ -1,0 +1,113 @@
+{
+ "appId": "6840748277",
+ "description": "Montara is a video editor for iPhone and iPad with a real multi-track timeline. Cut your clips, layer picture in picture, titles and stickers, add music and voiceover, and export a clean video with no watermark. It is free, there is no account, and your projects stay on your device.\n\nA REAL TIMELINE\n- Split, trim, duplicate, reorder and delete clips, with frame-by-frame buttons on iPad and in landscape\n- A main track plus overlay lanes for video, photos, text and stickers, and separate lanes for music, sound and voiceover\n- Undo and redo every step, and your project saves itself as you edit\n- Formats for every screen: 9:16, 1:1, 4:5, 16:9 and 21:9, with a color or blurred background\n\nPICTURE IN PICTURE AND KEYFRAMES\n- Place videos and photos on top of each other, then move, scale, rotate and fade them\n- Animate any of it with keyframes and easing\n- Blend modes and a green screen (chroma key) tool to remove a background color\n- Crop, rotate and flip any clip\n\nTITLES, STICKERS AND CAPTIONS\n- Text with bundled open-license fonts, outlines, shadows, boxes and pills\n- Entrance and exit animations such as rise, pop, typewriter and word by word\n- Original shape stickers: arrows, bubbles, hearts, sparkles and more\n- Auto captions turn the speech in your video into timed text on your device, when your device supports on-device recognition for your language. Edit the words, then style every caption at once\n\nCOLOUR AND LOOKS\n- Original looks made for Montara, with an intensity slider\n- Exposure, contrast, saturation, temperature, tint, highlights, shadows, vignette, sharpness, fade and grain\n- Import your own .cube LUTs\n\nTRANSITIONS AND SPEED\n- Dissolves, fades, slides, pushes, wipes, zooms, iris, blur and spin\n- Constant speed from 0.25x to 4x, or speed curves for montage and slow-motion moments\n- Reverse a clip, or freeze the frame at the playhead\n\nMUSIC, VOICEOVER AND BEATS\n- Add music and sound from your files, with volume and fades\n- Record a voiceover straight onto the timeline\n- Detect the beats of a song and see them as markers to cut on\n- Detach a clip's audio to edit it on its own\n\nEXPORT\n- 720p, 1080p, or 4K on devices that support it, at 24, 30 or 60 fps, in H.264 or HEVC\n- See the estimated file size before you export\n- Save to Photos or share. No watermark, ever\n\nSTART IN SECONDS\n- Open the sample project to see transitions, looks, titles, picture in picture and beat markers at work, or start from your own videos and photos\n\nFREE, WITH ADS\nMontara is free, with banner ads only: one banner appears on the Home screen. Editing, exporting, saving and sharing never show an ad. There are no in-app purchases and no sign-up.\n\nYOUR VIDEOS STAY YOURS\nEditing, captions and voiceover recording all happen on your device. Montara does not upload your videos, photos or recordings. The microphone is used only when you record a voiceover, and Photos access only to save your exports.\n\nQuestions or ideas: support@ecomswiftllc.com\nPrivacy policy: https://ecomswiftllc.github.io/montara/privacy/\nTerms of use: https://ecomswiftllc.github.io/montara/terms/\n\nMontara is made by Ecom Swift LLC.",
+ "promotionalText": "Edit on a multi-track timeline with picture in picture, keyframes, titles, looks and transitions. Captions made on your device. Export with no watermark.",
+ "keywords": "reel,clip,cut,trim,montage,transition,keyframe,pip,green screen,chroma,lut,voiceover,music,4k,speed",
+ "notes": "Montara is a free multi-track video editor for iPhone and iPad. No account, no login, no in-app purchases. Editing works offline.\n\nFIRST LAUNCH\nWelcome screens come first. After them, Google's consent form appears only where the law requires it, then, if ads are allowed, Apple's tracking prompt. Either answer is fine.\n\nQUICK TEST\nHome > \"Try the sample project\" opens a finished edit made of bundled clips, with transitions, looks, a zooming photo, a title, a sticker, a picture in picture and music with beat markers. \"New project\" uses your own videos and photos (photo picker or Files).\n\nHOME\nLong press a project: Open, Rename, Duplicate, Delete. The gear opens Settings: privacy, terms, support, Rate Montara (opens the App Store review page), licenses, and \"Ad privacy choices\" only where consent rules require it.\n\nTOOLS (below the timeline; on iPad and in landscape, tiles beside the preview)\nNothing selected: Media, Split, Audio (music or sound effect from Files, voiceover), Text, Stickers, Overlay, Captions, Canvas, Filters, Reorder.\nVideo or photo on the main track: Split, Speed, Volume, Mute, Extract audio, Reverse, Freeze frame, Crop (with rotate, flip), Fit/Fill frame, Adjust, Looks, LUT (imports .cube), Chroma key, Transition (not on the first clip), Animation (keyframes), Reorder, Duplicate, Delete.\nOverlay: Animation (entrance, exit, keyframes), Opacity (blend modes), Split, Bring forward, Send back, Duplicate, Delete; video and photo overlays add Speed, Volume, Crop, Adjust, Looks, LUT, Chroma key, Reverse; text adds Edit text; stickers add Sticker.\nAudio: Split, Volume (fades), Mute, Beats, Duplicate, Delete.\nTools that do not fit the selection are dimmed (a photo has no Speed). Easing choices appear with two or more keyframes.\n\nGESTURES\nTimeline: tap to select; drag sideways to scrub, up or down to see more lanes; pinch to zoom; drag a selected clip's ends to trim; drag a selected overlay or audio clip to move it; tap the mark between two clips for a transition. Preview: tap to play or pause, or to select an overlay; drag, pinch or rotate it. Reorder: drag the rows. No drag and drop from other apps.\n\nKEYBOARD (the matching button must be on screen)\nSpace play/pause, Command-Z undo, Shift-Command-Z redo, Command-E export, Command-B split, Command-D duplicate, Delete key removes the selection, arrows step one frame (iPad and iPhone landscape, which also have the frame and zoom buttons).\n\nDEPENDS ON THE DEVICE\nAuto captions need on-device speech recognition for your language, otherwise the app says so. The sample has no speech: record a voiceover or import a talking video. 4K and HEVC appear only where the device can encode them.\n\nADS\nBanner ads only. The only ad is one banner on the Home screen (the project list), shown once you have a project; no other screen shows an ad. Exporting, saving and sharing are never gated: \"Export video\" starts the export at once, and Save to Photos and Share run at once, with no ad, prompt or wait before them, whether or not an ad has loaded. The editor and the Export sheet never show an ad. No watermark.\n\"Report an ad\" in Settings, Help section (gear on Home) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a \"Copy address\" button.\n\nRATING\nApple's own prompt only, after saving to Photos: 3rd save or later, 2 days or 3 sessions after install, once per version, 120 days apart. Apple decides whether it appears.\n\nPERMISSIONS\nMicrophone when recording a voiceover, speech recognition for captions, add-to-Photos when saving.\n\nContact: support@ecomswiftllc.com",
+ "shots": {
+  "APP_IPHONE_67": [
+   [
+    "m-01-editor.jpg",
+    615887,
+    "8c5110ff7dd9f37f2864332b2758b9ae"
+   ],
+   [
+    "m-02-timeline.jpg",
+    593920,
+    "5911821762709e20b2987a43ff5094fc"
+   ],
+   [
+    "m-03-pip.jpg",
+    518325,
+    "0dc7c4aa81d12507f888162922a8a9a8"
+   ],
+   [
+    "m-04-text.jpg",
+    543813,
+    "f3d2bc16153ab42e59e124d5c086ce8f"
+   ],
+   [
+    "m-05-color.jpg",
+    709262,
+    "deb537249e9252155f69e07229754b26"
+   ],
+   [
+    "m-06-transitions.jpg",
+    547972,
+    "da1a94d32b61101b15a76a88a87097d3"
+   ],
+   [
+    "m-07-captions.jpg",
+    583245,
+    "c8f0b929c626706992d48d62a621b88d"
+   ],
+   [
+    "m-08-audio.jpg",
+    546208,
+    "fe4dfb9d2206b38b2c0e2d403b22ce07"
+   ],
+   [
+    "m-09-export.jpg",
+    421648,
+    "6ec781729e76833049d78d8e8e8714b3"
+   ],
+   [
+    "m-10-home.jpg",
+    614623,
+    "070b8ec15f3752a48be774a1547dbdc5"
+   ]
+  ],
+  "APP_IPAD_PRO_3GEN_129": [
+   [
+    "mp-01-editor.jpg",
+    863738,
+    "4a907bfe09d287aa15451779cf795057"
+   ],
+   [
+    "mp-02-timeline.jpg",
+    791280,
+    "baadb75cff8d5d8f0612016ed6d8c080"
+   ],
+   [
+    "mp-03-pip.jpg",
+    789948,
+    "3de6cb3a60675efcad3418763add3855"
+   ],
+   [
+    "mp-04-text.jpg",
+    895817,
+    "d58b6bd0c893c7a19fe1b97c5e02cc1b"
+   ],
+   [
+    "mp-05-color.jpg",
+    999057,
+    "efadf926f8e5bb03c6dca027064ef94f"
+   ],
+   [
+    "mp-06-transitions.jpg",
+    901122,
+    "36498afc4e98382efc6769ce7c5260e3"
+   ],
+   [
+    "mp-07-captions.jpg",
+    885713,
+    "33a79fcbf787dde714825a9baed5c4da"
+   ],
+   [
+    "mp-08-audio.jpg",
+    861835,
+    "86ff5a2d8dbf38a0d290173dbdd50df1"
+   ],
+   [
+    "mp-09-export.jpg",
+    525142,
+    "3819714ae77c4a1ba22579d5b4e99996"
+   ],
+   [
+    "mp-10-home.jpg",
+    783873,
+    "fc9f5c4c575bf43b873f04845a3fb600"
+   ]
+  ]
+ }
+}
