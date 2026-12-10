@@ -1,0 +1,84 @@
+{
+ "appId": "6836742081",
+ "description": "Make big videos small. Shrinkly shrinks a video to the size you choose, in MB, or by quality, so it fits a chat app, an email or a text. It is free, there is no account, and your videos are never uploaded.\n\nSHRINK TO A SIZE\n- Set a target in MB with a slider or by typing it, and see a live estimate before you start\n- Or choose a quality level and let the size follow\n- Shrinkly aims for your target. If a clip cannot reach it without turning to blocks, the app tells you and suggests what to change\n- Ten ready presets for popular chat apps, social video, email (25 MB), text messages and the smallest possible file. Services change their limits, so check the preset's target against the app you are sending to\n\nBATCH AND \"YOU SAVED\"\n- Add many videos and compress them in one queue, with progress, time left and a cancel button\n- A running counter shows the total space you saved, such as \"You saved 3.4 GB\"\n\nCHECK THE QUALITY\n- Compare the original and the result before you save, with both file sizes side by side\n\nCONTROL THE DETAILS\n- H.264 for compatibility, or HEVC for smaller files\n- Lower the resolution, reduce 60 frames per second to 30 or 24, change or mute the audio\n- Strip location and other metadata, and trim the clip\n- Your original is never changed. Shrinkly always saves a new file\n\nOPENS MORE THAN IOS DOES\n- Reads MP4, MOV, M4V and 3GP, and also MKV, WebM, AVI, WMV, FLV, MPEG, TS and more, through a built-in open-source engine\n- Saves as MP4, so the result plays on Apple devices and in the apps you share to\n- Videos protected by DRM, such as store purchases and rentals, cannot be processed\n\nPRIVATE BY DESIGN\nEverything happens on your iPhone or iPad. Your videos are not uploaded, there is no cloud queue and there is no account. You choose videos with the iOS photo picker, so Shrinkly sees only the ones you pick, and saving to your library needs add-only access.\n\nFREE, WITH ADS\nShrinkly is free. A banner ad from Google AdMob on the Home screen pays for it, and it is the only ad in the app. Saving, sharing and exporting never wait for an ad. If you allow tracking when iOS asks, the ads may use your advertising identifier. The app works the same either way.\n\nTry it with any of the four built-in sample clips, no video of your own needed. Shrinkly uses FFmpeg under the LGPL, see Settings > Open-source licences.\n\nQuestions or ideas? Write to support@ecomswiftllc.com.",
+ "promotionalText": "Pick a size in MB or a preset, shrink a whole batch, and compare before and after. Videos stay on your iPhone or iPad.",
+ "keywords": "compress,resize,reduce,smaller,size,mp4,mov,hevc,h264,batch,gb,trim,squeeze,compact,bitrate,storage",
+ "notes": "Shrinkly makes videos smaller, on the device. There is no account, no login and nothing to unlock. No video library is needed: four sample clips are built in.\n\nMAIN FLOW\n1. Home: \"Try a sample clip\" opens a list of all four clips. Or use \"Choose videos\" (iOS photo picker, up to 20) or \"Import from Files\".\n2. Compress screen: ten presets under \"Where is it going?\", or a \"Target size\" (slider or typed MB) or \"Quality\" level. The estimate updates live. With several videos, each has a remove button.\n3. Open \"Advanced\": resolution, frame rate, H.264 or HEVC, sound (keep, smaller, mute), remove location and metadata. Trim appears only for a single clip longer than 2 seconds.\n4. Tap Compress. Progress, time left and Cancel are shown.\n5. Result: Save to Photos, Share, Save to Files. Each one runs as soon as it is tapped. \"Compare\" on a finished video opens a before/after view: drag the divider, move the frame slider, or tap \"Play compressed video\". Output is always MP4.\n\nOTHER\n- Drag and drop (iPad): drop video files onto Home from Files, Photos or another window.\n- Home also shows \"See all supported formats\"; after the first result it shows the total space saved and up to five recent items.\n- Settings (gear): support, Report an ad, privacy, terms, Rate Shrinkly (opens the App Store review page), clear the saved counter, open-source licences, and \"Ad privacy choices\" only where Google's consent rules require it.\n\nONLY WITH CERTAIN CONTENT OR DEVICES\n- A note appears for HDR videos, when the requested size is very small, or when a video is already compact.\n- A second \"Fine-tuning the size\" pass runs only if the first result misses the target.\n- Wide screens show all presets in a grid and a two-column layout.\n- MKV, AVI, WebM, WMV, FLV, MPEG, TS and similar files are read with the built-in FFmpeg libraries. DRM-protected video cannot be processed and a message says so.\n\nADS\nFree, with Google AdMob. The only ad in the app is a banner at the bottom of the Home screen, shown once one has loaded. No other screen shows an ad. Saving, sharing and exporting are never gated: Save to Photos, Share and Save to Files run at once, every time, for one video or a batch, with no ad, wait or alert before them. Home's \"How it works\" and Settings say that the Home banner is the only ad. To report an ad: Settings (gear) > Help > \"Report an ad\" opens an email to support@ecomswiftllc.com; without a mail app it shows the address with a \"Copy address\" button.\n\nCONSENT AND TRACKING\nThere is no welcome screen. Shortly after Home appears, Google's consent form is shown only where required, then Apple's tracking prompt if ads are allowed. The app works the same either way.\n\nRATING PROMPT\nApple's standard prompt only, never from a button. It can be requested after a successful save or share, from the third one on, if the app was installed 2 days ago or opened 3 times, once per version and at least 120 days apart. Apple decides whether it appears.\n\nPERMISSIONS\nAdd-only Photos access (to save results) and Tracking. Videos are chosen with the system picker. No camera, microphone or location access. Videos are never uploaded.",
+ "shots": {
+  "APP_IPHONE_67": [
+   [
+    "s-01-home-filled.jpg",
+    420570,
+    "04083c2ed505748f2d87a03d52117bb0"
+   ],
+   [
+    "s-02-processing.jpg",
+    317009,
+    "c4e77742dee97daf90b215fb44618e7a"
+   ],
+   [
+    "s-03-result.jpg",
+    363352,
+    "47c2ff89150d13171e8d4fa639494e53"
+   ],
+   [
+    "s-04-compare.jpg",
+    460692,
+    "809845ff89da764e145fcdf83f14712d"
+   ],
+   [
+    "s-05-batch.jpg",
+    419476,
+    "857c4a16d9d6f4b80b60fca4e3372809"
+   ],
+   [
+    "s-06-formats.jpg",
+    490723,
+    "daaafc4ae13703554d08bb274c8b7a83"
+   ],
+   [
+    "s-07-settings.jpg",
+    400408,
+    "49a935f7bc52d419bec837aae13cad09"
+   ]
+  ],
+  "APP_IPAD_PRO_3GEN_129": [
+   [
+    "sp-01-home-filled.jpg",
+    480388,
+    "530a25da12da465fb700ea01592cefa2"
+   ],
+   [
+    "sp-02-processing.jpg",
+    392649,
+    "9b38bebe50afdb6d980775ece7df0818"
+   ],
+   [
+    "sp-03-result.jpg",
+    414237,
+    "2022fab8bffc360232c05ccf4e30ede7"
+   ],
+   [
+    "sp-04-compare.jpg",
+    539118,
+    "d727ea2a1a6dd71c5a04dd8d27ce46a6"
+   ],
+   [
+    "sp-05-batch.jpg",
+    486150,
+    "d20106f95d883862e6b4c530e600487c"
+   ],
+   [
+    "sp-06-formats.jpg",
+    506723,
+    "1d196f3fc3fdc6240f3643adf40bd008"
+   ],
+   [
+    "sp-07-settings.jpg",
+    454045,
+    "e50cd27d73683ac963f38f3ee7498ce3"
+   ]
+  ]
+ },
+ "subtitle": "Shrink MB for Email & Chat"
+}
