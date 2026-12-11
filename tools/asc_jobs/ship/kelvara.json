@@ -3,112 +3,111 @@
  "description": "Kelvara is a RAW photo editor for iPhone and iPad. Develop RAW, Apple ProRAW and DNG files, shape light and color, grade, mask and retouch. Everything is edited on your device, your photos are never uploaded, and your original file is never changed.\n\nRAW DEVELOPMENT\nKelvara uses Apple's Core Image RAW decoder. Set exposure and white balance from the camera's as-shot values, apply the lens profile when iOS supports your lens, and choose the decoder's noise reduction. HEIC, JPEG, PNG and TIFF photos work with every other tool.\n\nLIGHT AND COLOR\n- Exposure, contrast, highlights, shadows, whites, blacks, texture, clarity and dehaze, with Auto tone\n- Temperature, tint, vibrance and saturation\n- Tone curves for RGB and for the red, green and blue channels, with curve shapes\n- Color mixer: hue, saturation and luminance for 8 colors\n- Color grading wheels for shadows, midtones and highlights, with blending and balance\n\nMASKS\nBrush, linear gradient and radial gradient masks, Subject and Background masks from on-device subject detection with Apple's Vision framework, and a Sky mask. Each mask has its own exposure, contrast, highlights, shadows, temperature, tint, saturation, clarity and sharpness, with invert, amount and brush refine.\n\nRETOUCH, DETAIL AND LENS\n- Heal, Clone and Remove, which copy the best matching patch from nearby in your photo\n- Skin smoothing inside detected faces\n- Sharpening amount and radius, luminance and color noise reduction\n- Lens corrections for distortion, chromatic aberration and vignetting\n\nEFFECTS AND LOOKS\n- Vignette, grain and texture overlays (warm leak, cool leak, dust, paper, glow) with blend modes\n- 24 original looks in six families: Clean, Warm, Cool, Moody, Film-inspired and Black and white\n- Save your own presets\n- Import .cube 3D LUTs, and export your color adjustments as a .cube LUT\n- Copy and paste edits, or paste onto many photos at once from the library\n\nNON-DESTRUCTIVE\n- Full undo and redo history and named versions\n- Histogram with clipping warnings\n- Split before and after view, or hold the eye button to see the original\n- Crop with aspect ratios, rotate, flip and straighten\n\nEXPORT\nJPEG, HEIC, 16-bit PNG or 16-bit TIFF, with quality control. Full size or 4096, 2048 or 1080 px on the long edge, in sRGB or Display P3. Keep the camera EXIF data, with an option to remove the location. Save to Photos, save to Files or share, one photo or a batch.\n\nMADE FOR IPAD TOO\nA sidebar library and an inspector beside your photo. With a keyboard: Command-Z to undo, Shift-Command-Z to redo, Command-E to export, Command-J for clipping warnings, and Command-backslash for before and after.\n\nPRIVATE BY DESIGN\nNo account and no sign-in. Photos you import are copied into the app's own storage on your device, and deleting them in Kelvara never touches your Photos library. Saving to Photos uses add-only access.\n\nFREE, WITH ADS\nKelvara is free, with no in-app purchases and no subscription. Ads pay for it: the only ad is a banner at the end of the photo library, shown by Google AdMob. Saving, sharing and exporting always run straight away, and the editor never shows an ad.\n\nIncludes seven sample photos from Pexels so you can try every tool right away.\n\nKelvara is made by Ecom Swift LLC.\nPrivacy policy: https://ecomswiftllc.github.io/kelvara/privacy/\nTerms of use: https://ecomswiftllc.github.io/kelvara/terms/",
  "promotionalText": "Develop RAW, ProRAW and DNG photos on iPhone and iPad. Curves, color grading, masks and LUTs, all edited on your device. No account needed.",
  "keywords": "darkroom,editing,dng,proraw,filters,color,grading,exposure,develop,retouch,lens,hsl,vignette,grain",
- "notes": "Kelvara is an on-device RAW and photo editor. No account, no in-app purchases, no subscription. Photos are never uploaded.\n\nSTART\nTap \"Start editing\", then \"Try with sample photos\" (7 photos), \"Choose photos\" or \"Import from Files\". The + button imports too. Settings: gear (iPhone) or sidebar (iPad).\n\nLIBRARY\nTap a photo to edit. Its ... button, or touch and hold: Edit, Export, Copy edits, Paste edits (after copying), Duplicate, Delete. Select: paste, export or delete several. Filter: chips (iPhone), sidebar (iPad).\n\nEDITOR\nTools: Looks, Light, Color, Curves, Mixer, Grading, Masks, Retouch, Detail, Lens, Effects, Crop. Top: undo, redo, History and versions (delete a version with its ... button or swipe), More (copy, paste, reset), Export.\nPhoto: histogram, clipping, before/after divider (drag), eye (hold to see original), pinch or double-tap to zoom, drag to pan. Double-tap a slider to reset. Tap the curve to add a point, drag it, or \"Remove point\". Drag the grading wheels, mask and crop handles; paint brush masks; in Retouch tap to add a spot and drag its dashed source.\nLooks: 24 built-in; save your own preset; import .cube LUTs; export color as a LUT. Delete saved presets and LUTs with \"Delete a preset\" / \"Delete a LUT\", touch and hold, or in Presets and LUTs (swipe or Edit).\n\nONLY WITH CERTAIN CONTENT OR SYSTEMS\n- RAW/DNG files (import one; samples are not RAW): RAW decoder white balance in kelvin, decoder noise reduction, and \"Camera lens profile\" (off when iOS has no profile).\n- Quality: JPEG/HEIC. 16 bit: PNG/TIFF. Skin smoothing: detected faces.\n- Subject/Background masks use Apple Vision; on iOS 16 only people are detected.\n\nKEYBOARD (editor)\nCmd-Z undo, Shift-Cmd-Z redo, Cmd-E export, Cmd-J clipping, Cmd-\\ before/after. No drag and drop.\n\nADS (Google AdMob)\nThe only ad in the app is one banner at the end of the library grid (the photo library screen), shown once it has loaded. No other screen shows an ad: not the editor, not Export, not Settings. Saving, sharing and exporting are never gated: in Export (editor Export button, Cmd-E, a photo's ... > Export, or Select > Export for a batch), Save to Photos, Share and Save to Files run as soon as they are tapped, online or offline, and nothing is asked or shown first. LUT export (Looks) runs the same way.\n\"Report an ad\" in Settings, Support section (gear on iPhone, sidebar on iPad) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a \"Copy address\" button.\n\nPRIVACY PROMPTS\nAfter the welcome screen: Google's consent form (UMP) where required, then, if ads are allowed, Apple's tracking prompt. Any answer works. \"Ad privacy choices\" appears in Settings where required.\n\nRATING\nOnly Apple's requestReview, after a successful save or share: from the 3rd, after 2 days or 3 sessions, never over a share sheet, once per version, 120 days apart. Apple decides whether it shows. Settings \"Rate Kelvara\" opens the App Store review page.\n\nPrivacy: https://ecomswiftllc.github.io/kelvara/privacy/\nSupport: https://ecomswiftllc.github.io/kelvara/support/\nContact: support@ecomswiftllc.com",
+ "notes": "Kelvara is an on-device RAW and photo editor. No account, no in-app purchases, no subscription. Photos are never uploaded.\n\nSTART\nTap \"Start editing\", then \"Try with sample photos\" (7 photos), \"Choose photos\" or \"Import from Files\". The + button imports too. Settings: gear (iPhone) or sidebar (iPad).\n\nLIBRARY\nTap a photo to edit. Its ... button, or touch and hold: Edit, Export, Copy edits, Paste edits (after copying), Duplicate, Delete. Select: paste, export or delete several. Filter: chips (iPhone), sidebar (iPad).\n\nEDITOR\nTools: Looks, Light, Color, Curves, Mixer, Grading, Masks, Retouch, Detail, Lens, Effects, Crop. Top: undo, redo, History and versions (delete a version with its ... button or swipe), More (copy, paste, reset), Export.\nPhoto: histogram, clipping, before/after divider (drag), eye (hold to see original), pinch or double-tap to zoom, drag to pan. Double-tap a slider to reset. Tap the curve to add a point, drag it, or \"Remove point\". Drag the grading wheels, mask and crop handles; paint brush masks; in Retouch tap to add a spot and drag its dashed source.\nLooks: 24 built-in; save your own preset; import .cube LUTs; export color as a LUT. Delete saved presets and LUTs with \"Delete a preset\" / \"Delete a LUT\", touch and hold, or in Presets and LUTs (swipe or Edit).\n\nONLY WITH CERTAIN CONTENT OR SYSTEMS\n- RAW/DNG files (import one; samples are not RAW): RAW decoder white balance in kelvin, decoder noise reduction, and \"Camera lens profile\" (off when iOS has no profile).\n- Quality: JPEG/HEIC. 16 bit: PNG/TIFF. Skin smoothing: detected faces.\n- Subject/Background masks use Apple Vision; on iOS 16 only people are detected. Sky masks need open sky along the top.\n- Pasting from the library skips Subject, Sky and Background masks; paste inside a photo to have them made for it.\n- A narrow iPad window (Split View) uses the iPhone layout, with the gear.\n- Settings also has Presets and LUTs, Storage, Help, sample photo credits and the version.\n\nKEYBOARD (editor)\nCmd-Z undo, Shift-Cmd-Z redo, Cmd-E export, Cmd-J clipping, Cmd-\\ before/after. No drag and drop.\n\nADS (Google AdMob)\nThe only ad in the app is one banner at the end of the library grid (the photo library screen), shown once it has loaded. No other screen shows an ad: not the editor, not Export, not Settings. Saving, sharing and exporting are never gated: in Export (editor Export button, Cmd-E, a photo's ... > Export, or Select > Export for a batch), Save to Photos, Share and Save to Files run as soon as they are tapped, online or offline, and nothing is asked or shown first. LUT export (Looks) runs the same way.\n\"Report an ad\" in Settings, Support section (gear on iPhone, sidebar on iPad) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a \"Copy address\" button.\n\nPRIVACY PROMPTS\nAfter the welcome screen: Google's consent form (UMP) where required, then, if ads are allowed, Apple's tracking prompt. Any answer works. \"Ad privacy choices\" appears in Settings where required.\n\nRATING\nOnly Apple's requestReview, after a successful save or share: from the 3rd, after 2 days or 3 sessions, never over a share sheet, once per version, 120 days apart. Apple decides whether it shows. Settings \"Rate Kelvara\" opens the App Store review page.\n\nPrivacy: https://ecomswiftllc.github.io/kelvara/privacy/\nSupport: https://ecomswiftllc.github.io/kelvara/support/\nContact: support@ecomswiftllc.com",
  "shots": {
   "APP_IPHONE_67": [
    [
     "iphone-01-library.jpg",
-    735718,
-    "415e9f40a9b57a8a7cd58278e9227cc8"
+    545420,
+    "f71c35a3ca944e5293730a6572dec22b"
    ],
    [
     "iphone-02-editor-light.jpg",
-    751509,
-    "489b0c8be8992c00c7a1a4356187c976"
+    543837,
+    "2f8cdf286a3b25b9b9a2a17c461031e5"
    ],
    [
     "iphone-03-editor-curves.jpg",
-    750323,
-    "55a158e05be527d76f7065fc43711efa"
+    542806,
+    "ea4a7b8b0bda403c87f487a9a5a176bc"
    ],
    [
     "iphone-04-editor-masks.jpg",
-    751295,
-    "c11e488eb27e40662ba5946ad465ba2f"
+    542540,
+    "5707446a6f99a317787874823bf98076"
    ],
    [
     "iphone-05-editor-grading.jpg",
-    763831,
-    "33073ba0ccbfb5686033a0db28f5041f"
+    550476,
+    "13b0792904b8b4508ae87630505d19ac"
    ],
    [
     "iphone-06-editor-mixer.jpg",
-    512398,
-    "dc5dec4a5a6dd8ef3a37b281d9d48375"
+    375704,
+    "996b43bab677dd4a8da3cec572683492"
    ],
    [
     "iphone-07-editor-retouch.jpg",
-    712749,
-    "4dcfe5fc96d0c78022887b400e6861d6"
+    525980,
+    "1b615b681910cc2eb41fdc53a27a5b4b"
    ],
    [
     "iphone-08-editor-looks.jpg",
-    775325,
-    "e6b5c8c800c51741d2f50429da787ca9"
+    573781,
+    "76c5b3d20e41e5e3d85555738d2e22bf"
    ],
    [
     "iphone-09-compare.jpg",
-    631356,
-    "ba9b4daa1fc05d532e3f4185080dfda4"
+    464723,
+    "0291579393ef01cb0938f617815e5de6"
    ],
    [
     "iphone-10-export.jpg",
-    411807,
-    "e0da76fdf71fbe66c8fb1b92d3622966"
+    303609,
+    "a4c05d2823e2fb87ba4eb650b9080405"
    ]
   ],
   "APP_IPAD_PRO_3GEN_129": [
    [
     "ipad-01-library.jpg",
-    722699,
-    "ca43d5a66d1991554e44dab761d9c8d1"
+    530961,
+    "87923a3fdf7481ea347373b1912e9202"
    ],
    [
     "ipad-02-editor-light.jpg",
-    828854,
-    "6d349f057712139e0ec31b4a2bea69cd"
+    593793,
+    "daede7135c1dd68bd02ff80b44dfd064"
    ],
    [
     "ipad-03-editor-curves.jpg",
-    817217,
-    "a5bcd90af2606904020e4fdd777a987e"
+    583944,
+    "7ce6eba94aacdf150122fdffae928f39"
    ],
    [
     "ipad-04-editor-masks.jpg",
-    836604,
-    "f916cb5e961595fd6718ee7c3cfe9eb9"
+    600423,
+    "8f9726d6c6eea0add32cf1f7d54a08e6"
    ],
    [
     "ipad-05-editor-grading.jpg",
-    827134,
-    "3a04da0425645f0f6047390fd0217d1b"
+    590599,
+    "9b6b2f5e8cbf20d5346e92019ae4d0c1"
    ],
    [
     "ipad-06-editor-mixer.jpg",
-    597102,
-    "1b66eb8ceca8d362de147a18c71fc4e0"
+    429029,
+    "b5cab38e7f9d9b5cf36901fc01f57403"
    ],
    [
     "ipad-07-editor-retouch.jpg",
-    770798,
-    "a46ab101f3378ea98f1be9af13eb2fcf"
+    555838,
+    "ee691a9a31a3a10cfcfde65977b2b7e9"
    ],
    [
     "ipad-08-editor-looks.jpg",
-    1223331,
-    "154cf1cdf7cafdc57695792903002c49"
+    901474,
+    "0aac6645f8caf69967047bbd63dab084"
    ],
    [
     "ipad-09-compare.jpg",
-    712252,
-    "950f5fb875ff00ea8ac95ca1d73fb403"
+    518181,
+    "153e7cf1dd25df1b4d262587a2c3c4f0"
    ],
    [
     "ipad-10-export.jpg",
-    409033,
-    "49484df8c5075217e2f8c5aadecba3a0"
+    372374,
+    "18f97dde119132a0980f965708e92796"
    ]
   ]
- },
- "buildNumber": "9"
+ }
 }
