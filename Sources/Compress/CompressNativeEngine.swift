@@ -227,9 +227,9 @@ final class CompressNativeSession: @unchecked Sendable {
             let group = DispatchGroup()
             // Each pump joins the set as soon as it exists. A stop that came earlier (a cancel, or a writer failure seen
             // by the first pump while the second was still being set up) is applied to it on arrival.
-            pumps.add(pump(input: vIn, output: vOut, writer: writer, label: "shrinkly.video", group: group, isVideo: true, start: startSeconds, span: span))
+            pumps.add(pump(input: vIn, output: vOut, writer: writer, label: "montara.compress.video", group: group, isVideo: true, start: startSeconds, span: span))
             if let aIn, let audioOut {
-                pumps.add(pump(input: aIn, output: audioOut, writer: writer, label: "shrinkly.audio", group: group, isVideo: false, start: startSeconds, span: span))
+                pumps.add(pump(input: aIn, output: audioOut, writer: writer, label: "montara.compress.audio", group: group, isVideo: false, start: startSeconds, span: span))
             }
             // A writer that fails while neither pump is appending (a full disk, say) never calls a waiting pump again,
             // so nothing else would notice. Looking at the writer and reader a few times a second is cheap.
