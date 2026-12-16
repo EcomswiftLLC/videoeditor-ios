@@ -27,7 +27,7 @@ struct CompressRunView: View {
             .readableWidth()
         }
         .toolScreen()
-        .navigationTitle(model.isRunning ? "Compressing" : "Done")
+        .navigationTitle(model.isRunning ? "Compressing" : "Results")
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
@@ -222,6 +222,7 @@ private struct CompressResultRow: View {
                         .foregroundStyle(MT.Palette.iris)
                         .frame(minHeight: 44)
                         .accessibilityIdentifier("compare-\(job.item.info.displayName)")
+                        .accessibilityLabel(Text("Compare before and after, \(job.item.info.displayName)"))
                 }
             }
             Spacer(minLength: 0)

@@ -41,7 +41,7 @@ struct OnboardingView: View {
                         .frame(minHeight: geo.size.height)
                     } else {
                         VStack(alignment: .leading, spacing: MT.Space.l) {
-                            hero.frame(height: min(geo.size.height * 0.28, 260)).padding(.top, MT.Space.m)
+                            hero.frame(height: min(geo.size.height * 0.2, 240)).padding(.top, MT.Space.s)
                             copy
                         }
                         .padding(.horizontal, 20)
@@ -131,7 +131,7 @@ struct OnboardingView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
     }
 }

@@ -306,7 +306,7 @@ struct ConvertSetupView: View {
         ToolChoices(title: "Width", options: [240, 320, 480, 640, 800].map { ($0, "\($0) px") }, selection: $queue.spec.gif.maxWidth)
         ToolChoices(title: "Frames per second", options: [8, 12, 15, 24].map { (Double($0), "\($0) fps") }, selection: $queue.spec.gif.fps)
         if queue.spec.format == .gif {
-            ToolChoices(title: "Colours", options: [64, 128, 256].map { ($0, "\($0)") }, selection: $queue.spec.gif.maxColors)
+            ToolChoices(title: "Colors", options: [64, 128, 256].map { ($0, "\($0)") }, selection: $queue.spec.gif.maxColors)
             PanelToggle(title: "Smooth gradients (dither)", isOn: $queue.spec.gif.dither)
         }
         PanelToggle(title: "Loop forever", isOn: $queue.spec.gif.loops)

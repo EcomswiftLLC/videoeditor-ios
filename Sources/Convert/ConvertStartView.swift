@@ -12,7 +12,7 @@ struct ConvertSample: Identifiable {
     let caption: String
 
     static let all: [ConvertSample] = [
-        ConvertSample(id: "sweep", title: "Colour sweep", fileName: "Colour-sweep", ext: "mp4", caption: "MP4, H.264"),
+        ConvertSample(id: "sweep", title: "Color sweep", fileName: "Colour-sweep", ext: "mp4", caption: "MP4, H.264"),
         ConvertSample(id: "fractal", title: "Fractal zoom", fileName: "Fractal-zoom", ext: "mkv", caption: "MKV, H.264"),
         ConvertSample(id: "rings", title: "Soft rings", fileName: "Soft-rings", ext: "avi", caption: "AVI, MPEG-4")
     ]

@@ -278,6 +278,11 @@ struct CompressSetupView: View {
         return (original, now, tooSmall, already)
     }
 
+    private var estimateSummary: String {
+        let e = estimate
+        return "Estimated result: about \(ToolFormat.bytes(e.now)), \(SizeEstimator.savedPercent(original: e.original, now: e.now)) % smaller"
+    }
+
     private var estimateCard: some View {
         let e = estimate
         let saved = SizeEstimator.savedPercent(original: e.original, now: e.now)
@@ -360,10 +365,10 @@ struct CompressSetupView: View {
                         CompressTrimControls(duration: info.duration)
                     }
                     if items.contains(where: { $0.info.isHDR && $0.info.route == .native }) {
-                        PanelNote(text: "HDR video is converted to standard colours so it looks right everywhere.")
+                        PanelNote(text: "HDR video is converted to standard colors so it looks right everywhere.")
                     }
                     if items.contains(where: { $0.info.isHDR && $0.info.route == .ffmpeg }) {
-                        PanelNote(text: "HDR in this file format can't be converted, so colours may look flat on some screens.")
+                        PanelNote(text: "HDR in this file format can't be converted, so colors may look flat on some screens.")
                     }
                 }
                 .toolCard()
@@ -376,6 +381,15 @@ struct CompressSetupView: View {
     private var bottomBar: some View {
         VStack(spacing: 0) {
             MTHairline()
+            if sizeClass != .regular {
+                // The estimate card can be below the fold on a phone, so the result stays next to the button.
+                Text(estimateSummary)
+                    .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, MT.Space.m)
+                    .padding(.top, MT.Space.s)
+                    .readableWidth(MT.Layout.narrow)
+            }
             Button {
                 targetFocused = false
                 model.start()

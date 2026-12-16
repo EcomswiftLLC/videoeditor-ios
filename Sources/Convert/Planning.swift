@@ -227,7 +227,7 @@ enum FormatMatrix {
             let (engine, fallback) = try choose(nativeOK: nativeOK)
             var notes: [String] = []
             if video.isHDR && !copyVideo && engine == .native {
-                notes.append("HDR colour is converted to standard colour.")
+                notes.append("HDR color is converted to standard color.")
             }
             if probe.audio.count > 1 { notes.append("Keeps the first audio track.") }
             if probe.subtitleCount > 0 {

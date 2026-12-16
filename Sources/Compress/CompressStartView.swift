@@ -144,7 +144,7 @@ struct CompressStartView: View {
 
     private var formats: some View {
         Button { showFormats = true } label: {
-            MTRow(title: "Formats you can open", symbol: "film.stack")
+            MTRow(title: "Formats guide", symbol: "list.bullet.rectangle")
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("formatsRow")

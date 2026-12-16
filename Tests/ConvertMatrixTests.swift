@@ -45,7 +45,7 @@ final class ConvertMatrixTests: XCTestCase {
     func testStandardColourNoteOnlyWhereAppleReencodes() throws {
         var probe = Samples.probe(video: .hevc, audio: .aac, native: true, hdr: true)
         probe.video?.isHDR = true
-        let note = "HDR colour is converted to standard colour."
+        let note = "HDR color is converted to standard color."
         XCTAssertTrue(try plan(probe, .mp4) { $0.videoCodec = .h264 }.notes.contains(note))
         XCTAssertFalse(try plan(probe, .mp4).notes.contains(note), "a copy keeps the picture as it is")
         XCTAssertFalse(try plan(probe, .mkv) { $0.videoCodec = .vp9 }.notes.contains(note))

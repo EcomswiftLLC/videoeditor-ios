@@ -41,10 +41,9 @@ private struct DebugCompress: View {
                 ToolWorkspace.clear()
                 let urls = CompressSamplesSheet.samples().prefix(2).compactMap { try? ToolImport.copy($0.url) }
                 await model.add(urls: urls)
-                if run {
-                    model.applyPreset(CompressPresets.all[0])
-                    model.start()
-                }
+                // A 1 MB target, so the pictures show a real and visible saving on the small sample clips.
+                model.settings.mode = .targetSize(bytes: 1_000_000)
+                if run { model.start() }
             }
     }
 }

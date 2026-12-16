@@ -29,7 +29,7 @@ struct SettingsView: View {
                     }
 
                     section("Storage") {
-                        row("Clear temporary files", symbol: "trash", value: ToolFormat.bytes(temporaryBytes)) {
+                        row("Clear temporary files", symbol: "trash", value: temporaryBytes == 0 ? "Empty" : ToolFormat.bytes(temporaryBytes)) {
                             ToolWorkspace.clear()
                             temporaryBytes = ToolWorkspace.usedBytes()
                         }
@@ -101,7 +101,7 @@ struct SettingsView: View {
     }
 
     private func row(_ title: String, symbol: String, value: String? = nil, action: @escaping () -> Void) -> some View {
-        Button(action: action) { MTRow(title: title, symbol: symbol, value: value) }
+        Button(action: action) { MTRow(title: title, symbol: symbol, value: value, showsChevron: false) }
             .buttonStyle(.plain)
             .hoverEffect(.highlight)
     }

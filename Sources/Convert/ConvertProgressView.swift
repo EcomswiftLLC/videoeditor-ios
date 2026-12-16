@@ -45,7 +45,7 @@ struct ConvertProgressView: View {
         }
         .toolScreen()
         .navigationBarBackButtonHidden(queue.isRunning)
-        .navigationTitle(queue.hasFinished ? "Done" : "Converting")
+        .navigationTitle(queue.hasFinished ? "Results" : "Converting")
         .toolbar {
             if queue.isRunning {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -238,6 +238,7 @@ private struct ConvertResultCard: View {
             Button("Cancel") { queue.cancel(item) }
                 .font(MT.Font.label).foregroundStyle(MT.Palette.danger)
                 .frame(minHeight: 44)
+                .accessibilityLabel(Text("Cancel \(item.displayName)"))
         case .failed(let error):
             caption(error.message)
         case .done:
@@ -245,6 +246,7 @@ private struct ConvertResultCard: View {
                 Button { onPreview(url) } label: { Label("Play", systemImage: "play.circle") }
                     .font(MT.Font.label).foregroundStyle(MT.Palette.iris)
                     .frame(minHeight: 44)
+                    .accessibilityLabel(Text("Play \(url.lastPathComponent)"))
             }
         default:
             EmptyView()

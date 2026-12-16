@@ -276,7 +276,7 @@ enum OutputFormat: String, CaseIterable, Codable, Hashable, Identifiable {
         case .ac3: return "Dolby Digital for home theatre."
         case .gif: return "Silent looping clip that works in any chat."
         case .webp: return "Animated WebP, smaller than GIF."
-        case .apng: return "Animated PNG with full colour."
+        case .apng: return "Animated PNG with full color."
         }
     }
 
