@@ -11,6 +11,8 @@ for SCREEN in $SCREENS; do
   xcrun simctl terminate "$DEST" "$BUNDLE_ID" || true
   xcrun simctl launch "$DEST" "$BUNDLE_ID" -mtNoAds YES -mtScreen "$SCREEN" || true
   sleep 12
+  # Two videos are really being compressed; give the encoder time to finish.
+  [ "$SCREEN" = "compress-results" ] && sleep 40
   xcrun simctl io "$DEST" screenshot "shots/$SCREEN.png" || true
 done
 # A clean status bar (9:41, full battery and signal), as on the store listing.
@@ -20,6 +22,7 @@ for SHOT in $STORE_SHOTS; do
   xcrun simctl launch "$DEST" "$BUNDLE_ID" -mtNoAds YES -mtScreen "shot-$SHOT" || true
   # Real compositor output on the simulator: give the player time to render.
   sleep 25
+  [ "$SHOT" = "compress" ] && sleep 35
   xcrun simctl io "$DEST" screenshot "store/$SHOT.png" || true
 done
 xcrun simctl status_bar "$DEST" clear || true
