@@ -204,7 +204,7 @@ private struct ConvertResultCard: View {
                 VStack(alignment: .leading, spacing: MT.Space.xs) {
                     Text(item.resultURL?.lastPathComponent ?? item.displayName)
                         .font(MT.Font.headline).foregroundStyle(MT.Palette.pearl)
-                        .lineLimit(1).truncationMode(.middle)
+                        .toolFileName()
                     detail
                 }
                 Spacer(minLength: 0)
@@ -297,7 +297,7 @@ private struct ConvertResultCard: View {
     private var sizeText: String {
         guard let probe = item.probe, probe.fileSize > 0 else { return ToolFormat.bytes(item.resultBytes) }
         let delta = Int((1 - Double(item.resultBytes) / Double(probe.fileSize)) * 100)
-        let change = delta > 0 ? "\(delta) % smaller" : (delta < 0 ? "\(-delta) % larger" : "same size")
+        let change = delta > 0 ? "\(delta)\u{00A0}% smaller" : (delta < 0 ? "\(-delta)\u{00A0}% larger" : "same size")
         return "\(ToolFormat.bytes(probe.fileSize)) to \(ToolFormat.bytes(item.resultBytes)), \(change)"
     }
 }

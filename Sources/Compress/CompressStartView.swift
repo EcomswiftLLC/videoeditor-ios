@@ -126,12 +126,12 @@ struct CompressStartView: View {
                 ForEach(shown) { entry in
                     HStack(spacing: MT.Space.m) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(entry.name).font(MT.Font.label).foregroundStyle(MT.Palette.pearl).lineLimit(1).truncationMode(.middle)
+                            Text(entry.name).font(MT.Font.label).foregroundStyle(MT.Palette.pearl).toolFileName()
                             Text("\(ToolFormat.bytes(entry.originalBytes)) to \(ToolFormat.bytes(entry.outputBytes))")
                                 .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
                         }
                         Spacer(minLength: 8)
-                        Text("\(SizeEstimator.savedPercent(original: entry.originalBytes, now: entry.outputBytes)) % smaller")
+                        Text("\(SizeEstimator.savedPercent(original: entry.originalBytes, now: entry.outputBytes))\u{00A0}% smaller")
                             .font(MT.Font.readout).foregroundStyle(MT.Palette.success)
                     }
                     .padding(.vertical, MT.Space.s)

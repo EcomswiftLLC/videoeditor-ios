@@ -121,7 +121,7 @@ struct CompressRunView: View {
                             .accessibilityIdentifier("savedText")
                     }
                     Spacer()
-                    Text("\(SizeEstimator.savedPercent(original: model.totalOriginal, now: model.totalOutput)) % smaller")
+                    Text("\(SizeEstimator.savedPercent(original: model.totalOriginal, now: model.totalOutput))\u{00A0}% smaller")
                         .font(MT.Font.readout).foregroundStyle(MT.Palette.success)
                 }
                 CompressSizeBars(before: model.totalOriginal, after: model.totalOutput)
@@ -214,7 +214,7 @@ private struct CompressResultRow: View {
             ToolThumbnail(image: job.item.thumbnail)
             VStack(alignment: .leading, spacing: MT.Space.xs) {
                 Text(job.item.info.displayName).font(MT.Font.label).foregroundStyle(MT.Palette.pearl)
-                    .lineLimit(1).truncationMode(.middle)
+                    .toolFileName()
                 detail
                 if case .done = job.state, !running {
                     Button("Compare before and after", action: compare)
@@ -241,7 +241,7 @@ private struct CompressResultRow: View {
                 .tint(MT.Palette.iris)
                 .accessibilityLabel(Text("Progress"))
         case .done(let result):
-            Text("\(ToolFormat.bytes(result.originalBytes)) to \(ToolFormat.bytes(result.outputBytes)), \(result.savedPercent) % smaller")
+            Text("\(ToolFormat.bytes(result.originalBytes)) to \(ToolFormat.bytes(result.outputBytes)), \(result.savedPercent)\u{00A0}% smaller")
                 .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
                 .fixedSize(horizontal: false, vertical: true)
             if let target = result.targetBytes, !result.metTarget {

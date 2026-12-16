@@ -20,6 +20,19 @@ extension View {
     }
 }
 
+extension View {
+    /// A file name on one line, shortened in the middle; on up to three lines at accessibility text sizes.
+    func toolFileName() -> some View { modifier(ToolFileName()) }
+}
+
+private struct ToolFileName: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.lineLimit(typeSize.isAccessibilitySize ? 3 : 1).truncationMode(.middle)
+    }
+}
+
 /// "Close" on the first screen of a tool, back to Montara's home screen.
 struct ToolCloseItem: ToolbarContent {
     let close: () -> Void

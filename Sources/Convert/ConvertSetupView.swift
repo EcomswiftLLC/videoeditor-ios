@@ -12,7 +12,7 @@ struct ConvertFileRow: View {
             VStack(alignment: .leading, spacing: MT.Space.xs) {
                 Text(item.displayName)
                     .font(MT.Font.headline).foregroundStyle(MT.Palette.pearl)
-                    .lineLimit(1).truncationMode(.middle)
+                    .toolFileName()
                 if !facts.isEmpty {
                     Text(facts)
                         .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)

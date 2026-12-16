@@ -3,6 +3,7 @@ import UIKit
 
 /// Choose where the videos are going, or set a size or quality, then compress.
 struct CompressSetupView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     @EnvironmentObject private var model: CompressModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showAdvanced = false
@@ -84,7 +85,7 @@ struct CompressSetupView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.info.displayName).font(MT.Font.headline).foregroundStyle(MT.Palette.pearl)
-                        .lineLimit(1).truncationMode(.middle)
+                        .toolFileName()
                     Text(facts(item.info))
                         .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
                         .fixedSize(horizontal: false, vertical: true)
@@ -101,7 +102,7 @@ struct CompressSetupView: View {
             ToolThumbnail(image: item.thumbnail)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.info.displayName).font(MT.Font.label).foregroundStyle(MT.Palette.pearl)
-                    .lineLimit(1).truncationMode(.middle)
+                    .toolFileName()
                 Text(facts(item.info)).font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -280,7 +281,7 @@ struct CompressSetupView: View {
 
     private var estimateSummary: String {
         let e = estimate
-        return "Estimated result: about \(ToolFormat.bytes(e.now)), \(SizeEstimator.savedPercent(original: e.original, now: e.now)) % smaller"
+        return "Estimated result: about \(ToolFormat.bytes(e.now)), \(SizeEstimator.savedPercent(original: e.original, now: e.now))\u{00A0}% smaller"
     }
 
     private var estimateCard: some View {
@@ -296,7 +297,7 @@ struct CompressSetupView: View {
                         .accessibilityIdentifier("estimateText")
                 }
                 Spacer()
-                Text("\(saved) % smaller").font(MT.Font.readout).foregroundStyle(MT.Palette.success)
+                Text("\(saved)\u{00A0}% smaller").font(MT.Font.readout).foregroundStyle(MT.Palette.success)
             }
             CompressSizeBars(before: e.original, after: e.now, afterLabel: "Estimated")
             if e.tooSmall {
@@ -381,13 +382,16 @@ struct CompressSetupView: View {
     private var bottomBar: some View {
         VStack(spacing: 0) {
             MTHairline()
-            // The estimate card can be below the fold, so the result also stays next to the button.
-            Text(estimateSummary)
-                .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, MT.Space.m)
-                .padding(.top, MT.Space.s)
-                .readableWidth(MT.Layout.narrow)
+            // At accessibility text sizes the line would crowd the screen; the estimate card above says the same.
+            if !typeSize.isAccessibilitySize {
+                // The estimate card can be below the fold, so the result also stays next to the button.
+                Text(estimateSummary)
+                    .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, MT.Space.m)
+                    .padding(.top, MT.Space.s)
+                    .readableWidth(MT.Layout.narrow)
+            }
             Button {
                 targetFocused = false
                 model.start()
