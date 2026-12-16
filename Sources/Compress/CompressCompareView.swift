@@ -40,7 +40,7 @@ struct CompressCompareView: View {
                     if let r = result {
                         VStack(alignment: .leading, spacing: MT.Space.m) {
                             CompressSizeBars(before: r.originalBytes, after: r.outputBytes)
-                            Text("\(r.width) × \(r.height), \(r.codec.title), \(r.savedPercent) % smaller")
+                            Text("\(String(r.width)) × \(String(r.height)), \(r.codec.title), \(r.savedPercent) % smaller")
                                 .font(MT.Font.readout).foregroundStyle(MT.Palette.pearl)
                         }
                         .toolCard()

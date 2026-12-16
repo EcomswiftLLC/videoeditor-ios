@@ -381,15 +381,13 @@ struct CompressSetupView: View {
     private var bottomBar: some View {
         VStack(spacing: 0) {
             MTHairline()
-            if sizeClass != .regular {
-                // The estimate card can be below the fold on a phone, so the result stays next to the button.
-                Text(estimateSummary)
-                    .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, MT.Space.m)
-                    .padding(.top, MT.Space.s)
-                    .readableWidth(MT.Layout.narrow)
-            }
+            // The estimate card can be below the fold, so the result also stays next to the button.
+            Text(estimateSummary)
+                .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, MT.Space.m)
+                .padding(.top, MT.Space.s)
+                .readableWidth(MT.Layout.narrow)
             Button {
                 targetFocused = false
                 model.start()
