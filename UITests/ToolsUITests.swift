@@ -39,6 +39,22 @@ final class ToolsUITests: XCTestCase {
         add(shot)
     }
 
+    /// Waits for the "Saved to Photos" message, answering the permission prompt if it appears. The prompt shows only the
+    /// first time (some runners grant access beforehand) and the message goes away by itself, so both are watched at once.
+    private func confirmSavedToPhotos(_ app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Saved to Photos'")).firstMatch
+        let deadline = Date().addingTimeInterval(60)
+        while Date() < deadline {
+            if saved.exists { return }
+            for label in ["Allow", "OK", "Allow Access"] where springboard.alerts.buttons[label].exists {
+                springboard.alerts.buttons[label].tap()
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        XCTFail("Save to Photos did not finish with its message", file: file, line: line)
+    }
+
     func testToolsOpenFromHomeAndClose() {
         let app = launchHome()
         screenshot(app, "tools-home")
@@ -96,13 +112,7 @@ final class ToolsUITests: XCTestCase {
         let save = app.buttons["saveToPhotos"]
         reach(save, in: app)
         save.tap()
-        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        for label in ["Allow", "OK", "Allow Access"] {
-            let button = springboard.alerts.buttons[label]
-            if button.waitForExistence(timeout: label == "Allow" ? 10 : 2) { button.tap(); break }
-        }
-        let saved = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Saved to Photos'")).firstMatch
-        XCTAssertTrue(saved.waitForExistence(timeout: 60), "Save to Photos did not finish with its message")
+        confirmSavedToPhotos(app)
         reach(app.buttons["share"], in: app)
         reach(app.buttons["saveToFiles"], in: app)
     }
