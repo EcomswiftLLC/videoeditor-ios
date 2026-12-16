@@ -26,10 +26,18 @@ final class ToolsUITests: XCTestCase {
     }
 
     /// Scrolls until the element can be tapped.
-    private func reach(_ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+    /// Scrolls until the element can be tapped. `bar` is a button pinned to the bottom of the screen: an element can
+    /// count as hittable while it is still behind that bar, and a tap there would press the pinned button instead.
+    private func reach(_ element: XCUIElement, in app: XCUIApplication, above bar: XCUIElement? = nil,
+                       file: StaticString = #filePath, line: UInt = #line) {
         _ = element.waitForExistence(timeout: 15)
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(element.exists && element.isHittable, "cannot reach \(element)", file: file, line: line)
+        func covered() -> Bool {
+            guard let bar, bar.exists else { return false }
+            let a = element.frame, b = bar.frame
+            return a.minX < b.maxX && b.minX < a.maxX && a.maxY > b.minY
+        }
+        for _ in 0..<8 where !(element.exists && element.isHittable) || covered() { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.exists && element.isHittable && !covered(), "cannot reach \(element)", file: file, line: line)
     }
 
     private func screenshot(_ app: XCUIApplication, _ name: String) {
@@ -91,9 +99,9 @@ final class ToolsUITests: XCTestCase {
         let compress = app.buttons["compressButton"]
         XCTAssertTrue(compress.waitForExistence(timeout: 60), "the settings did not open")
         XCTAssertTrue(app.staticTexts["estimateText"].waitForExistence(timeout: 10), "no size estimate")
-        reach(app.buttons["preset-whatsapp"], in: app)
+        reach(app.buttons["preset-whatsapp"], in: app, above: compress)
         app.buttons["preset-whatsapp"].tap()
-        reach(app.buttons["advancedToggle"], in: app)
+        reach(app.buttons["advancedToggle"], in: app, above: compress)
         app.buttons["advancedToggle"].tap()
         reach(app.sliders["Trim end"], in: app)
         screenshot(app, "tools-compress-advanced")
@@ -127,12 +135,12 @@ final class ToolsUITests: XCTestCase {
         let convert = app.buttons["convertButton"]
         XCTAssertTrue(convert.waitForExistence(timeout: 30), "the settings did not open")
         let audio = app.buttons["Audio"]
-        reach(audio, in: app)
+        reach(audio, in: app, above: convert)
         audio.tap()
         let mp3 = app.buttons["format-mp3"]
-        reach(mp3, in: app)
+        reach(mp3, in: app, above: convert)
         mp3.tap()
-        reach(app.buttons["advancedToggle"], in: app)
+        reach(app.buttons["advancedToggle"], in: app, above: convert)
         app.buttons["advancedToggle"].tap()
         screenshot(app, "tools-convert-settings")
         expectation(for: NSPredicate(format: "isEnabled == true"), evaluatedWith: convert)
