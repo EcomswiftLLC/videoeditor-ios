@@ -18,8 +18,8 @@ OUT = ROOT / "website" / "montara"
 LEGAL = ROOT / "website" / "legal"
 
 BASE = "https://ecomswiftllc.github.io/montara/"
-UPDATED = "2026-12-09"
-SITE_NAME = "Video Editor & Maker: Montara"
+UPDATED = "2026-12-15"
+SITE_NAME = "Montara: Video Editor & Tools"
 SUPPORT_EMAIL = "support@ecomswiftllc.com"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
          '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=swap">')
@@ -84,8 +84,8 @@ def footer(root):
     return f"""<footer class="site-footer">
   <div class="wrap">
     <div>
-      <h2>Video Editor &amp; Maker: Montara</h2>
-      <p>A free video editor for iPhone and iPad with a multi-track timeline. Your projects stay on your device. Not on the App Store yet.</p>
+      <h2>Montara: Video Editor &amp; Tools</h2>
+      <p>A free video editor for iPhone and iPad with a multi-track timeline, a video compressor and a file converter. Your files stay on your device. Not on the App Store yet.</p>
     </div>
     <nav aria-label="Footer">
       <h2>Pages</h2>
@@ -94,6 +94,7 @@ def footer(root):
         <li><a href="{root}support/">Support</a></li>
         <li><a href="{root}privacy/">Privacy policy</a></li>
         <li><a href="{root}terms/">Terms of use</a></li>
+        <li><a href="{root}licenses/">Open-source licences</a></li>
       </ul>
     </nav>
     <div>
@@ -114,9 +115,13 @@ FAQ = [
     ("Is Montara really free?",
      "<p>Yes. There is no subscription, no in-app purchase and no watermark on your videos. Banner ads only: one banner from Google AdMob on the Home screen pays for the app.</p>"),
     ("Where do ads appear?",
-     "<p>Only as one banner on the Home screen, never over your preview or timeline. Editing, exporting, saving and sharing never show an ad.</p>"),
+     "<p>Only as one banner on the Home screen, never over your preview or timeline. Compress, Convert, editing, exporting, saving and sharing never show an ad.</p>"),
+    ("Can it make a video smaller?",
+     "<p>Yes. Compress takes up to 20 videos at once. Set a final size in MB or pick a quality, see an estimate, and compare before and after. Each result is a new MP4 and your original is not changed. A target size is a goal, so check the result.</p>"),
+    ("Which formats can it convert?",
+     "<p>Convert creates MP4, MOV, M4V, 3GP, MKV, WebM, AVI, FLV, WMV, MPG, MPEG-TS and OGV video, M4A, MP3, WAV, AIFF, CAF, FLAC, OGG, Opus and AC-3 audio, and GIF, animated WebP and APNG. It cannot open copy-protected (DRM) files. It keeps the first sound track and does not copy subtitles.</p>"),
     ("Are my videos uploaded anywhere?",
-     "<p>No. Editing, captions and voiceover recording happen on your iPhone or iPad. Montara has no account and no server that receives your videos, and your media is never shared with the ad network.</p>"),
+     "<p>No. Editing, compressing, converting, captions and voiceover recording happen on your iPhone or iPad. Montara has no account and no server that receives your videos, and your media is never shared with the ad network.</p>"),
     ("How do auto captions work?",
      "<p>Montara uses Apple's speech recognition on your device to turn the speech in your project into timed captions you can edit and style. It works for the languages your device can recognise on the device. If yours is not one of them, the app tells you; there is no server fallback.</p>"),
     ("What can I export?",
@@ -154,13 +159,21 @@ GROUPS = [
                          "24, 30 or 60 fps, H.264 or HEVC",
                          "Estimated file size before you start",
                          "Save to Photos or share, never a watermark"]),
+    ("video", "Compress", ["Up to 20 videos at once",
+                           "A target size in MB or a quality setting",
+                           "Presets for messaging, email and social apps",
+                           "Compare before and after on the same frame"]),
+    ("audio", "Convert", ["Video, audio, GIF, WebP and APNG",
+                          "Opens MKV, AVI, WebM, WMV, FLV and more",
+                          "Batch conversion with ready presets",
+                          "Re-wraps without quality loss when the codecs fit"]),
 ]
 
 
 def jsonld():
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": SITE_NAME, "alternateName": "Montara",
            "url": BASE, "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS 16.0 or later",
-           "description": "A free multi-track video editor for iPhone and iPad: timeline, picture in picture, keyframes, titles, looks, transitions, music, voiceover and on-device captions. Export with no watermark.",
+           "description": "A free video editor for iPhone and iPad with a multi-track timeline, keyframes, titles, looks, music, voiceover and on-device captions, plus a video compressor and a file converter. No watermark.",
            "image": BASE + "assets/icon-512.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "publisher": {"@type": "Organization", "name": "Ecom Swift LLC"}}
     plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s))
@@ -238,9 +251,9 @@ HERO_JS = """<script>
 
 def build_index():
     tl = json.loads((OUT / "assets" / "timeline.json").read_text(encoding="utf-8"))
-    title = "Video Editor & Maker: Montara | A real timeline on iPhone and iPad"
-    desc = ("Free video editor for iPhone and iPad with a multi-track timeline, picture in picture, keyframes, titles, looks, "
-            "transitions, music, voiceover and captions made on your device. Export up to 4K with no watermark.")
+    title = "Montara: Video Editor & Tools | Edit, compress and convert"
+    desc = ("Free video editor for iPhone and iPad with a multi-track timeline, keyframes, titles, looks, music and on-device "
+            "captions, plus tools to compress videos and convert video, audio and GIF files. No watermark.")
     groups = "\n".join(
         f'          <div><h3><i style="background:var(--lane-{c})" aria-hidden="true"></i>{html.escape(n)}</h3><ul>'
         + "".join(f"<li>{html.escape(x)}</li>" for x in items) + "</ul></div>" for c, n, items in GROUPS)
@@ -251,7 +264,7 @@ def build_index():
     <div class="wrap hero-grid">
       <div>
         <h1 id="h1">Edit on a real timeline, right on your phone.</h1>
-        <p class="lede">Montara is a video editor for iPhone and iPad. Cut clips, layer picture in picture, titles and stickers, colour every shot, add music and voiceover, and export a clean video.</p>
+        <p class="lede">Montara is a video editor for iPhone and iPad. Cut clips, layer picture in picture, titles and stickers, colour every shot, add music and voiceover, and export a clean video. Two more tools make videos smaller and change file formats.</p>
         <ul class="facts">
           <li>Free, with no watermark on your videos</li>
           <li>No account, and your projects stay on your device</li>
@@ -274,9 +287,9 @@ def build_index():
 
   <section class="section" id="features" aria-labelledby="h-features">
     <div class="wrap">
-      <h2 id="h-features">Every tool, on one timeline</h2>
+      <h2 id="h-features">Edit, compress and convert</h2>
       <div class="section-body">
-        <p>Each colour is a lane on Montara's timeline. Select anything on it to see its tools.</p>
+        <p>The editor works on a multi-track timeline. Compress and Convert sit next to it on the Home screen.</p>
         <div class="groups">
 {groups}
         </div>
@@ -316,7 +329,7 @@ def build_index():
           <div>
             <h3>Where you never see ads</h3>
             <ul>
-              <li>The editor and the Export screen.</li>
+              <li>The editor, Compress, Convert and the Export screen.</li>
               <li>Exporting, saving and sharing your video.</li>
             </ul>
           </div>
@@ -342,13 +355,17 @@ def build_index():
 # ----------------------------------------------------------------------------- support
 SUPPORT = [
     ("How do I start?",
-     "<ol><li>On Home, open the sample project to see a finished edit, or start a new project and pick the format, such as 9:16.</li><li>Add videos and photos from Photos or Files.</li><li>Tap a clip on the timeline to select it, then choose a tool below the timeline.</li><li>Tap Export, choose resolution and frame rate, and save or share the video.</li></ol>"),
+     "<ol><li>To make a video smaller or change its format, choose Compress or Convert on Home. Each has sample files you can try.</li><li>To edit, on Home, open the sample project to see a finished edit, or start a new project and pick the format, such as 9:16.</li><li>Add videos and photos from Photos or Files.</li><li>Tap a clip on the timeline to select it, then choose a tool below the timeline.</li><li>Tap Export, choose resolution and frame rate, and save or share the video.</li></ol>"),
     ("Auto captions are not offered",
      "<p>Captions need on-device speech recognition for your language, which depends on your device and iOS version. If Montara says it is not available, check Settings > General > Language and Region, and allow Speech Recognition for Montara in Settings > Privacy and Security. There is no server fallback, so captions never leave your device.</p>"),
     ("My export stopped",
      "<p>Keep Montara open until the export finishes. iOS gives apps only a short time in the background, so an export can stop if you switch apps for long. No partial file is kept; start the export again. Long 4K exports take more time and storage, so try 1080p if space is short.</p>"),
     ("Where do ads appear?",
-     "<p>Banner ads pay for Montara. The only ad is one banner on the Home screen. Editing, exporting, saving and sharing never show an ad.</p>"),
+     "<p>Banner ads pay for Montara. The only ad is one banner on the Home screen. Compress, Convert, editing, exporting, saving and sharing never show an ad.</p>"),
+    ("The compressed video is bigger than my target",
+     "<p>Very small targets are not always possible. Lower the resolution or frame rate under Advanced, or trim the video. The settings screen warns you when a target is very small for the video.</p>"),
+    ("A file cannot be converted",
+     "<p>Copy-protected (DRM) files, such as rented or streamed films, cannot be converted. Damaged files and some rare codecs may not open either. The app tells you which file failed and why. The Formats guide in Convert lists what it opens.</p>"),
     ("Voiceover does not record",
      "<p>Allow the microphone for Montara in Settings > Privacy and Security > Microphone. Everything else works without it.</p>"),
     ("I want to change my ad or tracking choice",
@@ -359,8 +376,8 @@ SUPPORT = [
 
 
 def build_support():
-    title = "Support | Video Editor & Maker: Montara"
-    desc = "Get help with Montara: contact details and answers about captions, exports, voiceover, ads and privacy."
+    title = "Support | Montara: Video Editor & Tools"
+    desc = "Get help with Montara: contact details and answers about editing, compressing, converting, ads and privacy."
     faq = "\n".join(f'          <details><summary>{html.escape(q)}</summary><div class="answer">{a}</div></details>' for q, a in SUPPORT)
     body = head(title, desc, "support/", "../") + header("../", "support") + f"""
 <main id="main">
@@ -457,8 +474,16 @@ def md_to_html(md):
     return title, "\n".join(out)
 
 
+def licence_texts():
+    """The licence files bundled in the app, as preformatted blocks."""
+    folder = ROOT / "Sources" / "Resources" / "Licenses"
+    return "\n".join(f"<h3>{html.escape(p.stem)}</h3><pre>{html.escape(p.read_text(encoding='utf-8', errors='replace'))}</pre>"
+                     for p in sorted(folder.glob("*.txt")))
+
+
 def build_legal(src, folder, page, desc):
     _, content = md_to_html((LEGAL / src).read_text(encoding="utf-8"))
+    content = content.replace("<p>[[third-party-licence-texts]]</p>", licence_texts())
     body = head(f"{page} | {SITE_NAME}", desc, folder + "/", "../") + header("../") + f"""
 <main id="main">
   <div class="page">
@@ -475,7 +500,7 @@ def build_legal(src, folder, page, desc):
 
 
 def build_misc():
-    urls = ["", "support/", "privacy/", "terms/"]
+    urls = ["", "support/", "privacy/", "terms/", "licenses/"]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     xml += [f"  <url><loc>{BASE}{u}</loc><lastmod>{UPDATED}</lastmod></url>" for u in urls]
     xml.append("</urlset>")
@@ -492,7 +517,9 @@ def main():
     build_legal("privacy-policy.md", "privacy", "Privacy Policy",
                 "How Montara handles information: videos, recordings and captions stay on your device, there is no account, and ads come from Google AdMob with your consent where required.")
     build_legal("terms-of-use.md", "terms", "Terms of Use",
-                "The terms for using Video Editor & Maker: Montara, a free video editor supported by ads.")
+                "The terms for using Montara: Video Editor & Tools, a free video app supported by ads.")
+    build_legal("open-source-licenses.md", "licenses", "Open-source licences",
+                "FFmpeg and the other open-source software in Montara, how to get the source code, and the licence texts.")
     build_misc()
     print("site built in", OUT)
 

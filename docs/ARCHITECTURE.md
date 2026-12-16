@@ -1,7 +1,8 @@
 # Montara architecture
 
-Montara ("Video Editor & Maker: Montara") is a free, universal (iPhone + iPad, portrait + landscape) multi-track
-video editor for iOS 17+, by Ecom Swift LLC. SwiftUI + AVFoundation + Core Image. No FFmpeg, no servers, no accounts.
+Montara ("Montara: Video Editor & Tools") is a free, universal (iPhone + iPad, portrait + landscape) multi-track
+video editor with a video compressor and a file converter, for iOS 16+, by Ecom Swift LLC. SwiftUI + AVFoundation +
+Core Image; Compress and Convert also use an LGPL FFmpeg framework. No servers, no accounts.
 Ads: one AdMob banner on the projects screen only. Exporting, saving and sharing never show an ad. No in-app purchases,
 no paywall, no watermark.
 
@@ -14,6 +15,10 @@ Prefixes: types `MT…`, launch arguments `-mtScreen <name>`, `-mtNoAds YES`, Us
 | `Sources/Model` | engine | Pure value types and edits (`Project`, `Clip`, `OverlayItem`, `AudioClip`, `Timeline`, `EditHistory`). No AVFoundation except `CMTime` helpers. Fully unit tested. |
 | `Sources/Engine` | engine | Everything that touches media: project storage, import, composition, compositor, preview player, thumbnails, waveforms, export, reverse, freeze frame, LUTs, looks, text and sticker rendering, captions, voiceover, beats. |
 | `Sources/Features` | UI | Screens: Home (projects), New project, Editor (preview, timeline, toolbars, inspectors), Export, Settings, Onboarding, Licences. |
+| `Sources/Tools` | tools | What Compress and Convert share: temporary files, importing, saving and sharing, small views. |
+| `Sources/Compress` | tools | Compress: probe, presets, size estimate, native and FFmpeg engines, screens. |
+| `Sources/Convert` | tools | Convert: formats, plans, command builder, native and FFmpeg engines, queue, screens. |
+| `Sources/FFmpeg` | tools | The two C wrappers around FFmpeg (`shk_…` for Compress, `fx_…` for Convert) and the bridging header. The framework is downloaded by `tools/fetch_ffmpeg.sh` into `Vendor/`. |
 | `Sources/App` | UI | App entry, root view, debug screens (`-mtScreen`), store captures (`-mtScreen shot-…`). |
 | `Sources/Ads`, `Sources/Theme` | shared | Consent → ATT → SDK start, and the Home banner. Theme tokens in `Theme.swift`. |
 | `Tests`, `UITests` | engine / UI | Unit tests (model + engine), UI tests (landscape screens on iPhone and iPad, first run flow). |

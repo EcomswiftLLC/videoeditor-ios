@@ -129,3 +129,5 @@ details[open] summary::after { transform: rotate(-135deg); top: 30px; }
   .groups, .split { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+.doc pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; line-height: 1.5; max-height: 26rem; overflow: auto; }

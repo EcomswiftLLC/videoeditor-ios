@@ -1,38 +1,41 @@
-Montara is a free multi-track video editor for iPhone and iPad. No account, no login, no in-app purchases. Editing works offline.
+Montara is a free video editor with a video compressor and a file converter, for iPhone and iPad. No account, no login, no in-app purchases. Everything works offline except ads.
 
 FIRST LAUNCH
-Welcome screens come first. After them, Google's consent form appears only where the law requires it, then, if ads are allowed, Apple's tracking prompt. Either answer is fine.
+Welcome screens, then Google's consent form where required, then Apple's tracking prompt. Either answer is fine.
 
-QUICK TEST
-Home > "Try the sample project" opens a finished edit made of bundled clips, with transitions, looks, a zooming photo, a title, a sticker, a picture in picture and music with beat markers. "New project" uses your own videos and photos (photo picker or Files).
+QUICK TEST (bundled samples, no files needed)
+Editor: Home > Try the sample project. Compress: Home > Compress > Try a sample video. Convert: Home > Convert > pick a sample chip.
 
 HOME
-Long press a project: Open, Rename, Duplicate, Delete. The gear opens Settings: privacy, terms, support, Rate Montara (opens the App Store review page), licenses, and "Ad privacy choices" only where consent rules require it.
+New project, Try the sample project, Compress, Convert, project list (long press: Open, Rename, Duplicate, Delete), Settings.
 
-TOOLS (below the timeline; on iPad and in landscape, tiles beside the preview)
-Nothing selected: Media, Split, Audio (music or sound effect from Files, voiceover), Text, Stickers, Overlay, Captions, Canvas, Filters, Reorder.
-Video or photo on the main track: Split, Speed, Volume, Mute, Extract audio, Reverse, Freeze frame, Crop (with rotate, flip), Fit/Fill frame, Adjust, Looks, LUT (imports .cube), Chroma key, Transition (not on the first clip), Animation (keyframes), Reorder, Duplicate, Delete.
-Overlay: Animation (entrance, exit, keyframes), Opacity (blend modes), Split, Bring forward, Send back, Duplicate, Delete; video and photo overlays add Speed, Volume, Crop, Adjust, Looks, LUT, Chroma key, Reverse; text adds Edit text; stickers add Sticker.
-Audio: Split, Volume (fades), Mute, Beats, Duplicate, Delete.
-Tools that do not fit the selection are dimmed (a photo has no Speed). Easing choices appear with two or more keyframes.
+EDITOR TOOLS
+Nothing selected: Media, Split, Audio, Text, Stickers, Overlay, Captions, Canvas, Filters, Reorder. Clip: Split, Speed, Volume, Mute, Extract audio, Reverse, Freeze frame, Crop, Fit/Fill, Adjust, Looks, LUT, Chroma key, Transition, Animation, Reorder, Duplicate, Delete. Overlays add Opacity/blend, Bring forward, Send back. Audio: Split, Volume, Mute, Beats, Duplicate, Delete. Export: resolution, frame rate, codec, Save to Photos, Share.
+
+COMPRESS
+Up to 20 videos from Photos, Files or drag and drop. Target size (MB) or quality, 10 destination presets, resolution, frame rate, H.264/HEVC, sound (keep, smaller, mute), remove metadata, trim (one video). Progress with Cancel. Results: before/after compare (drag the divider, scrub the frame, play), Save to Photos, Share, Save to Files. Home of the tool: recent results, space saved, formats guide.
+
+CONVERT
+Files or Photos, drag and drop, or "Open in Montara" for video and audio files from other apps. Video, audio and animation formats (list in Formats guide), 10 presets, size, quality, codecs, bitrate, sample rate, frame rate, rotate, flip, remove sound, remove metadata, trim (one file), GIF options. Results: play, Share, Save to Photos (video, GIF), Save to Files, Cancel.
+
+SETTINGS
+Privacy, terms, support, Rate Montara, Report an ad, Ad privacy choices (where required), clear temporary files, clear compression history, open-source licenses with full texts.
 
 GESTURES
-Timeline: tap to select; drag sideways to scrub, up or down to see more lanes; pinch to zoom; drag a selected clip's ends to trim; drag a selected overlay or audio clip to move it; tap the mark between two clips for a transition. Preview: tap to play or pause, or to select an overlay; drag, pinch or rotate it. Reorder: drag the rows. No drag and drop from other apps.
+Timeline: tap to select, drag to scrub, pinch to zoom, drag clip ends to trim, drag overlays or audio to move, tap between clips for a transition. Preview: tap to play or select; drag, pinch, rotate an overlay. Reorder: drag rows. Compare: drag the divider. Compress and Convert accept drag and drop on iPad.
 
-KEYBOARD (the matching button must be on screen)
-Space play/pause, Command-Z undo, Shift-Command-Z redo, Command-E export, Command-B split, Command-D duplicate, Delete key removes the selection, arrows step one frame (iPad and iPhone landscape, which also have the frame and zoom buttons).
-
-DEPENDS ON THE DEVICE
-Auto captions need on-device speech recognition for your language, otherwise the app says so. The sample has no speech: record a voiceover or import a talking video. 4K and HEVC appear only where the device can encode them.
+KEYBOARD
+Space, Command-Z, Shift-Command-Z, Command-E, Command-B, Command-D, Delete, arrow keys (editor).
 
 ADS
-Banner ads only. The only ad is one banner on the Home screen (the project list), shown once you have a project; no other screen shows an ad. Exporting, saving and sharing are never gated: "Export video" starts the export at once, and Save to Photos and Share run at once, with no ad, prompt or wait before them, whether or not an ad has loaded. The editor and the Export sheet never show an ad. No watermark.
-"Report an ad" in Settings, Help section (gear on Home) opens an email to support@ecomswiftllc.com to report an inappropriate or age-inappropriate ad; if this device cannot send email, it shows that address with a "Copy address" button.
+Banner only, one place: the Home screen, once you have a project. No ads in the editor, Compress, Convert, Export or Settings. Nothing is gated. Report an ad: Settings > Help.
 
 RATING
-Apple's own prompt only, after saving to Photos: 3rd save or later, 2 days or 3 sessions after install, once per version, 120 days apart. Apple decides whether it appears.
+Apple's prompt only, after saving to Photos (3rd time or later, limited per version).
 
 PERMISSIONS
-Microphone when recording a voiceover, speech recognition for captions, add-to-Photos when saving.
+Microphone (voiceover), speech recognition (captions), add to Photos (saving).
+
+FFmpeg 7.1.1 (LGPL 2.1) is used as a dynamic framework for formats Apple's frameworks do not handle; it is built without GPL or non-free parts.
 
 Contact: support@ecomswiftllc.com

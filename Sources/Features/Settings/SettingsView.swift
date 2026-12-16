@@ -180,7 +180,7 @@ struct LicensesView: View {
     }
 
     /// The notices the LGPL asks for: what is used, the licence texts, where the source is, how it can be replaced and
-    /// the written offer. docs/legal/third-party-licences.md says the same on the web.
+    /// the written offer. website/legal/open-source-licenses.md says the same on the web.
     private var ffmpegCard: some View {
         card(title: "FFmpeg") {
             para("Compress and Convert use FFmpeg 7.1.1, licensed under the GNU Lesser General Public License, version 2.1 or later, to open and write formats iOS cannot. It is a separate dynamic framework (FFmpegLGPL) built without GPL or non-free parts, and no upstream source is changed. FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project. Montara is not affiliated with or endorsed by it.")

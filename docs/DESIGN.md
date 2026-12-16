@@ -28,6 +28,8 @@ edit suite" and keeps the time-related UI instantly recognisable.
 - iPhone landscape and iPad: preview centre-left, inspector column (340 pt) on the right with the selected item's
   controls, timeline across the bottom full width. Keyboard: Space play/pause, ⌘Z / ⇧⌘Z, ⌘B split, ⌫ delete,
   ←/→ one frame, ⌘D duplicate, ⌘E export.
+- Home: New project and the sample first, then the two tools as cards with small timeline-ribbon drawings, then projects.
+  Each tool opens full screen with its own Close button and follows the same tokens: one primary action per screen.
 - The memorable element: the timeline. Clips are soft rounded "ribbons" with filmstrip thumbnails, the selected clip
   gets an iris outline with handle grips, and the champagne playhead runs through all lanes with a small diamond
   cap. Everything around it stays quiet.

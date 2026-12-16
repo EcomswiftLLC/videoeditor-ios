@@ -1,6 +1,8 @@
 # Montara: App Privacy answers (App Store Connect, "App Privacy")
 
-These answers describe the shipped build: no analytics of our own, no account, videos and photos edited on the device and never uploaded, voiceover recorded into the project on the device, Auto captions made with on-device speech recognition only, ads from Google AdMob (Google Mobile Ads SDK + UMP) with the App Tracking Transparency prompt. They must match `Sources/Resources/PrivacyInfo.xcprivacy` (`NSPrivacyTracking` stays false in the manifest, as required for ITMS-91064; Apple's label, not the manifest flag, carries the tracking answer) and the privacy policy at https://ecomswiftllc.github.io/montara/privacy/. Same answers as Aperta, Lumotion and Clarivo.
+These answers describe the shipped build: no analytics of our own, no account, videos, photos and audio edited, compressed and converted on the device and never uploaded, voiceover recorded into the project on the device, Auto captions made with on-device speech recognition only, ads from Google AdMob (Google Mobile Ads SDK + UMP) with the App Tracking Transparency prompt. They must match the privacy policy at https://ecomswiftllc.github.io/montara/privacy/.
+
+`Sources/Resources/PrivacyInfo.xcprivacy` covers only the app's own code, which collects nothing and tracks nobody: `NSPrivacyTracking` is false, there are no tracking domains and no collected data types, only the required-reason APIs. Apple's documentation says an app's manifest need not cover data collected by linked third-party SDKs (https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests); the Google Mobile Ads SDK ships its own manifest (https://developers.google.com/admob/ios/privacy/data-disclosure). The App Store Connect answers below cover the whole app, including the SDKs.
 
 ## Data collection
 
@@ -16,7 +18,7 @@ These answers describe the shipped build: no analytics of our own, no account, v
 | Diagnostics: Crash Data | Yes | **No** | No | Analytics |
 
 Everything else: **No**. In particular:
-- **Photos or Videos: No.** Media is picked with the system photo picker or Files, copied into the project folder on the device, and saved back to Photos only when the user exports. Nothing is uploaded.
+- **Photos or Videos: No.** Media is picked with the system photo picker or Files, copied into the project folder or a temporary folder on the device, and saved to Photos only when the user asks. Nothing is uploaded.
 - **Audio Data: No.** Voiceover recordings are written into the project folder on the device and never leave it unless the user exports or shares a video.
 - **User Content / speech: No.** Auto captions use Apple's Speech framework with on-device recognition required; the audio and the recognised text stay on the device. If on-device recognition is not available for the language, the feature is not offered (there is no server fallback).
 - Contacts, Name, Email, Purchases, Search History, Browsing History, Precise Location, Health and Fitness, Financial Info, Sensitive Info: No.
@@ -29,7 +31,7 @@ Everything else: **No**. In particular:
 
 - Microphone (`NSMicrophoneUsageDescription`): only when the user taps Record for a voiceover.
 - Speech recognition (`NSSpeechRecognitionUsageDescription`): only when the user starts Auto captions.
-- Photo library add-only (`NSPhotoLibraryAddUsageDescription`): only when saving an export.
+- Photo library add-only (`NSPhotoLibraryAddUsageDescription`): only when saving an export, a compressed video or a converted file.
 - Tracking (`NSUserTrackingUsageDescription`): after the consent form on first launch.
 
 ## Notes for the person filling the form

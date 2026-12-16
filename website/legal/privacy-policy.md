@@ -4,12 +4,12 @@
 > **DRAFT FOR LEGAL REVIEW.** This text was written to match how the app is designed (on-device video editing, on-device captions, voiceover recorded on the device, no account, Google AdMob with consent). It is not legal advice and has not been reviewed by a lawyer. Have a qualified lawyer review it before relying on it. The website build script removes this notice.
 <!-- DRAFT-NOTICE-END -->
 
-**App:** Video Editor & Maker: Montara ("Montara")
+**App:** Montara: Video Editor & Tools ("Montara")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Last updated:** December 9, 2026
+**Last updated:** December 15, 2026
 
-This policy explains what Montara does with information. The short version: your videos, photos, recordings and captions are edited and stored on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
+This policy explains what Montara does with information. The short version: your videos, photos, audio, recordings and captions are edited, compressed and converted on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
 
 ## 1. The short version
 
@@ -17,6 +17,7 @@ This policy explains what Montara does with information. The short version: your
 - Your projects, videos, photos, music, voiceovers and captions stay on your device. We do not upload them and we cannot see them.
 - Auto captions use Apple's speech recognition on your device only. If your device cannot recognise your language on the device, the feature is not offered; there is no server fallback.
 - The microphone is used only while you record a voiceover.
+- Compress and Convert work on your device too. Montara does not upload the files you give them.
 - Montara is free and shows ads from Google AdMob. AdMob collects some device and ad data to show and measure ads. You are asked for your consent where the law requires it.
 - We do not run our own analytics, and there are no in-app purchases or subscriptions.
 
@@ -27,6 +28,8 @@ You choose which videos and photos to use. Montara reads them through the iOS ph
 All editing happens on your device: cutting, trimming, speed changes, reversing, picture in picture, keyframes, text, stickers, colour, looks, imported LUT files, green screen, transitions, audio mixing, beat detection, captions and export. Projects are saved automatically in the app's storage on your device. Your media is not sent to Ecom Swift LLC, to Google, or to any server or AI service, and it is not used to train any model.
 
 When you export, Montara writes the video file on your device. To save it to your photo library, Montara asks for add-only permission, which lets it add new videos and does not let it read the rest of your library. You can also share the file with the iOS share sheet; what happens next is up to the app or person you share it with.
+
+**Compress and Convert.** These tools read only the files you choose, drop onto the app or send to it with "Open in Montara". Montara works on a temporary copy inside the app's storage and writes the result there. Your original file is not changed. Temporary copies and results you have not saved are removed the next time the app starts, and you can remove them at any time in Settings > Storage. Compress keeps a short list of recent results (file name, size before and after, date) on your device so you can see what you saved; you can clear it in Settings. You can ask the tools to remove location and camera details from a result. Formats that iOS cannot read or write are handled by the open-source FFmpeg library inside the app, which sends no data anywhere.
 
 ## 3. Microphone and voiceover
 
@@ -46,7 +49,7 @@ Montara asks for speech recognition access the first time you start Auto caption
 
 ## 6. Advertising (Google AdMob)
 
-Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The only ad in the app is a banner on the Home screen. No ad covers your preview, your timeline or your editing tools, and editing, exporting, saving and sharing never show an ad.
+Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The only ad in the app is a banner on the Home screen. No ad covers your preview, your timeline or your editing tools, the Compress and Convert screens show no ads, and editing, exporting, saving and sharing never show an ad.
 
 To show and measure ads, the Google Mobile Ads SDK in the app may collect and use, according to Google:
 

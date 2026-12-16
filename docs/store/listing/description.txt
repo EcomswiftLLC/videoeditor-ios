@@ -1,52 +1,36 @@
-Montara is a video editor for iPhone and iPad with a real multi-track timeline. Cut your clips, layer picture in picture, titles and stickers, add music and voiceover, and export a clean video with no watermark. It is free, there is no account, and your projects stay on your device.
+Montara is a video editor for iPhone and iPad with a real multi-track timeline, plus two tools for the jobs around it: Compress makes videos smaller, and Convert changes a file's format. Everything happens on your device. It is free, there is no account, and exports carry no watermark.
 
-A REAL TIMELINE
-- Split, trim, duplicate, reorder and delete clips, with frame-by-frame buttons on iPad and in landscape
-- A main track plus overlay lanes for video, photos, text and stickers, and separate lanes for music, sound and voiceover
-- Undo and redo every step, and your project saves itself as you edit
-- Formats for every screen: 9:16, 1:1, 4:5, 16:9 and 21:9, with a color or blurred background
+EDIT
+- Split, trim, duplicate, reorder and delete clips on a main track, with overlay, text, sticker and audio lanes
+- Picture in picture with keyframes and easing, blend modes, green screen, crop, rotate and flip
+- Titles with bundled open-license fonts and animations, original shape stickers, and auto captions made on your device where your language is supported
+- Looks, fine color adjustments and your own .cube LUTs
+- Transitions, speed from 0.25x to 4x or speed curves, reverse and freeze frame
+- Music and sound from your files, voiceover recording and beat markers
+- Export at 720p, 1080p, or 4K on devices that support it, in H.264 or HEVC
 
-PICTURE IN PICTURE AND KEYFRAMES
-- Place videos and photos on top of each other, then move, scale, rotate and fade them
-- Animate any of it with keyframes and easing
-- Blend modes and a green screen (chroma key) tool to remove a background color
-- Crop, rotate and flip any clip
+COMPRESS
+- Shrink up to 20 videos at once
+- Set a final size in MB or pick a quality, with an estimate before you start
+- Presets sized for messaging, email and social apps
+- Choose resolution, frame rate, H.264 or HEVC and sound, trim a single video, and remove location and camera details
+- Compare before and after on the same frame
+- Opens MP4 and MOV, and also MKV, AVI, WebM, WMV, FLV, MPEG and more. Each result is a new MP4
 
-TITLES, STICKERS AND CAPTIONS
-- Text with bundled open-license fonts, outlines, shadows, boxes and pills
-- Entrance and exit animations such as rise, pop, typewriter and word by word
-- Original shape stickers: arrows, bubbles, hearts, sparkles and more
-- Auto captions turn the speech in your video into timed text on your device, when your device supports on-device recognition for your language. Edit the words, then style every caption at once
-
-COLOUR AND LOOKS
-- Original looks made for Montara, with an intensity slider
-- Exposure, contrast, saturation, temperature, tint, highlights, shadows, vignette, sharpness, fade and grain
-- Import your own .cube LUTs
-
-TRANSITIONS AND SPEED
-- Dissolves, fades, slides, pushes, wipes, zooms, iris, blur and spin
-- Constant speed from 0.25x to 4x, or speed curves for montage and slow-motion moments
-- Reverse a clip, or freeze the frame at the playhead
-
-MUSIC, VOICEOVER AND BEATS
-- Add music and sound from your files, with volume and fades
-- Record a voiceover straight onto the timeline
-- Detect the beats of a song and see them as markers to cut on
-- Detach a clip's audio to edit it on its own
-
-EXPORT
-- 720p, 1080p, or 4K on devices that support it, at 24, 30 or 60 fps, in H.264 or HEVC
-- See the estimated file size before you export
-- Save to Photos or share. No watermark, ever
-
-START IN SECONDS
-- Open the sample project to see transitions, looks, titles, picture in picture and beat markers at work, or start from your own videos and photos
+CONVERT
+- Video: MP4, MOV, M4V, 3GP, MKV, WebM, AVI, FLV, WMV, MPG, MPEG-TS and OGV
+- Audio: M4A, MP3, WAV, AIFF, CAF, FLAC, OGG, Opus and AC-3, including the sound from a video
+- Animation: GIF, animated WebP and APNG
+- Batch conversion, ready presets, size, quality, codec, trim, rotate and flip
+- When the codecs already fit, files are re-wrapped in seconds with no quality loss
 
 FREE, WITH ADS
-Montara is free, with banner ads only: one banner appears on the Home screen. Editing, exporting, saving and sharing never show an ad. There are no in-app purchases and no sign-up.
+One banner ad appears on the Home screen. The editor and the tools never show ads, and exporting, saving and sharing are never held back. There are no in-app purchases and no sign-up.
 
-YOUR VIDEOS STAY YOURS
-Editing, captions and voiceover recording all happen on your device. Montara does not upload your videos, photos or recordings. The microphone is used only when you record a voiceover, and Photos access only to save your exports.
+YOUR FILES STAY YOURS
+Montara does not upload your videos, photos, audio or recordings. The microphone is used only when you record a voiceover, and Photos access only to save results. Copy-protected (DRM) files can't be opened.
+
+Video and audio format support uses FFmpeg under the LGPL 2.1. Licence texts and how to get the source are in Settings.
 
 Questions or ideas: support@ecomswiftllc.com
 Privacy policy: https://ecomswiftllc.github.io/montara/privacy/

@@ -15,3 +15,5 @@ None of the clips or photos shows an identifiable face, a logo, a brand or legib
 | night-edit-100bpm.m4a | Original music bed, 100 BPM, 64 beats | Ecom Swift LLC (synthesised by tools/make_samples.py) | own work | Owned by Ecom Swift LLC | AAC 160 kbps | stereo 44.1 kHz | 38.40 s | 815034 |
 
 Total: 13.7 MB. Rebuild with `python tools/make_samples.py`.
+
+Compress offers the video clips above as its samples. Convert's three samples (`Sources/Resources/ConvertSamples`: Colour-sweep.mp4, Fractal-zoom.mkv, Soft-rings.avi) are generated from FFmpeg's built-in test sources by `python tools/make_convert_samples.py`; they contain no third-party footage or sound.

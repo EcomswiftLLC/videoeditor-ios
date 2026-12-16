@@ -1,1 +1,1 @@
-reel,clip,cut,trim,montage,transition,keyframe,pip,green screen,chroma,lut,voiceover,music,4k,speed
+reel,trim,cut,montage,transition,keyframe,pip,green screen,lut,voiceover,converter,mp3,mkv,gif,size

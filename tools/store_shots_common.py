@@ -4,7 +4,7 @@ Every store slide is a REAL in-app capture (CI artifacts `store-iphone` and `sto
 the names in .github/workflows/ios.yml STORE_SHOTS) placed on the ink background under a short headline. Nothing in a
 slide is drawn UI: if a capture is missing, the slide is skipped and reported, never invented.
 
-Capture names: editor timeline pip text color transitions captions audio export home.
+Capture names: editor pip text color captions audio export compress convert home (ten slides, the App Store limit).
 
 Copy rules: describe only features that ship (docs/ENGINE-API.md, Sources/Model); 4K and captions are qualified
 ("where your device supports it"); no ratings, no competitor names, no "AI".
@@ -32,19 +32,19 @@ CHAMPAGNE = (244, 217, 168)
 # (capture name, headline, supporting line), in slide order.
 SLIDES = [
     ("editor", "Edit on a real timeline", "Video, overlays, text and audio, each on its own lane."),
-    ("timeline", "Split, trim and arrange", "Undo any step and scrub to the exact frame."),
     ("pip", "Picture in picture, keyframed", "Move, scale, rotate and fade any layer over time."),
     ("text", "Titles that move", "Open-license fonts with entrance and exit animations."),
     ("color", "Color, looks and LUTs", "Original looks, fine adjustments and your own .cube files."),
-    ("transitions", "Smooth transitions", "Dissolves, slides, wipes, zooms and more between clips."),
     ("captions", "Captions from your speech", "Made on your device, in supported languages."),
     ("audio", "Music, voiceover, beats", "Record a voiceover and cut on the beat markers."),
     ("export", "Export up to 4K, no watermark", "4K where your device supports it."),
-    ("home", "Your projects, autosaved", "No account, and your videos stay on your device."),
+    ("compress", "Make videos smaller", "Set a target size in MB or a quality, up to 20 videos at once."),
+    ("convert", "Change the format", "Video, audio and GIF files, converted on your device."),
+    ("home", "Edit, compress, convert", "No account, and your files stay on your device."),
 ]
 
 # Captures whose bottom edge carries pinned controls are shown whole instead of bleeding off the slide.
-FIT_SLIDES = {"export"}
+FIT_SLIDES = {"export", "convert"}
 BRAND_SLIDES = {"home"}
 
 
