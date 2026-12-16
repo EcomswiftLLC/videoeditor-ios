@@ -195,8 +195,9 @@ jobs:
         run: |
           set -o pipefail
           ONLY="${{ inputs.ui_only }}"
-          [ -z "$ONLY" ] && ONLY="MontaraUITests/FeatureUITests"
-          xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$UDID" -only-testing:"$ONLY" \
+          FILTER=(-only-testing:MontaraUITests/FeatureUITests -only-testing:MontaraUITests/ToolsUITests)
+          [ -n "$ONLY" ] && FILTER=(-only-testing:"$ONLY")
+          xcodebuild test-without-building -xctestrun "$XCTESTRUN" -destination "id=$UDID" "${FILTER[@]}" \
             -resultBundlePath qa-ui.xcresult \
             | tee qa-ui.log | grep -E "error:|Test Case.*(passed|failed|skipped)|Executed|TEST " | cut -c1-600 | tail -n 200
       - name: Check the exported videos on the host
