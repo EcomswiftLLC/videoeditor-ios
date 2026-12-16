@@ -43,6 +43,7 @@ jobs:
           name: qa-fixtures
           path: qa-fixtures
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
       - name: Build for testing (minimum iOS 16.0)
         run: |

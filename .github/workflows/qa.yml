@@ -58,6 +58,7 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
       - name: Build for testing
         run: |

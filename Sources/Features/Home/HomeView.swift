@@ -1,10 +1,19 @@
 import SwiftUI
 import UIKit
 
-/// The projects library: start a new project or the sample, open, rename, duplicate or delete projects.
+/// The tools that open from Home next to the editor.
+enum HomeTool: String, Identifiable {
+    case compress, convert
+    var id: String { rawValue }
+}
+
+/// Start a new project or the sample, open the Compress and Convert tools, and open, rename, duplicate or delete projects.
 /// The only screen with a banner ad, at the end of the scrolling content.
 struct HomeView: View {
     @EnvironmentObject private var library: ProjectLibrary
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ObservedObject private var incoming = IncomingFiles.shared
+    @State private var openTool: HomeTool?
     @State private var showNew = false
     @State private var showSettings = false
     @State private var openProject: Project?
@@ -21,6 +30,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: MT.Space.l) {
                     header
                     actions(wide: geo.size.width >= 600)
+                    tools(wide: geo.size.width >= 600)
                     projectsSection(width: geo.size.width)
                     if !library.projects.isEmpty {
                         MTInlineBanner()
@@ -38,6 +48,8 @@ struct HomeView: View {
             if let p = pendingOpen {
                 pendingOpen = nil
                 openProject = p
+            } else {
+                openIncoming()
             }
         }) {
             NewProjectSheet { project in
@@ -45,8 +57,10 @@ struct HomeView: View {
                 showNew = false
             }
         }
-        .sheet(isPresented: $showSettings) { SettingsView() }
-        .fullScreenCover(item: $openProject) { project in
+        .sheet(isPresented: $showSettings, onDismiss: openIncoming) { SettingsView() }
+        .onAppear { openIncoming() }
+        .onChangeCompat(of: incoming.urls) { openIncoming() }
+        .fullScreenCover(item: $openProject, onDismiss: openIncoming) { project in
             EditorView(project: project, library: library) {
                 openProject = nil
                 library.reload()
@@ -132,6 +146,35 @@ struct HomeView: View {
             }
         }
         .frame(maxWidth: wide ? 640 : .infinity, alignment: .leading)
+    }
+
+    // MARK: Tools
+
+    private func tools(wide: Bool) -> some View {
+        let sideBySide = !typeSize.isAccessibilitySize
+        let layout = sideBySide ? AnyLayout(HStackLayout(alignment: .top, spacing: MT.Space.s)) : AnyLayout(VStackLayout(spacing: MT.Space.s))
+        return VStack(alignment: .leading, spacing: MT.Space.s) {
+            MTSectionTitle(text: "Tools")
+            layout {
+                ToolEntryCard(tool: .compress, title: "Compress", detail: "Make videos smaller") { openTool = .compress }
+                ToolEntryCard(tool: .convert, title: "Convert", detail: "Change video and audio formats") { openTool = .convert }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: wide ? 640 : .infinity, alignment: .leading)
+        .fullScreenCover(item: $openTool, onDismiss: openIncoming) { tool in
+            switch tool {
+            case .compress: CompressToolView { openTool = nil }
+            case .convert: ConvertToolView { openTool = nil }
+            }
+        }
+    }
+
+    /// A file opened from another app goes to Convert as soon as nothing else is on screen. The Convert tool picks up
+    /// files that arrive while it is open.
+    private func openIncoming() {
+        guard !incoming.urls.isEmpty, openTool == nil, openProject == nil, !showNew, !showSettings else { return }
+        openTool = .convert
     }
 
     // MARK: Projects
@@ -331,6 +374,67 @@ private struct CardPressStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// The entry to one tool: a small drawing in the timeline's own shapes, the name and what it does.
+struct ToolEntryCard: View {
+    let tool: HomeTool
+    let title: String
+    let detail: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: MT.Space.s) {
+                ToolGlyph(tool: tool)
+                    .frame(width: 64, height: 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(MT.Font.headline).foregroundStyle(MT.Palette.pearl)
+                    Text(detail).font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(MT.Space.m)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .mtCard(radius: MT.Radius.tile)
+            .contentShape(RoundedRectangle(cornerRadius: MT.Radius.tile, style: .continuous))
+        }
+        .buttonStyle(CardPressStyle())
+        .hoverEffect(.lift)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(title). \(detail)"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityIdentifier("tool.\(tool.rawValue)")
+    }
+}
+
+/// Compress: a long clip ribbon and the short one it becomes. Convert: a clip that changes lane colour at the playhead.
+private struct ToolGlyph: View {
+    let tool: HomeTool
+
+    var body: some View {
+        Canvas { ctx, size in
+            func ribbon(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ color: Color) {
+                let rect = CGRect(x: x * size.width, y: y * size.height, width: w * size.width, height: 0.36 * size.height)
+                ctx.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(color))
+            }
+            func playhead(at x: CGFloat) {
+                ctx.fill(Path(CGRect(x: x * size.width - 1, y: 0, width: 2, height: size.height)), with: .color(MT.Palette.champagne))
+            }
+            switch tool {
+            case .compress:
+                ribbon(0, 0.06, 1, MT.Palette.Track.video.opacity(0.45))
+                ribbon(0, 0.58, 0.46, MT.Palette.iris)
+                playhead(at: 0.54)
+            case .convert:
+                ribbon(0, 0.32, 0.45, MT.Palette.Track.video)
+                ribbon(0.55, 0.32, 0.45, MT.Palette.Track.audio)
+                playhead(at: 0.5)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 

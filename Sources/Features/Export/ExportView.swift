@@ -383,6 +383,8 @@ struct ExportView: View {
 /// Iris progress ring with the percentage in the middle.
 struct ProgressRing: View {
     let progress: Double
+    /// What VoiceOver calls the ring.
+    var label: String = "Export progress"
 
     var body: some View {
         ZStack {
@@ -397,7 +399,7 @@ struct ProgressRing: View {
                 .foregroundStyle(MT.Palette.pearl)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Export progress"))
+        .accessibilityLabel(Text(label))
         .accessibilityValue(Text("\(Int((progress * 100).rounded())) percent"))
     }
 }

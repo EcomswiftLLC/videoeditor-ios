@@ -13,6 +13,7 @@ struct MontaraApp: App {
         ReviewPromptTracker.shared.recordSession()
         // Finished exports from an earlier session are no longer being saved or shared.
         ExportCapabilities.sweepExports()
+        ToolWorkspace.clearAtLaunch()
     }
 
     var body: some Scene {
@@ -23,6 +24,8 @@ struct MontaraApp: App {
                 .environmentObject(library)
                 .preferredColorScheme(.dark)
                 .tint(MT.Palette.iris)
+                // "Open in Montara" from Files or another app: the file goes to the Convert tool.
+                .onOpenURL { url in IncomingFiles.shared.receive(url) }
         }
         .onChange(of: scenePhase) { [old = scenePhase] new in
             if old == .background && new != .background { appState.returnedFromBackground() }

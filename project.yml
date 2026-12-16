@@ -37,6 +37,10 @@ targets:
         product: GoogleMobileAds
       - package: GoogleUserMessagingPlatform
         product: GoogleUserMessagingPlatform
+      # LGPL FFmpeg as one replaceable dynamic framework, downloaded by tools/fetch_ffmpeg.sh before `xcodegen generate`.
+      - framework: Vendor/FFmpegLGPL.xcframework
+        embed: true
+        codeSign: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ecomswift.montara
@@ -49,6 +53,9 @@ targets:
         SUPPORTS_MACCATALYST: NO
         SWIFT_STRICT_CONCURRENCY: minimal
         TARGETED_DEVICE_FAMILY: "1,2"
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/Vendor/include"
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/FFmpeg/Montara-Bridging-Header.h
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
   MontaraTests:
     type: bundle.unit-test
     platform: iOS

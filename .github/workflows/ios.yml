@@ -17,10 +17,10 @@ on:
 
 env:
   # Every screen the debug build can open directly with `-mtScreen <name>` (see Sources/App/DebugScreens.swift).
-  SCREENS: "onboarding home new-project editor editor-text editor-audio editor-color editor-transitions export settings licenses"
+  SCREENS: "onboarding home new-project editor editor-text editor-audio editor-color editor-transitions export settings licenses compress compress-setup compress-results convert convert-setup convert-results formats license-texts"
   # The store captures (`-mtScreen shot-<name>`, see Sources/App/StoreScreens.swift): real bundled sample footage, real
   # engine output, real views. Saved under exactly these names in the store-iphone and store-ipad artifacts.
-  STORE_SHOTS: "editor timeline pip text color transitions captions audio export home"
+  STORE_SHOTS: "editor timeline pip text color transitions captions audio export home compress convert"
   BUNDLE_ID: com.ecomswift.montara
 
 concurrency:
@@ -30,7 +30,7 @@ concurrency:
 jobs:
   build-test:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -39,8 +39,15 @@ jobs:
           sudo xcode-select -s "$XC"
           xcodebuild -version
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
+      - name: Make FFmpeg test clips (MKV, AVI, WebM, WMV, FLV, TS, MPEG, OGV)
+        run: |
+          brew install ffmpeg
+          bash tools/make_fixtures.sh "$RUNNER_TEMP/fixtures"
       - name: Unit tests
+        env:
+          TEST_RUNNER_MONTARA_FIXTURES: ${{ runner.temp }}/fixtures
         run: |
           set -o pipefail
           mkdir -p build
@@ -63,6 +70,16 @@ jobs:
           if [ "$COUNT" -eq 0 ]; then echo "Missing the banner view in the Release build" && exit 1; fi
           HITS=$(strings -a "$APP/Montara" | grep -E -x "RewardedGate|RewardedPolicy" ; strings -a "$APP/Montara" | grep -E "Montara[0-9]+Rewarded|MTRewardedAdUnitID|ADMOB_REWARDED" ; /usr/libexec/PlistBuddy -c "Print" "$APP/Info.plist" | grep -E "AdUnitID" | grep -v "MTBannerAdUnitID" || true)
           if [ -n "$HITS" ]; then echo "Rewarded ad code or id found in the Release build:" && echo "$HITS" && exit 1; fi
+      - name: Release app carries FFmpeg, the licence texts and the sample files, and no debug hooks
+        run: |
+          APP=$(find build/dd-release/Build/Products -maxdepth 2 -name Montara.app -type d | head -1)
+          for f in Frameworks/FFmpegLGPL.framework/FFmpegLGPL ffmpeg-7.1.1-COPYING.LGPLv2.1.txt lame-3.100-COPYING.txt Colour-sweep.mp4 Fractal-zoom.mkv Soft-rings.avi; do
+            test -f "$APP/$f" || { echo "Missing from the app: $f"; exit 1; }
+          done
+          HITS=$(strings -a "$APP/Montara" | grep -E -x "mtScreen|mtNoAds|mtFixtures" || true)
+          if [ -n "$HITS" ]; then echo "Debug launch arguments found in the Release build:" && echo "$HITS" && exit 1; fi
+          echo "Privacy manifests in the app:"
+          find "$APP" -name PrivacyInfo.xcprivacy | while read -r f; do echo "== ${f#$APP/}"; plutil -p "$f"; done
       - name: Compiler errors (if any)
         if: failure()
         run: grep -E "error:" build/test.log | sort -u | head -80 || true
@@ -98,6 +115,7 @@ jobs:
           XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           sudo xcode-select -s "$XC"
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
       - name: Build for simulator
         run: |
@@ -133,6 +151,7 @@ jobs:
           XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           sudo xcode-select -s "$XC"
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
       - name: Build for simulator
         run: |
@@ -160,7 +179,7 @@ jobs:
 
   ipad-landscape:
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -168,6 +187,7 @@ jobs:
           XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           sudo xcode-select -s "$XC"
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
       - name: UI tests on iPad (landscape screens and first-run flow)
         run: |
@@ -179,7 +199,7 @@ jobs:
           xcrun simctl boot "$DEST" || true
           xcrun simctl bootstatus "$DEST" -b || true
           rm -rf build/ui.xcresult
-          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests/LandscapeUITests -only-testing:MontaraUITests/FirstRunUITests -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
+          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests/LandscapeUITests -only-testing:MontaraUITests/FirstRunUITests -only-testing:MontaraUITests/ToolsUITests -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
       - name: Export screenshots
         if: always()
         run: |
@@ -215,7 +235,7 @@ jobs:
 
   iphone-landscape:
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
@@ -223,6 +243,7 @@ jobs:
           XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           sudo xcode-select -s "$XC"
       - run: brew install xcodegen
+      - run: bash tools/fetch_ffmpeg.sh
       - run: xcodegen generate
       - name: UI tests on iPhone (landscape screens and first-run flow)
         run: |
@@ -234,7 +255,7 @@ jobs:
           xcrun simctl boot "$DEST" || true
           xcrun simctl bootstatus "$DEST" -b || true
           rm -rf build/ui-iphone.xcresult
-          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests/LandscapeUITests -only-testing:MontaraUITests/FirstRunUITests -resultBundlePath build/ui-iphone.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test-iphone.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
+          xcodebuild test -project Montara.xcodeproj -scheme Montara -destination "id=$DEST" -only-testing:MontaraUITests/LandscapeUITests -only-testing:MontaraUITests/FirstRunUITests -only-testing:MontaraUITests/ToolsUITests -resultBundlePath build/ui-iphone.xcresult CODE_SIGNING_ALLOWED=NO | tee build/ui-test-iphone.log | grep -E "error:|Test Case|Executed|TEST " | tail -n 80
       - name: Export screenshots
         if: always()
         run: |
@@ -266,4 +287,31 @@ jobs:
         with:
           name: ui-test-logs-iphone
           path: build/ui-test-iphone.log
+          if-no-files-found: ignore
+
+  ffmpeg-bridge:
+    # Runs the Convert tool's FFmpeg wrapper (ConvertFF.c) through every source and target format on a Mac with
+    # Homebrew's FFmpeg and checks each output.
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ffmpeg pkgconf
+      - name: Build the runner
+        run: |
+          set -o pipefail
+          mkdir -p build/ffmpeg
+          clang -std=gnu11 -O1 -Wall -Wextra -Wno-unused-parameter -Wno-deprecated-declarations \
+            -ISources/FFmpeg $(pkg-config --cflags libavformat libavcodec libavfilter libavutil) \
+            tools/ffmpeg/fxrun.c Sources/FFmpeg/ConvertFF.c \
+            $(pkg-config --libs libavformat libavcodec libavfilter libavutil) -o build/ffmpeg/fxrun 2>&1 | tee build/ffmpeg/compile.log
+      - name: Convert every source into every target
+        run: |
+          set -o pipefail
+          python3 tools/ffmpeg/bridge_matrix.py build/ffmpeg/fxrun build/ffmpeg/work 2>&1 | tee build/ffmpeg/matrix.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ffmpeg-bridge-logs
+          path: build/ffmpeg/*.log
           if-no-files-found: ignore

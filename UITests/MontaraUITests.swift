@@ -63,6 +63,14 @@ final class LandscapeUITests: XCTestCase {
     func testExport() { check("export", settle: 14) }
     func testSettings() { check("settings") }
     func testLicences() { check("licenses") }
+    func testCompress() { check("compress") }
+    func testCompressSettings() { check("compress-setup", settle: 14) }
+    func testCompressResults() { check("compress-results", settle: 60) }
+    func testConvert() { check("convert") }
+    func testConvertSettings() { check("convert-setup", settle: 14) }
+    func testConvertResults() { check("convert-results", settle: 30) }
+    func testFormatsGuide() { check("formats") }
+    func testLicenceTexts() { check("license-texts") }
 }
 
 /// Walks the real first-run path in portrait: welcome, Get started, Home, Settings and back, then the sample project

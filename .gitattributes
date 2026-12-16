@@ -7,3 +7,5 @@
 *.ttf binary
 *.otf binary
 *.cube text
+*.mkv binary
+*.avi binary

@@ -5,13 +5,19 @@ import SwiftUI
 /// compositor frames in the preview. `-mtScreen shot-<name> -mtNoAds YES`. Nothing here draws UI of its own.
 enum StoreScreens {
     /// STORE_SHOTS in .github/workflows/ios.yml, in slide order.
-    static let names = ["editor", "timeline", "pip", "text", "color", "transitions", "captions", "audio", "export", "home"]
+    static let names = ["editor", "timeline", "pip", "text", "color", "transitions", "captions", "audio", "export", "home",
+                        "compress", "convert"]
 
     @MainActor @ViewBuilder
     static func view(for name: String, library: ProjectLibrary) -> some View {
         switch name {
         case "home":
             SeededHome(library: library)
+        case "compress":
+            // The results screen: no third-party service names on a store picture.
+            DebugToolScreens.view(for: "compress-results")
+        case "convert":
+            DebugToolScreens.view(for: "convert-setup")
         default:
             DebugEditorScreen(library: library) { p in setup(for: name, project: &p) }
         }

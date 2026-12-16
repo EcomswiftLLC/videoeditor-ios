@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One calm welcome screen: what Montara does, that edits stay on the device, and how it is free. Then Home.
+/// One calm welcome screen: what Montara does, that files stay on the device, and how it is free. Then Home.
 struct OnboardingView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,10 +15,12 @@ struct OnboardingView: View {
     static let points: [Point] = [
         Point(id: 0, symbol: "square.stack.3d.up", title: "A real timeline",
               text: "Cut, layer and grade on multiple tracks: text, stickers, picture in picture, music, voiceover, captions and color looks."),
-        Point(id: 1, symbol: "lock.shield", title: "Edits stay on your device",
-              text: "Your footage is edited on this iPhone or iPad. Montara never uploads your projects."),
-        Point(id: 2, symbol: "checkmark.seal", title: "Free, with no watermark",
-              text: "Montara is free, with one banner ad on the Home screen. Exporting never shows an ad, and your videos never carry a watermark."),
+        Point(id: 1, symbol: "arrow.down.right.and.arrow.up.left", title: "Compress and convert",
+              text: "Make videos small enough to send, or change the format of video, audio and GIF files."),
+        Point(id: 2, symbol: "lock.shield", title: "Your files stay on your device",
+              text: "Everything is processed on this iPhone or iPad. Montara never uploads your videos."),
+        Point(id: 3, symbol: "checkmark.seal", title: "Free, with no watermark",
+              text: "There is one banner ad on the Home screen. Exporting, compressing and converting never show an ad."),
     ]
 
     var body: some View {
@@ -87,7 +89,7 @@ struct OnboardingView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, MT.Space.m)
                 .accessibilityAddTraits(.isHeader)
-            Text("A video editor for vertical, square and widescreen videos.")
+            Text("A video editor with tools to compress and convert.")
                 .font(MT.Font.callout)
                 .foregroundStyle(MT.Palette.mist)
                 .fixedSize(horizontal: false, vertical: true)

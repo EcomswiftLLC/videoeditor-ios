@@ -12,3 +12,6 @@ Package.resolved
 design/_scratch/
 ci/
 design/.cache/
+
+# FFmpeg framework, downloaded by tools/fetch_ffmpeg.sh
+Vendor/

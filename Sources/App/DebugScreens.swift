@@ -13,7 +13,7 @@ enum DebugScreens {
 
     /// Every screen CI screenshots (SCREENS in .github/workflows/ios.yml).
     static let names = ["onboarding", "home", "new-project", "editor", "editor-text", "editor-audio", "editor-color",
-                        "editor-transitions", "export", "settings", "licenses"]
+                        "editor-transitions", "export", "settings", "licenses"] + DebugToolScreens.names
 
     @MainActor @ViewBuilder
     static func view(for screen: String, library: ProjectLibrary) -> some View {
@@ -55,6 +55,8 @@ enum DebugScreens {
             SettingsView()
         case "licenses":
             NavigationStack { LicensesView() }.preferredColorScheme(.dark)
+        case let name where DebugToolScreens.names.contains(name):
+            DebugToolScreens.view(for: name)
         case let name where name.hasPrefix("shot-"):
             StoreScreens.view(for: String(name.dropFirst("shot-".count)), library: library)
         default:
