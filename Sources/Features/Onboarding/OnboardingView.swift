@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One calm welcome screen: what Montara does, that files stay on the device, and how it is free. Then Home.
+/// One calm welcome screen: what Montara does, that files stay on the device, and that exports carry no watermark. Then Home.
 struct OnboardingView: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,7 +19,7 @@ struct OnboardingView: View {
               text: "Make videos small enough to send, or change the format of video, audio and GIF files."),
         Point(id: 2, symbol: "lock.shield", title: "Your files stay on your device",
               text: "Everything is processed on this iPhone or iPad. Montara never uploads your videos."),
-        Point(id: 3, symbol: "checkmark.seal", title: "Free, with no watermark",
+        Point(id: 3, symbol: "checkmark.seal", title: "No watermark",
               text: "There is one banner ad on the Home screen. Exporting, compressing and converting never show an ad."),
     ]
 

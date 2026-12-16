@@ -19,9 +19,9 @@ Montara is a video editor for iPhone and iPad that works on your device. You can
 
 We give you a personal, non-exclusive, non-transferable, revocable licence to install and use Montara on Apple devices that you own or control, under the Apple Media Services Terms and the App Store usage rules. You may not copy, modify, reverse engineer, resell or distribute the app or its bundled content as a separate product, except where the law allows it despite this restriction. The fonts included in the app are licensed under the SIL Open Font License 1.1, and other bundled content under the licences listed in the app. Open-source components, including FFmpeg, are licensed to you under their own licences, listed at https://ecomswiftllc.github.io/montara/licenses/. Nothing in these terms limits the rights those licences give you, including your right to replace the FFmpeg libraries with a modified version and to reverse engineer the app as far as needed to debug such modifications.
 
-## 3. Free to use, paid by ads
+## 3. Advertising
 
-Montara is free. There is no subscription and no in-app purchase, and exports carry no watermark. The app is supported by advertising from Google AdMob: a banner ad can appear on the Home screen. That banner is the only ad in the app. Editing, exporting, saving and sharing never show an ad.
+Exports carry no watermark. The app is supported by advertising from Google AdMob: a banner ad can appear on the Home screen. That banner is the only ad in the app. Editing, exporting, saving and sharing never show an ad.
 
 Ads are provided by a third party. We do not control which ads are shown and are not responsible for the products, services or websites that ads promote. How ad data is handled is explained in the Privacy Policy.
 
@@ -57,7 +57,7 @@ Montara is provided "as is" and "as available". To the fullest extent the law al
 
 ## 10. Limitation of liability
 
-To the fullest extent the law allows, Ecom Swift LLC and its members and suppliers are not liable for indirect, incidental, special, consequential or punitive damages, or for lost videos, lost projects, lost data, lost profits or lost opportunities, arising from your use of or inability to use the app. Because the app is free, our total liability for any claim relating to the app is limited to 50 US dollars. Some places do not allow these limits, in which case they apply only as far as the law permits. Nothing in these terms limits any right you have by law that cannot be limited.
+To the fullest extent the law allows, Ecom Swift LLC and its members and suppliers are not liable for indirect, incidental, special, consequential or punitive damages, or for lost videos, lost projects, lost data, lost profits or lost opportunities, arising from your use of or inability to use the app. Our total liability for any claim relating to the app is limited to 50 US dollars. Some places do not allow these limits, in which case they apply only as far as the law permits. Nothing in these terms limits any right you have by law that cannot be limited.
 
 ## 11. Termination
 

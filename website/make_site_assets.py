@@ -142,8 +142,8 @@ def og():
     big = ImageFont.truetype(str(FONT), 92)
     mid = ImageFont.truetype(str(FONT), 32)
     dr.text((80, 262), "Montara", font=big, fill=PEARL)
-    dr.text((80, 378), "Video editor on a real timeline", font=mid, fill=MIST)
-    dr.text((80, 422), "Free. No watermark. Edits stay on your device.", font=mid, fill=MIST)
+    dr.text((80, 378), "Video editor, compressor and converter", font=mid, fill=MIST)
+    dr.text((80, 422), "No watermark. Edits stay on your device.", font=mid, fill=MIST)
     # right side: three sample frames as clip tiles, a champagne playhead through them
     x0 = 812
     for i, k in enumerate((0, 1, 3)):

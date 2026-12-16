@@ -1,4 +1,4 @@
-Montara is a free video editor with a video compressor and a file converter, for iPhone and iPad. No account, no login, no in-app purchases. Everything works offline except ads.
+Montara is a video editor with a video compressor and a file converter, for iPhone and iPad. No account, no login, no in-app purchases. Everything works offline except ads.
 
 FIRST LAUNCH
 Welcome screens, then Google's consent form where required, then Apple's tracking prompt. Either answer is fine.

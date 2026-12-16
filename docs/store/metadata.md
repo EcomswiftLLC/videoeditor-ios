@@ -40,7 +40,7 @@ Edit on a multi-track timeline, shrink videos to a target size and convert video
 ## Description (2511 of 4000)
 
 ```
-Montara is a video editor for iPhone and iPad with a real multi-track timeline, plus two tools for the jobs around it: Compress makes videos smaller, and Convert changes a file's format. Everything happens on your device. It is free, there is no account, and exports carry no watermark.
+Montara is a video editor for iPhone and iPad with a real multi-track timeline, plus two tools for the jobs around it: Compress makes videos smaller, and Convert changes a file's format. Everything happens on your device. There is no account, and exports carry no watermark.
 
 EDIT
 - Split, trim, duplicate, reorder and delete clips on a main track, with overlay, text, sticker and audio lanes
@@ -66,8 +66,8 @@ CONVERT
 - Batch conversion, ready presets, size, quality, codec, trim, rotate and flip
 - When the codecs already fit, files are re-wrapped in seconds with no quality loss
 
-FREE, WITH ADS
-One banner ad appears on the Home screen. The editor and the tools never show ads, and exporting, saving and sharing are never held back. There are no in-app purchases and no sign-up.
+ADS
+One banner ad appears on the Home screen. The editor and the tools never show ads, and exporting, saving and sharing are never held back. There is no sign-up.
 
 YOUR FILES STAY YOURS
 Montara does not upload your videos, photos, audio or recordings. The microphone is used only when you record a voiceover, and Photos access only to save results. Copy-protected (DRM) files can't be opened.
@@ -90,7 +90,7 @@ Welcome to Montara. Edit on a multi-track timeline with keyframes, titles, looks
 ## Review notes (3026 of 4000)
 
 ```
-Montara is a free video editor with a video compressor and a file converter, for iPhone and iPad. No account, no login, no in-app purchases. Everything works offline except ads.
+Montara is a video editor with a video compressor and a file converter, for iPhone and iPad. No account, no login, no in-app purchases. Everything works offline except ads.
 
 FIRST LAUNCH
 Welcome screens, then Google's consent form where required, then Apple's tracking prompt. Either answer is fine.

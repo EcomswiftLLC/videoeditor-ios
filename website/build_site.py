@@ -85,7 +85,7 @@ def footer(root):
   <div class="wrap">
     <div>
       <h2>Montara: Video Editor &amp; Tools</h2>
-      <p>A free video editor for iPhone and iPad with a multi-track timeline, a video compressor and a file converter. Your files stay on your device. Not on the App Store yet.</p>
+      <p>A video editor for iPhone and iPad with a multi-track timeline, a video compressor and a file converter. Your files stay on your device.</p>
     </div>
     <nav aria-label="Footer">
       <h2>Pages</h2>
@@ -112,8 +112,8 @@ def footer(root):
 
 # ----------------------------------------------------------------------------- home
 FAQ = [
-    ("Is Montara really free?",
-     "<p>Yes. There is no subscription, no in-app purchase and no watermark on your videos. Banner ads only: one banner from Google AdMob on the Home screen pays for the app.</p>"),
+    ("Does Montara add a watermark?",
+     "<p>No. Exports carry no watermark. One banner ad from Google AdMob on the Home screen supports the app.</p>"),
     ("Where do ads appear?",
      "<p>Only as one banner on the Home screen, never over your preview or timeline. Compress, Convert, editing, exporting, saving and sharing never show an ad.</p>"),
     ("Can it make a video smaller?",
@@ -130,8 +130,6 @@ FAQ = [
      "<p>Yes, from the Files app (for example m4a, mp3 or wav). Music you add is your responsibility: use tracks you have the rights to. Montara can also detect a song's beats and show them as markers to cut on.</p>"),
     ("Which devices does it run on?",
      "<p>iPhone and iPad with iOS 16 or iPadOS 16 or later. On iPad and in landscape, the editor shows the preview, an inspector and the full-width timeline side by side.</p>"),
-    ("When can I download it?",
-     "<p>Montara is not on the App Store yet, so there is no download link. This page will link to the App Store once the app is available.</p>"),
 ]
 
 GROUPS = [
@@ -173,7 +171,7 @@ GROUPS = [
 def jsonld():
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": SITE_NAME, "alternateName": "Montara",
            "url": BASE, "applicationCategory": "MultimediaApplication", "operatingSystem": "iOS 16.0 or later",
-           "description": "A free video editor for iPhone and iPad with a multi-track timeline, keyframes, titles, looks, music, voiceover and on-device captions, plus a video compressor and a file converter. No watermark.",
+           "description": "A video editor for iPhone and iPad with a multi-track timeline, keyframes, titles, looks, music, voiceover and on-device captions, plus a video compressor and a file converter. No watermark.",
            "image": BASE + "assets/icon-512.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "publisher": {"@type": "Organization", "name": "Ecom Swift LLC"}}
     plain = lambda s: html.unescape(re.sub(r"<[^>]+>", "", s))
@@ -252,7 +250,7 @@ HERO_JS = """<script>
 def build_index():
     tl = json.loads((OUT / "assets" / "timeline.json").read_text(encoding="utf-8"))
     title = "Montara: Video Editor & Tools | Edit, compress and convert"
-    desc = ("Free video editor for iPhone and iPad with a multi-track timeline, keyframes, titles, looks, music and on-device "
+    desc = ("Video editor for iPhone and iPad with a multi-track timeline, keyframes, titles, looks, music and on-device "
             "captions, plus tools to compress videos and convert video, audio and GIF files. No watermark.")
     groups = "\n".join(
         f'          <div><h3><i style="background:var(--lane-{c})" aria-hidden="true"></i>{html.escape(n)}</h3><ul>'
@@ -266,12 +264,11 @@ def build_index():
         <h1 id="h1">Edit on a real timeline, right on your phone.</h1>
         <p class="lede">Montara is a video editor for iPhone and iPad. Cut clips, layer picture in picture, titles and stickers, colour every shot, add music and voiceover, and export a clean video. Two more tools make videos smaller and change file formats.</p>
         <ul class="facts">
-          <li>Free, with no watermark on your videos</li>
+          <li>No watermark on your videos</li>
           <li>No account, and your projects stay on your device</li>
           <li>Captions made from your speech, on your device</li>
         </ul>
-        <p class="status">Not on the App Store yet</p>
-        <p class="small">There is no download link yet. Questions are welcome on the <a href="support/">support page</a>.</p>
+        <p class="small">Questions are welcome on the <a href="support/">support page</a>.</p>
       </div>
       <figure class="preview">
         <div class="screen">
@@ -313,11 +310,11 @@ def build_index():
     </div>
   </section>
 
-  <section class="section" id="free" aria-labelledby="h-free">
+  <section class="section" id="ads" aria-labelledby="h-ads">
     <div class="wrap">
-      <h2 id="h-free">Free, and paid for by ads</h2>
+      <h2 id="h-ads">Supported by one banner ad</h2>
       <div class="section-body">
-        <p>Montara has no subscription and no in-app purchase. Banner ads from Google AdMob pay for it.</p>
+        <p>One banner ad from Google AdMob on the Home screen pays for Montara.</p>
         <div class="split">
           <div>
             <h3>Where you see ads</h3>
@@ -389,7 +386,6 @@ def build_support():
         <p class="contact-line">{SUPPORT_EMAIL}</p>
         <p class="small">Select the address to copy it into your mail app.</p>
         <p>A message gets answered faster when it includes your iPhone or iPad model and iOS version, what you were editing, and what happened. Please do not attach private videos unless we ask for one.</p>
-        <p>Montara is not on the App Store yet, so support right now covers questions about the app before it is available.</p>
         <h2>Common questions</h2>
         <div>
 {faq}
@@ -517,7 +513,7 @@ def main():
     build_legal("privacy-policy.md", "privacy", "Privacy Policy",
                 "How Montara handles information: videos, recordings and captions stay on your device, there is no account, and ads come from Google AdMob with your consent where required.")
     build_legal("terms-of-use.md", "terms", "Terms of Use",
-                "The terms for using Montara: Video Editor & Tools, a free video app supported by ads.")
+                "The terms for using Montara: Video Editor & Tools, a video app supported by ads.")
     build_legal("open-source-licenses.md", "licenses", "Open-source licences",
                 "FFmpeg and the other open-source software in Montara, how to get the source code, and the licence texts.")
     build_misc()

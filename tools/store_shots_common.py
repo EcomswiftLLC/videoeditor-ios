@@ -32,15 +32,15 @@ CHAMPAGNE = (244, 217, 168)
 # (capture name, headline, supporting line), in slide order.
 SLIDES = [
     ("editor", "Edit on a real timeline", "Video, overlays, text and audio, each on its own lane."),
-    ("pip", "Picture in picture, keyframed", "Move, scale, rotate and fade any layer over time."),
-    ("text", "Titles that move", "Open-license fonts with entrance and exit animations."),
-    ("color", "Color, looks and LUTs", "Original looks, fine adjustments and your own .cube files."),
+    ("pip", "Picture in picture", "Layer a second clip, then set opacity and blend."),
+    ("text", "Titles with style", "Ready-made text styles you can edit."),
+    ("color", "Color looks", "Original looks to try on any clip."),
     ("captions", "Captions from your speech", "Made on your device, in supported languages."),
-    ("audio", "Music, voiceover, beats", "Record a voiceover and cut on the beat markers."),
+    ("audio", "Music and beats", "Beat markers on the timeline to cut against."),
     ("export", "Export up to 4K, no watermark", "4K where your device supports it."),
-    ("compress", "Make videos smaller", "Set a target size in MB or a quality, up to 20 videos at once."),
+    ("compress", "Make videos smaller", "Several videos at once, with before and after sizes."),
     ("convert", "Change the format", "Video, audio and GIF files, converted on your device."),
-    ("home", "Edit, compress, convert", "No account, and your files stay on your device."),
+    ("home", "Edit, compress, convert", "Start a project, or open Compress or Convert."),
 ]
 
 # Captures whose bottom edge carries pinned controls are shown whole instead of bleeding off the slide.

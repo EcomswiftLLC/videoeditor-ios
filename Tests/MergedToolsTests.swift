@@ -72,6 +72,26 @@ final class BundleContentTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(CompressSamplesSheet.samples().count, 3)
     }
 
+    /// Sample lists are fixed lists, so app icons and other pictures in the bundle can never show up as sample items.
+    func testSampleListsHoldOnlyTheBundledSamples() throws {
+        let manifest = SampleProject.manifest()
+        let listed = (manifest.videos + manifest.photos + manifest.music).map(\.file)
+        XCTAssertEqual(manifest.photos.map(\.file), ["desert-dunes.jpg"])
+        XCTAssertFalse(listed.contains { $0.localizedCaseInsensitiveContains("icon") }, "\(listed)")
+        XCTAssertEqual(CompressSamplesSheet.samples().map { $0.url.lastPathComponent }, manifest.videos.map(\.file))
+        XCTAssertEqual(ConvertSample.all.map { "\($0.fileName).\($0.ext)" }, ["Colour-sweep.mp4", "Fractal-zoom.mkv", "Soft-rings.avi"])
+    }
+
+    /// Without its list file the loader looks only in the Samples folder, never at pictures in the top of the bundle.
+    func testAPictureAtTheTopOfABundleIsNotASample() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).bundle")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try Data([0]).write(to: folder.appendingPathComponent("AppIcon60x60@2x.png"))
+        let bundle = try XCTUnwrap(Bundle(url: folder))
+        XCTAssertTrue(SampleProject.manifest(bundle: bundle).isEmpty)
+    }
+
     /// The app's own manifest declares only what the app's own code does. The ad SDKs declare their data themselves.
     func testPrivacyManifestIsConsistent() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))

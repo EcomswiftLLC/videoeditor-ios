@@ -18,8 +18,8 @@ This policy explains what Montara does with information. The short version: your
 - Auto captions use Apple's speech recognition on your device only. If your device cannot recognise your language on the device, the feature is not offered; there is no server fallback.
 - The microphone is used only while you record a voiceover.
 - Compress and Convert work on your device too. Montara does not upload the files you give them.
-- Montara is free and shows ads from Google AdMob. AdMob collects some device and ad data to show and measure ads. You are asked for your consent where the law requires it.
-- We do not run our own analytics, and there are no in-app purchases or subscriptions.
+- Montara shows ads from Google AdMob. AdMob collects some device and ad data to show and measure ads. You are asked for your consent where the law requires it.
+- We do not run our own analytics.
 
 ## 2. Your media stays on your device
 
@@ -49,7 +49,7 @@ Montara asks for speech recognition access the first time you start Auto caption
 
 ## 6. Advertising (Google AdMob)
 
-Montara is free and supported by ads shown through Google AdMob, a service of Google LLC. The only ad in the app is a banner on the Home screen. No ad covers your preview, your timeline or your editing tools, the Compress and Convert screens show no ads, and editing, exporting, saving and sharing never show an ad.
+Montara is supported by ads shown through Google AdMob, a service of Google LLC. The only ad in the app is a banner on the Home screen. No ad covers your preview, your timeline or your editing tools, the Compress and Convert screens show no ads, and editing, exporting, saving and sharing never show an ad.
 
 To show and measure ads, the Google Mobile Ads SDK in the app may collect and use, according to Google:
 

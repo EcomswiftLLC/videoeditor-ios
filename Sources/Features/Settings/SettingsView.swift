@@ -12,7 +12,7 @@ struct SettingsView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: MT.Space.l) {
-                    MTHeader(title: "Settings", subtitle: "Montara is free, with ads. Videos are edited, compressed and converted on this device. Montara never uploads them.")
+                    MTHeader(title: "Settings", subtitle: "Videos are edited, compressed and converted on this device. Montara never uploads them.")
                         .padding(.top, MT.Space.s)
 
                     section("Privacy") {
@@ -149,7 +149,7 @@ struct LicensesView: View {
                     }
                 }
                 card(title: "Google Mobile Ads SDK") {
-                    Text("Shows the ads that keep Montara free. Copyright Google LLC. Used under the Google Mobile Ads SDK terms.")
+                    Text("Shows the banner ad on the Home screen. Copyright Google LLC. Used under the Google Mobile Ads SDK terms.")
                         .font(MT.Font.callout).foregroundStyle(MT.Palette.pearl).fixedSize(horizontal: false, vertical: true)
                     Link("developers.google.com/admob/terms", destination: URL(string: "https://developers.google.com/admob/terms")!)
                         .font(MT.Font.caption).foregroundStyle(MT.Palette.iris)

@@ -14,4 +14,4 @@ Live at https://ecomswiftllc.github.io/montara/ (home, support/, privacy/, terms
   Montara export of the sample project once one exists from CI, and keep the label truthful.
 - App Store URLs: support https://ecomswiftllc.github.io/montara/support/, privacy https://ecomswiftllc.github.io/montara/privacy/,
   marketing https://ecomswiftllc.github.io/montara/
-- When the App Store id exists, replace the "Not on the App Store yet" status and FAQ answer with the store link.
+- When the App Store id exists, add the store link to the hero and the FAQ.
