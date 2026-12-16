@@ -63,6 +63,24 @@ final class ToolsUITests: XCTestCase {
         XCTFail("Save to Photos did not finish with its message", file: file, line: line)
     }
 
+    /// Every tool screen at the largest text size, captured for review (top and two scrolled positions).
+    func testLargestTextSizeOnTheTools() {
+        for screen in ["compress", "compress-setup", "compress-results", "convert", "convert-setup", "convert-results", "formats", "license-texts"] {
+            let app = XCUIApplication()
+            app.launchArguments = ["-mt.hasOnboarded", "YES", "-mtNoAds", "YES", "-mtScreen", screen,
+                                   "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+            XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "\(screen) did not open")
+            RunLoop.current.run(until: Date().addingTimeInterval(screen.hasSuffix("results") ? 25 : 8))
+            screenshot(app, "xxxl-tools-\(screen)")
+            for page in 2...3 {
+                app.swipeUp(velocity: .slow)
+                screenshot(app, "xxxl-tools-\(screen)-\(page)")
+            }
+            app.terminate()
+        }
+    }
+
     func testToolsOpenFromHomeAndClose() {
         let app = launchHome()
         screenshot(app, "tools-home")

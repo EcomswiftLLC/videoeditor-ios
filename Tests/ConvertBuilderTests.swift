@@ -125,6 +125,15 @@ final class ConvertBuilderTests: XCTestCase {
         XCTAssertEqual(value(after: "-map_metadata", in: a), "-1")
     }
 
+    func testLocationIsRemovedByDefaultAndSoundFilesKeepTheirTags() throws {
+        XCTAssertTrue(ConvertSpec(format: .mp4).removesDetails)
+        XCTAssertTrue(CompressionSettings().stripMetadata)
+        var sound = ConvertSpec(format: .mp3)
+        XCTAssertFalse(sound.removesDetails)
+        sound.stripAudioTags = true
+        XCTAssertTrue(sound.removesDetails)
+    }
+
     func testMuteRemovesAudioStream() throws {
         var spec = ConvertSpec(format: .mkv)
         spec.mute = true

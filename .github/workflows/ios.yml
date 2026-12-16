@@ -78,6 +78,8 @@ jobs:
           done
           HITS=$(strings -a "$APP/Montara" | grep -E -x "mtScreen|mtNoAds|mtFixtures" || true)
           if [ -n "$HITS" ]; then echo "Debug launch arguments found in the Release build:" && echo "$HITS" && exit 1; fi
+          HITS=$(grep -r -a -i -l -E "shrinkly|fluxa|com\.ecomswift\.video(compressor|converter)" "$APP" || true)
+          if [ -n "$HITS" ]; then echo "Another app's name inside the bundle:" && echo "$HITS" && exit 1; fi
           echo "Privacy manifests in the app:"
           find "$APP" -name PrivacyInfo.xcprivacy | while read -r f; do echo "== ${f#$APP/}"; plutil -p "$f"; done
       - name: Compiler errors (if any)

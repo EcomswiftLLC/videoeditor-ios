@@ -1,4 +1,5 @@
 import SwiftUI
+import AVFoundation
 import StoreKit
 import UIKit
 
@@ -104,20 +105,25 @@ struct ConvertProgressView: View {
 
     private var urls: [URL] { queue.doneItems.compactMap { $0.resultURL } }
 
+    /// True when the Photos library can take every finished file. The system is asked, so a video it cannot hold
+    /// (some codecs inside MP4) never gets a button that could only fail.
+    private var canSaveToPhotos: Bool {
+        guard queue.spec.format.savesToPhotos, !urls.isEmpty else { return false }
+        if queue.spec.format == .gif { return true }
+        return urls.allSatisfy { UIVideoAtPathIsCompatibleWithSavedPhotosAlbum($0.path) }
+    }
+
     private var actions: some View {
         VStack(spacing: MT.Space.s) {
-            Button {
-                ToolExport.share(urls: urls) { _ in }
-            } label: {
-                Label(queue.doneItems.count > 1 ? "Share all" : "Share", systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(.mtPrimaryWide)
-            .accessibilityIdentifier("shareAll")
-
-            if queue.spec.format.savesToPhotos {
-                Button { saveToPhotos() } label: { Label("Save to Photos", systemImage: "photo") }
-                    .buttonStyle(.mtSecondaryWide)
-                    .accessibilityIdentifier("savePhotos")
+            if canSaveToPhotos {
+                Button { saveToPhotos() } label: {
+                    Label(urls.count > 1 ? "Save all to Photos" : "Save to Photos", systemImage: "square.and.arrow.down")
+                }
+                .buttonStyle(.mtPrimaryWide)
+                .accessibilityIdentifier("savePhotos")
+                shareButton.buttonStyle(.mtSecondaryWide)
+            } else {
+                shareButton.buttonStyle(.mtPrimaryWide)
             }
 
             Button {
@@ -130,6 +136,15 @@ struct ConvertProgressView: View {
             .buttonStyle(.mtSecondaryWide)
             .accessibilityIdentifier("saveFiles")
         }
+    }
+
+    private var shareButton: some View {
+        Button {
+            ToolExport.share(urls: urls) { _ in }
+        } label: {
+            Label(queue.doneItems.count > 1 ? "Share all" : "Share", systemImage: "square.and.arrow.up")
+        }
+        .accessibilityIdentifier("shareAll")
     }
 
     private func saveToPhotos() {
@@ -179,6 +194,8 @@ private struct ConvertResultCard: View {
     @ObservedObject var item: ConversionItem
     var onPreview: (URL) -> Void
     @EnvironmentObject private var queue: ConversionQueue
+    /// Set once the system says it can play the result.
+    @State private var playable = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: MT.Space.s) {
@@ -196,6 +213,10 @@ private struct ConvertResultCard: View {
         }
         .toolCard(padding: 12)
         .accessibilityElement(children: .contain)
+        .task(id: item.resultURL) {
+            guard let url = item.resultURL else { playable = false; return }
+            playable = (try? await AVURLAsset(url: url).load(.isPlayable)) ?? false
+        }
     }
 
     @ViewBuilder
@@ -242,7 +263,7 @@ private struct ConvertResultCard: View {
         case .failed(let error):
             caption(error.message)
         case .done:
-            if let url = item.resultURL, queue.spec.format.playsInApp {
+            if let url = item.resultURL, queue.spec.format.playsInApp, playable {
                 Button { onPreview(url) } label: { Label("Play", systemImage: "play.circle") }
                     .font(MT.Font.label).foregroundStyle(MT.Palette.iris)
                     .frame(minHeight: 44)

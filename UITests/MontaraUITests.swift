@@ -113,8 +113,8 @@ final class FirstRunUITests: XCTestCase {
 
         app.buttons["Settings"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10), "Settings has no Done button")
-        XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Rate Montara'")).firstMatch.exists,
-                      "Settings has no Rate Montara row")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Rate Montara'")).firstMatch.exists,
+                       "Settings must not link to an App Store page that does not exist yet")
         XCTAssertTrue(app.buttons["settings.reportAd"].exists, "Settings has no Report an ad row")
         app.buttons["Done"].tap()
         XCTAssertTrue(newProject.waitForExistence(timeout: 10))

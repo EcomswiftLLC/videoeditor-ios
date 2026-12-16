@@ -54,10 +54,6 @@ final class ReviewPolicyTests: XCTestCase {
         XCTAssertTrue(tracker.recordSavedExport(version: "1.1.0"))
     }
 
-    func testRateRowOpensTheWriteReviewPage() {
-        XCTAssertEqual(AppInfo.writeReviewURL.absoluteString, "https://apps.apple.com/app/id6840748277?action=write-review")
-    }
-
     func testTheBannerIsTheOnlyAdUnit() {
         XCTAssertNotNil(AdsConfiguration.bannerUnitID)
         let keys = (Bundle.main.infoDictionary ?? [:]).keys.filter { $0.hasSuffix("AdUnitID") }

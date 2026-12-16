@@ -102,7 +102,7 @@ HOME
 New project, Try the sample project, Compress, Convert, project list (long press: Open, Rename, Duplicate, Delete), Settings.
 
 EDITOR TOOLS
-Nothing selected: Media, Split, Audio, Text, Stickers, Overlay, Captions, Canvas, Filters, Reorder. Clip: Split, Speed, Volume, Mute, Extract audio, Reverse, Freeze frame, Crop, Fit/Fill, Adjust, Looks, LUT, Chroma key, Transition, Animation, Reorder, Duplicate, Delete. Overlays add Opacity/blend, Bring forward, Send back. Audio: Split, Volume, Mute, Beats, Duplicate, Delete. Export: resolution, frame rate, codec, Save to Photos, Share.
+Nothing selected: Media, Split, Audio, Text, Stickers, Overlay, Captions, Canvas, Filters, Reorder. Clip: Split, Speed, Volume, Mute, Extract audio, Reverse, Freeze frame, Crop, Fit/Fill, Adjust, Looks, LUT, Chroma key, Transition, Animation, Reorder, Duplicate, Delete. Overlays add Opacity/blend, Bring forward, Send back. Audio: Split, Volume, Mute, Beats, Duplicate, Delete. Export: resolution, frame rate, codec, Save to Photos, Share, Save to Files.
 
 COMPRESS
 Up to 20 videos from Photos, Files or drag and drop. Target size (MB) or quality, 10 destination presets, resolution, frame rate, H.264/HEVC, sound (keep, smaller, mute), remove metadata, trim (one video). Progress with Cancel. Results: before/after compare (drag the divider, scrub the frame, play), Save to Photos, Share, Save to Files. Home of the tool: recent results, space saved, formats guide.
@@ -111,7 +111,7 @@ CONVERT
 Files or Photos, drag and drop, or "Open in Montara" for video and audio files from other apps. Video, audio and animation formats (list in Formats guide), 10 presets, size, quality, codecs, bitrate, sample rate, frame rate, rotate, flip, remove sound, remove metadata, trim (one file), GIF options. Results: play, Share, Save to Photos (video, GIF), Save to Files, Cancel.
 
 SETTINGS
-Privacy, terms, support, Rate Montara, Report an ad, Ad privacy choices (where required), clear temporary files, clear compression history, open-source licenses with full texts.
+Privacy, terms, support, Report an ad, Ad privacy choices (where required), clear temporary files, clear compression history, open-source licenses with full texts.
 
 GESTURES
 Timeline: tap to select, drag to scrub, pinch to zoom, drag clip ends to trim, drag overlays or audio to move, tap between clips for a transition. Preview: tap to play or select; drag, pinch, rotate an overlay. Reorder: drag rows. Compare: drag the divider. Compress and Convert accept drag and drop on iPad.

@@ -60,6 +60,8 @@ To show and measure ads, the Google Mobile Ads SDK in the app may collect and us
 
 Your videos, photos, recordings and captions are never shared with Google or any advertiser. We do not receive the advertising data and we do not combine it with anything we hold. Google's use of the data is described in the Google Privacy Policy (https://policies.google.com/privacy) and on the page "How Google uses information from sites or apps that use our services" (https://policies.google.com/technologies/partner-sites).
 
+Any third party that we share data with, including Google for advertising, must give that data the same or equal protection as this policy describes and as Apple's App Store Review Guidelines require.
+
 Some US state privacy laws treat advertising of this kind as "sharing" or "targeted advertising". Montara does not sell your media. You can limit ad personalisation as described in the next section.
 
 ## 7. Your choices about ads and tracking

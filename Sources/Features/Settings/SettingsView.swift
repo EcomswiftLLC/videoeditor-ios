@@ -50,8 +50,6 @@ struct SettingsView: View {
                         ReportAdButton { MTRow(title: AdReport.title, symbol: "exclamationmark.bubble", external: true) }
                             .buttonStyle(.plain)
                             .hoverEffect(.highlight)
-                        MTHairline()
-                        link("Rate Montara", symbol: "star", url: AppInfo.writeReviewURL)
                     }
 
                     section("About") {
@@ -108,7 +106,7 @@ struct SettingsView: View {
 
     private func link(_ title: String, symbol: String, url: URL) -> some View {
         Link(destination: url) { MTRow(title: title, symbol: symbol, external: true) }
-            .accessibilityHint(Text(url.scheme == "mailto" ? "Opens Mail" : (url.host == "apps.apple.com" ? "Opens the App Store" : "Opens in Safari")))
+            .accessibilityHint(Text(url.scheme == "mailto" ? "Opens Mail" : "Opens in Safari"))
             .hoverEffect(.highlight)
     }
 }

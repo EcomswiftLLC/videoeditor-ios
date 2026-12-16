@@ -62,7 +62,7 @@ enum FFmpegCommandBuilder {
         if spec.trim != nil { args += ["-t", seconds(duration)] }
 
         args += ["-sn", "-dn"]
-        if spec.stripMetadata {
+        if spec.removesDetails {
             args += ["-map_metadata", "-1", "-map_chapters", "-1"]
         } else {
             args += ["-map_metadata", "0"]

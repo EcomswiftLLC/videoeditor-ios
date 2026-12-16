@@ -161,7 +161,7 @@ final class ConvertNativeEngine: ConvertEngine {
         let totalSeconds = max(rangeDuration.seconds, 0.001)
 
         // Metadata (title, date, location) unless the person chose to strip it.
-        if !spec.stripMetadata && wantsVideo {
+        if !spec.removesDetails && (wantsVideo || spec.format == .m4a) {
             let items = ((try? await asset.load(.commonMetadata)) ?? []).filter { $0.identifier != nil && $0.value != nil }
             if !items.isEmpty { writer.metadata = items }
         }

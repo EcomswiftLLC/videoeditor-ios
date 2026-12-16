@@ -36,6 +36,8 @@ struct ConvertStartView: View {
     @State private var photosShown = false
     @State private var photoItems: [PhotosPickerItem] = []
     @State private var dropTargeted = false
+    /// Tile width that follows the text size.
+    @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 150
     @State private var errorMessage: String?
     /// What a "common conversions" tile asked for, applied once files are picked.
     @State private var pendingFormat: OutputFormat?
@@ -120,7 +122,7 @@ struct ConvertStartView: View {
     private var conversions: some View {
         VStack(alignment: .leading, spacing: MT.Space.s) {
             MTSectionTitle(text: "Common conversions")
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: MT.Space.s)], spacing: MT.Space.s) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tileWidth, 320)), spacing: MT.Space.s)], spacing: MT.Space.s) {
                 ForEach(Self.common, id: \.title) { item in
                     ToolTile(title: item.title, detail: item.detail, symbol: item.symbol, selected: false) {
                         pendingFormat = item.to

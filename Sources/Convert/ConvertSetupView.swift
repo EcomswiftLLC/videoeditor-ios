@@ -92,6 +92,8 @@ struct ConvertSetupView: View {
 
     @State private var category: FormatCategory = .video
     @State private var advancedOpen = false
+    /// Tile width that follows the text size.
+    @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 150
     /// True while the progress screen is on top.
     @State private var converting = false
 
@@ -176,7 +178,7 @@ struct ConvertSetupView: View {
                     }
                 }
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: MT.Space.s)], spacing: MT.Space.s) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tileWidth, 320)), spacing: MT.Space.s)], spacing: MT.Space.s) {
                 ForEach(OutputFormat.formats(in: category)) { format in
                     ToolTile(title: format.displayName, detail: format.summary, selected: queue.spec.format == format,
                              identifier: "format-\(format.rawValue)") { select(format) }
@@ -208,7 +210,7 @@ struct ConvertSetupView: View {
                             queue.spec = spec
                             category = spec.format.category
                         }
-                        .frame(width: 168)
+                        .frame(width: min(tileWidth * 1.12, 300))
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -357,7 +359,12 @@ struct ConvertSetupView: View {
                         PanelToggle(title: "Flip horizontally", isOn: $queue.spec.flipHorizontal)
                         PanelToggle(title: "Remove sound", isOn: $queue.spec.mute)
                     }
-                    PanelToggle(title: "Remove location and camera details", isOn: $queue.spec.stripMetadata)
+                    // Only where it changes the file: animated pictures never carry these details.
+                    if queue.spec.format.category == .video {
+                        PanelToggle(title: "Remove location and camera details", isOn: $queue.spec.stripMetadata)
+                    } else if [.m4a, .mp3, .flac, .ogg, .opus].contains(queue.spec.format) {
+                        PanelToggle(title: "Remove tags and location", isOn: $queue.spec.stripAudioTags)
+                    }
                     trim
                 }
                 .toolCard()

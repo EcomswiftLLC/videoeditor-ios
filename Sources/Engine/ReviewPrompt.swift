@@ -86,9 +86,6 @@ final class ReviewPromptTracker {
 
 /// App identity and links.
 enum AppInfo {
-    /// The App Store page, opened at "Write a Review".
-    static let writeReviewURL = URL(string: "https://apps.apple.com/app/id6840748277?action=write-review")!
-
     static let privacyURL = URL(string: "https://ecomswiftllc.github.io/montara/privacy/")!
     static let termsURL = URL(string: "https://ecomswiftllc.github.io/montara/terms/")!
     static let supportURL = URL(string: "https://ecomswiftllc.github.io/montara/support/")!

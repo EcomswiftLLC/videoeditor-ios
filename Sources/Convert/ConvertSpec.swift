@@ -146,7 +146,13 @@ struct ConvertSpec: Equatable {
     var rotation: Rotation = .none
     var flipHorizontal: Bool = false
     var trim: ClosedRange<Double>? = nil
-    var stripMetadata: Bool = false
+    /// "Remove location and camera details" for video and pictures. On by default, as in Compress.
+    var stripMetadata: Bool = true
+    /// "Remove tags and location" for sound files. Off by default so music keeps its title and artist.
+    var stripAudioTags: Bool = false
+
+    /// Whether the output is written without the source's details.
+    var removesDetails: Bool { format.category == .audio ? stripAudioTags : stripMetadata }
     var mute: Bool = false
     var gif: GifOptions = GifOptions()
 

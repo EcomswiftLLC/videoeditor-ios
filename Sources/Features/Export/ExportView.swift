@@ -3,7 +3,7 @@ import StoreKit
 import UIKit
 
 /// Export sheet: resolution, frame rate and codec, then Export video starts at once, progress with Cancel, then Save to
-/// Photos or Share. No watermark.
+/// Photos, Share or Save to Files. No watermark.
 struct ExportView: View {
     let project: Project
     let store: ProjectStore
@@ -14,6 +14,7 @@ struct ExportView: View {
     @Environment(\.requestReview) private var requestReview
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @State private var saveState: SaveState = .idle
+    @State private var savedToFiles = false
     @State private var poster: UIImage?
     @State private var keepingAwake = false
     @State private var previousIdle = false
@@ -297,7 +298,7 @@ struct ExportView: View {
             if saveState == .saving {
                 ProgressView().tint(MT.Palette.onIris)
             } else {
-                Label(saveState == .saved ? "Save again" : "Save to Photos", systemImage: symbolCompat("photo.badge.arrow.down", else: "square.and.arrow.down"))
+                Label(saveState == .saved ? "Save again" : "Save to Photos", systemImage: "square.and.arrow.down")
             }
         }
         .buttonStyle(.mtPrimaryWide)
@@ -306,8 +307,15 @@ struct ExportView: View {
             Label("Share", systemImage: "square.and.arrow.up")
         }
         .buttonStyle(.mtSecondaryWide)
+        Button {
+            ToolExport.saveToFiles(urls: [url]) { saved in savedToFiles = saved }
+        } label: {
+            Label(savedToFiles ? "Saved to Files" : "Save to Files", systemImage: "folder")
+        }
+        .buttonStyle(.mtSecondaryWide)
         Button("Export again with other settings") {
             saveState = .idle
+            savedToFiles = false
             exporter.reset()
         }
         .buttonStyle(.mtQuiet)
@@ -318,6 +326,7 @@ struct ExportView: View {
 
     private func startExport() {
         saveState = .idle
+        savedToFiles = false
         exporter.start(project: project, store: store)
     }
 
