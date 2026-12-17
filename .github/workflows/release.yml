@@ -43,29 +43,66 @@ jobs:
           mkdir -p build
           xcodebuild archive             -project Montara.xcodeproj             -scheme Montara             -configuration Release             -destination "generic/platform=iOS"             -archivePath build/Montara.xcarchive             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             CURRENT_PROJECT_VERSION=${{ github.run_number }}             | tee build/archive.log | tail -n 40
 
-      - name: Validate privacy manifests (ITMS-91064)
+      - name: Validate privacy manifests (ITMS-91064) and the tracking declaration
         run: |
-          # App Store Connect rejects any manifest with NSPrivacyTracking=true and no NSPrivacyTrackingDomains.
-          # This step only reads: it never edits a manifest. A bad manifest fails the build so it is fixed at the source.
-          PB=/usr/libexec/PlistBuddy
+          # Reads only, never edits a manifest; a bad manifest fails the build so it is fixed at the source.
+          # Declaration for this app (docs/store/app-privacy.md): the app's own manifest says NSPrivacyTracking=false with no
+          # tracking domains and no collected data types, because the app's own code collects and tracks nothing, and Apple
+          # says an app manifest need not repeat what its SDKs collect. Google's Mobile Ads SDK ships its own manifest that
+          # marks Device ID as used for tracking and lists no tracking domains (so ads keep loading when the user declines the
+          # ATT prompt). The App Store Connect answer is therefore "tracking: Yes", and the app must show ATT before the SDK starts.
           LMP=build/Montara.xcarchive/Products/Applications/Montara.app
           test -f "$LMP/Info.plist" || { echo "No app at $LMP"; exit 1; }
-          COUNT=0
-          BAD=0
-          while IFS= read -r f; do
-            COUNT=$((COUNT + 1))
-            tracking=$($PB -c "Print :NSPrivacyTracking" "$f" 2>/dev/null || echo missing)
-            # PlistBuddy prints an array as "Array {", one line per entry, "}": two lines means it is empty.
-            domains=$($PB -c "Print :NSPrivacyTrackingDomains" "$f" 2>/dev/null | grep -c . || true)
-            echo "$f: NSPrivacyTracking=$tracking domains-lines=$domains"
-            if [ "$tracking" = "true" ] && [ "$domains" -le 2 ]; then
-              echo "::error::$f declares NSPrivacyTracking=true with no NSPrivacyTrackingDomains"
-              BAD=1
-            fi
-          done < <(find "$LMP" -name PrivacyInfo.xcprivacy)
-          echo "Manifests checked: $COUNT"
-          if [ "$COUNT" -eq 0 ]; then echo "No privacy manifest found in $LMP" && exit 1; fi
-          exit $BAD
+          python3 - "$LMP" <<'PY'
+          import pathlib, plistlib, sys
+          app = pathlib.Path(sys.argv[1])
+          manifests = sorted(app.rglob("PrivacyInfo.xcprivacy"))
+          bad = 0
+          tracking_types = []
+          print("Manifests checked:", len(manifests))
+          if not manifests:
+              print("::error::No privacy manifest found in", app); sys.exit(1)
+          for f in manifests:
+              rel = f.relative_to(app)
+              try:
+                  d = plistlib.loads(f.read_bytes())
+              except Exception as e:
+                  print(f"::error::{rel} is not a valid property list: {e}"); bad = 1; continue
+              tracking = d.get("NSPrivacyTracking")
+              domains = d.get("NSPrivacyTrackingDomains", [])
+              print(f"{rel}: NSPrivacyTracking={tracking} domains={len(domains)}")
+              if tracking is not None and not isinstance(tracking, bool):
+                  print(f"::error::{rel}: NSPrivacyTracking is not a Boolean"); bad = 1
+              if tracking is True and not domains:
+                  print(f"::error::{rel} declares NSPrivacyTracking=true with no NSPrivacyTrackingDomains"); bad = 1
+              if tracking is not True and domains:
+                  print(f"::error::{rel} lists NSPrivacyTrackingDomains but NSPrivacyTracking is not true"); bad = 1
+              for dom in domains:
+                  if "/" in dom or "?" in dom or "://" in dom:
+                      print(f"::error::{rel}: tracking domain {dom!r} must be a bare host name"); bad = 1
+              for t in d.get("NSPrivacyCollectedDataTypes", []):
+                  if t.get("NSPrivacyCollectedDataTypeTracking"):
+                      tracking_types.append((str(rel), t.get("NSPrivacyCollectedDataType")))
+          own = app / "PrivacyInfo.xcprivacy"
+          if not own.is_file():
+              print("::error::The app has no PrivacyInfo.xcprivacy of its own"); bad = 1
+          else:
+              o = plistlib.loads(own.read_bytes())
+              if o.get("NSPrivacyTracking") is not False or o.get("NSPrivacyTrackingDomains") or o.get("NSPrivacyCollectedDataTypes"):
+                  print("::error::The app's own manifest must say NSPrivacyTracking=false with no domains and no collected data types"); bad = 1
+          info = plistlib.loads((app / "Info.plist").read_bytes())
+          att = str(info.get("NSUserTrackingUsageDescription", "")).strip()
+          print("Data types marked as used for tracking by bundled SDK manifests:", tracking_types or "none")
+          if tracking_types:
+              print("App Store Connect: answer Yes to tracking (see docs/store/app-privacy.md).")
+              if not att:
+                  print("::error::An SDK manifest marks data as used for tracking but Info.plist has no NSUserTrackingUsageDescription"); bad = 1
+          sys.exit(bad)
+          PY
+          # The ATT prompt must be in the binary whenever the tracking usage string is.
+          if /usr/libexec/PlistBuddy -c "Print :NSUserTrackingUsageDescription" "$LMP/Info.plist" >/dev/null 2>&1; then
+            strings -a "$LMP/Montara" | grep -q "requestTrackingAuthorization" || { echo "::error::NSUserTrackingUsageDescription is set but the binary never requests tracking authorization"; exit 1; }
+          fi
 
       - name: Check production ad ids in the archive
         run: |

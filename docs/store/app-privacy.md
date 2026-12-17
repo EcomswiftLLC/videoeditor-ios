@@ -1,31 +1,51 @@
-# Montara: App Privacy answers (App Store Connect, "App Privacy")
+# Montara: privacy declarations
 
-These answers describe the shipped build: no analytics of our own, no account, videos, photos and audio edited, compressed and converted on the device and never uploaded, voiceover recorded into the project on the device, Auto captions made with on-device speech recognition only, ads from Google AdMob (Google Mobile Ads SDK + UMP) with the App Tracking Transparency prompt. They must match the privacy policy at https://ecomswiftllc.github.io/montara/privacy/.
+This file says what the app does with data and how the privacy manifest, the App Tracking Transparency (ATT) prompt, the privacy policy and the App Store Connect "App Privacy" answers fit together. They must all say the same thing. The policy is at https://ecomswiftllc.github.io/montara/privacy/ (source: `website/legal/privacy-policy.md`).
 
-`Sources/Resources/PrivacyInfo.xcprivacy` covers only the app's own code, which collects nothing and tracks nobody: `NSPrivacyTracking` is false, there are no tracking domains and no collected data types, only the required-reason APIs. Apple's documentation says an app's manifest need not cover data collected by linked third-party SDKs (https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests); the Google Mobile Ads SDK ships its own manifest (https://developers.google.com/admob/ios/privacy/data-disclosure). The App Store Connect answers below cover the whole app, including the SDKs.
+What the app does: no analytics of our own, no account, videos, photos and audio are edited, compressed and converted on the device and never uploaded, voiceover is recorded into the project on the device, Auto captions use on-device speech recognition only, and one banner ad per Home screen comes from Google AdMob (Google Mobile Ads SDK and User Messaging Platform, UMP). Start order: UMP consent form (where required), then the ATT prompt (only if consent allows ads), then the SDK starts. See `Sources/Ads/AdsManager.swift`.
 
-## Data collection
+## The declaration, in one place
 
-"Do you or your third-party partners collect data from this app?" Yes.
+| Where | Declaration |
+|---|---|
+| App manifest `Sources/Resources/PrivacyInfo.xcprivacy` | `NSPrivacyTracking` = false, no `NSPrivacyTrackingDomains`, no collected data types. Only the required-reason APIs the app's own code uses. |
+| Google Mobile Ads SDK manifest (inside the built app, `Frameworks/GoogleMobileAds.framework/PrivacyInfo.xcprivacy`) | Declares its collected data types. Device ID is marked "used for tracking". It sets no `NSPrivacyTracking` key and lists no tracking domains. |
+| UMP SDK manifest (`Frameworks/UserMessagingPlatform.framework`) | App functionality data only, no tracking. |
+| Info.plist | `NSUserTrackingUsageDescription` is set. |
+| Code | ATT is requested after the consent step and before `MobileAds.start`. |
+| App Store Connect "App Privacy" | "Do you or your third-party partners use data for tracking?" **Yes**, Device ID only, plus the data types below. |
 
-| Data type | Collected | Linked to the user | Used to track | Purposes |
-|---|---|---|---|---|
-| Identifiers: Device ID | Yes | Yes | **Yes** | Third-Party Advertising (and Analytics, as Google reports it) |
-| Usage Data: Advertising Data | Yes | Yes | **Yes** | Third-Party Advertising |
-| Usage Data: Product Interaction | Yes | Yes | No | Third-Party Advertising, Analytics |
-| Diagnostics: Performance Data | Yes | Yes | No | Third-Party Advertising, Analytics (ad SDK diagnostics) |
-| Location: Coarse Location | Yes | **No** | No | Third-Party Advertising |
-| Diagnostics: Crash Data | Yes | **No** | No | Analytics |
+### Why the app manifest says `NSPrivacyTracking` = false while App Store Connect says tracking = Yes
+
+- Apple: an app's privacy manifest "doesn't need to cover data collected by third-party SDKs that your app links to"; each SDK ships its own manifest and Xcode merges them into one privacy report that is the basis of the App Store Connect answers (https://developer.apple.com/documentation/bundleresources/describing-data-use-in-privacy-manifests).
+- Apple defines `NSPrivacyTracking` through tracking domains: set it to true when the app or SDK connects to domains that engage in tracking, and then list them (TN3182, https://developer.apple.com/documentation/technotes/tn3182-adding-privacy-tracking-keys-to-your-privacy-manifest). With true and no domains, or false and some domains, the manifest is invalid (TN3181, ITMS-91064, https://developer.apple.com/documentation/technotes/tn3181-debugging-invalid-privacy-manifest). Montara's own code connects to no tracking domain.
+- Apple blocks every listed tracking domain until the user allows tracking (https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacytrackingdomains). Google's SDK manifest lists no tracking domains, and Google's Mobile Ads team only restates Apple's rule for developers (https://groups.google.com/g/google-admob-ads-sdk/c/bXq0Ex-o06w). Listing Google's ad hosts in the app manifest would therefore make ad requests to those hosts fail for everyone who declines the prompt, and Montara's ads must keep loading for them (non-personalized).
+- The tracking happens through the SDK, so it is declared the way Apple describes it: Google's manifest marks Device ID as used for tracking, the ATT prompt asks permission for it (Apple's rule that tracking or reading the advertising identifier needs ATT consent, https://developer.apple.com/app-store/user-privacy-and-data-use/), and the App Store Connect label says tracking: Yes.
+- If the Xcode privacy report of a future archive differs (for example a newer Google SDK adds `NSPrivacyTracking` or domains), the report wins: change the App Store Connect answers to match it and revisit this file. `release.yml` prints every bundled manifest and fails if a manifest is internally inconsistent or if Info.plist lacks the ATT purpose string while an SDK declares tracking.
+
+## App Store Connect answers
+
+"Do you or your third-party partners collect data from this app?" **Yes.**
+
+Taken from the manifest Google's SDK ships (checked in the CI build of this repo) and Google's data disclosure page (https://developers.google.com/admob/ios/privacy/data-disclosure). Where Google's page and its manifest differ on "linked", the stricter answer (linked) is used.
+
+| Data type | Linked to the user | Used to track | Purposes |
+|---|---|---|---|
+| Identifiers: Device ID | Yes | **Yes** | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Usage Data: Advertising Data | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Usage Data: Product Interaction | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Diagnostics: Performance Data | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Diagnostics: Other Diagnostic Data | No | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Diagnostics: Crash Data | No | No | Analytics |
+| Location: Coarse Location | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+
+"Developer's Advertising or Marketing" is ticked because Google's own manifest declares it for the SDK; leaving it out would make the label narrower than the SDK's declaration.
 
 Everything else: **No**. In particular:
 - **Photos or Videos: No.** Media is picked with the system photo picker or Files, copied into the project folder or a temporary folder on the device, and saved to Photos only when the user asks. Nothing is uploaded.
-- **Audio Data: No.** Voiceover recordings are written into the project folder on the device and never leave it unless the user exports or shares a video.
-- **User Content / speech: No.** Auto captions use Apple's Speech framework with on-device recognition required; the audio and the recognised text stay on the device. If on-device recognition is not available for the language, the feature is not offered (there is no server fallback).
+- **Audio Data: No.** Voiceover recordings are written into the project folder and never leave the device unless the user exports or shares a video.
+- **User Content and speech: No.** Auto captions use Apple's Speech framework with on-device recognition required; the audio and the recognized text stay on the device. If on-device recognition is not available for a language, the feature is not offered (no server fallback).
 - Contacts, Name, Email, Purchases, Search History, Browsing History, Precise Location, Health and Fitness, Financial Info, Sensitive Info: No.
-
-## Tracking
-
-"Does this app use data for tracking?" **Yes**: Device ID and Advertising Data (the IDFA, only if the user allows tracking in the ATT prompt) are used by Google's advertising SDK for third-party advertising. The app shows the ATT prompt after the UMP consent step. `NSUserTrackingUsageDescription` is in Info.plist.
 
 ## Permissions shown to the user (Info.plist)
 
@@ -34,8 +54,8 @@ Everything else: **No**. In particular:
 - Photo library add-only (`NSPhotoLibraryAddUsageDescription`): only when saving an export, a compressed video or a converted file.
 - Tracking (`NSUserTrackingUsageDescription`): after the consent form on first launch.
 
-## Notes for the person filling the form
+The Settings row that reopens Google's consent choices is called **Ad privacy choices**. It appears only where Google says it is required. The website, the policy and the store text use the same name.
 
-- Answer per Apple's definitions: data a third-party SDK (Google Mobile Ads) collects counts as collected by the app.
-- Privacy Policy URL: https://ecomswiftllc.github.io/montara/privacy/
-- If analytics, a crash reporter, sign-in, cloud processing, server captions or any upload is ever added, update this file, `PrivacyInfo.xcprivacy`, the policy page and the ASC answers together before submitting.
+## Keep in step
+
+If analytics, a crash reporter, sign-in, cloud processing, server captions or any upload is ever added, or the Google SDKs are updated, update this file, `PrivacyInfo.xcprivacy`, the policy page and the App Store Connect answers together before submitting.
