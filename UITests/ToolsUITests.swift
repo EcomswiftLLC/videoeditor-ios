@@ -36,7 +36,12 @@ final class ToolsUITests: XCTestCase {
             let a = element.frame, b = bar.frame
             return a.minX < b.maxX && b.minX < a.maxX && a.maxY > b.minY
         }
-        for _ in 0..<8 where !(element.exists && element.isHittable) || covered() { app.swipeUp(velocity: .slow) }
+        // A row right at the bottom edge is hittable but sits in the home indicator zone, where a tap can be swallowed.
+        func lowest() -> Bool {
+            let window = app.windows.element(boundBy: 0).frame
+            return element.exists && element.frame.maxY > window.maxY - 60
+        }
+        for _ in 0..<8 where !(element.exists && element.isHittable) || covered() || lowest() { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(element.exists && element.isHittable && !covered(), "cannot reach \(element)", file: file, line: line)
     }
 
