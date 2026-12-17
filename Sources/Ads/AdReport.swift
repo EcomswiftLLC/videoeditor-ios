@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Settings, Report an ad (App Review Guideline 2.5.18): anyone can report an ad that is inappropriate or not right
+/// Settings, Report an ad: anyone can report an ad that is inappropriate or not right
 /// for their age. The row opens an email to support. When this device cannot open an email, an alert shows the
 /// address with a Copy address button, so tapping the row always does something.
 enum AdReport {

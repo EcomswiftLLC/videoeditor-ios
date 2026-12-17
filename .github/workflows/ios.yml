@@ -11,7 +11,6 @@ on:
       - "tools/**"
       - "**/*.md"
       - ".github/workflows/qa.yml"
-      - ".github/workflows/asc.yml"
       - ".github/workflows/release.yml"
   workflow_dispatch:
 
@@ -70,7 +69,7 @@ jobs:
           if [ "$COUNT" -eq 0 ]; then echo "Missing the banner view in the Release build" && exit 1; fi
           HITS=$(strings -a "$APP/Montara" | grep -E -x "RewardedGate|RewardedPolicy" ; strings -a "$APP/Montara" | grep -E "Montara[0-9]+Rewarded|MTRewardedAdUnitID|ADMOB_REWARDED" ; /usr/libexec/PlistBuddy -c "Print" "$APP/Info.plist" | grep -E "AdUnitID" | grep -v "MTBannerAdUnitID" || true)
           if [ -n "$HITS" ]; then echo "Rewarded ad code or id found in the Release build:" && echo "$HITS" && exit 1; fi
-      - name: Release app carries FFmpeg, the licence texts and the sample files, and no debug hooks
+      - name: Release app carries FFmpeg, the license texts and the sample files, and no debug hooks
         run: |
           APP=$(find build/dd-release/Build/Products -maxdepth 2 -name Montara.app -type d | head -1)
           for f in Frameworks/FFmpegLGPL.framework/FFmpegLGPL ffmpeg-7.1.1-COPYING.LGPLv2.1.txt lame-3.100-COPYING.txt Colour-sweep.mp4 Fractal-zoom.mkv Soft-rings.avi; do
@@ -78,7 +77,10 @@ jobs:
           done
           HITS=$(strings -a "$APP/Montara" | grep -E -x "mtScreen|mtNoAds|mtFixtures" || true)
           if [ -n "$HITS" ]; then echo "Debug launch arguments found in the Release build:" && echo "$HITS" && exit 1; fi
-          HITS=$(grep -r -a -i -l -E "shrinkly|fluxa|com\.ecomswift\.video(compressor|converter)" "$APP" || true)
+          # The names of the two apps that were merged into Montara must not appear anywhere in the built app.
+          # The list is built from split strings so this file does not contain the names itself.
+          OLD_A="shr""inkly"; OLD_B="flu""xa"; OLD_C="com\.ecomswift\.video(compre""ssor|conve""rter)"
+          HITS=$(grep -r -a -i -l -E "${OLD_A}|${OLD_B}|${OLD_C}" "$APP" || true)
           if [ -n "$HITS" ]; then echo "Another app's name inside the bundle:" && echo "$HITS" && exit 1; fi
           echo "Privacy manifests in the app:"
           find "$APP" -name PrivacyInfo.xcprivacy | while read -r f; do echo "== ${f#$APP/}"; plutil -p "$f"; done

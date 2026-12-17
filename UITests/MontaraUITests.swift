@@ -62,7 +62,7 @@ final class LandscapeUITests: XCTestCase {
     func testEditorTransitions() { check("editor-transitions", settle: 14) }
     func testExport() { check("export", settle: 14) }
     func testSettings() { check("settings") }
-    func testLicences() { check("licenses") }
+    func testLicenses() { check("licenses") }
     func testCompress() { check("compress") }
     func testCompressSettings() { check("compress-setup", settle: 14) }
     func testCompressResults() { check("compress-results", settle: 60) }
@@ -70,7 +70,7 @@ final class LandscapeUITests: XCTestCase {
     func testConvertSettings() { check("convert-setup", settle: 14) }
     func testConvertResults() { check("convert-results", settle: 30) }
     func testFormatsGuide() { check("formats") }
-    func testLicenceTexts() { check("license-texts") }
+    func testLicenseTexts() { check("license-texts") }
 }
 
 /// Walks the real first-run path in portrait: welcome, Get started, Home, Settings and back, then the sample project
@@ -218,7 +218,7 @@ final class FirstRunUITests: XCTestCase {
         XCTAssertFalse(app.descendants(matching: .any)["Advertisement"].exists, "an ad element is inside the editor")
     }
 
-    /// Settings has a Report an ad row (Guideline 2.5.18), and tapping it does something: Mail opens, or the app shows
+    /// Settings has a Report an ad row, and tapping it does something: Mail opens, or the app shows
     /// the support address with a Copy address button (a simulator has no Mail app).
     func testSettingsHasReportAnAdRow() {
         XCUIDevice.shared.orientation = .portrait

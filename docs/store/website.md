@@ -1,10 +1,10 @@
 # Montara website
 
-Live at https://ecomswiftllc.github.io/montara/ (home, support/, privacy/, terms/, sitemap.xml, robots.txt).
+Published at https://ecomswiftllc.github.io/montara/ (home, support/, privacy/, terms/, licenses/, sitemap.xml, robots.txt). `website/montara/` is the built copy of the current sources; the published copy is replaced only by an explicit publish step (below).
 
 - Sources: `website/build_site.py` (pages), `website/make_site_assets.py` (icons, favicon, og image, the sample reel,
-  filmstrips and `timeline.json` from the bundled samples), `website/site.css`, `website/legal/*.md` (privacy policy and
-  terms; DRAFT notice stripped on build; lawyer review open, not legal advice).
+  filmstrips and `timeline.json` from the bundled samples), `website/site.css`, `website/legal/*.md` (privacy policy,
+  terms and open-source licenses; DRAFT notice stripped on build; lawyer review open, not legal advice).
 - Build: `python tools/make_icon.py && python website/make_site_assets.py && python website/build_site.py` -> `website/montara/`.
 - Publish: clone `EcomswiftLLC/ecomswiftllc.github.io` to a temp folder OUTSIDE this repo, replace its `/montara/`
   folder with `website/montara/`, commit, push. GitHub Pages serves it within a minute or two. Touch nothing else there

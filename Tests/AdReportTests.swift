@@ -1,7 +1,7 @@
 import XCTest
 @testable import Montara
 
-/// Settings, Report an ad (Guideline 2.5.18) writes an email to support with the subject and a prompt filled in.
+/// Settings, Report an ad writes an email to support with the subject and a prompt filled in.
 final class AdReportTests: XCTestCase {
     func testReportAnAdEmailsSupport() throws {
         XCTAssertEqual(AdReport.title, "Report an ad")
