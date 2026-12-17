@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Open-source licences | Montara: Video Editor &amp; Tools</title>
-<meta name="description" content="FFmpeg and the other open-source software in Montara, how to get the source code, and the licence texts.">
+<title>Open-source licenses | Montara: Video Editor &amp; Tools</title>
+<meta name="description" content="FFmpeg and the other open-source software in Montara, how to get the source code, and the license texts.">
 <link rel="canonical" href="https://ecomswiftllc.github.io/montara/licenses/">
 <meta name="theme-color" content="#0E0F1C">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Montara: Video Editor &amp; Tools">
-<meta property="og:title" content="Open-source licences | Montara: Video Editor &amp; Tools">
-<meta property="og:description" content="FFmpeg and the other open-source software in Montara, how to get the source code, and the licence texts.">
+<meta property="og:title" content="Open-source licenses | Montara: Video Editor &amp; Tools">
+<meta property="og:description" content="FFmpeg and the other open-source software in Montara, how to get the source code, and the license texts.">
 <meta property="og:url" content="https://ecomswiftllc.github.io/montara/licenses/">
 <meta property="og:image" content="https://ecomswiftllc.github.io/montara/assets/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -42,16 +42,16 @@
   <div class="page">
     <div class="wrap">
       <article class="doc">
-<h1>Open-source licences</h1>
+<h1>Open-source licenses</h1>
 <div class="meta">
 <p><strong>App:</strong> Montara: Video Editor &amp; Tools ("Montara")</p>
 <p><strong>Company:</strong> Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States</p>
 <p><strong>Contact:</strong> <span class="email">support@ecomswiftllc.com</span></p>
 <p><strong>Last updated:</strong> December 15, 2026</p>
 </div>
-<p>Montara is built with open-source software. This page lists it, explains how to get the source code, and reproduces the licence texts of every library in the app's FFmpeg framework at the end. The same texts are in the app under Settings, Open-source and font licenses.</p>
+<p>Montara is built with open-source software. This page lists it, explains how to get the source code, and reproduces the license texts of every library in the app's FFmpeg framework at the end. The same texts are in the app under Settings, Open-source and font licenses.</p>
 <h2>FFmpeg (GNU Lesser General Public License, version 2.1 or later)</h2>
-<p>Montara uses FFmpeg libraries (libavformat, libavcodec, libavfilter, libswscale, libswresample and libavutil), version 7.1.1, in its Compress and Convert tools, to read and write formats that iOS cannot handle by itself. FFmpeg is configured without --enable-gpl, --enable-version3 and --enable-nonfree, so it is licensed under the GNU Lesser General Public License (LGPL), version 2.1 or later. The full licence text is reproduced below, and the FFmpeg project is at <a href="https://ffmpeg.org/" rel="noopener">https://ffmpeg.org/</a>. FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project. Montara is not affiliated with or endorsed by the FFmpeg project.</p>
+<p>Montara uses FFmpeg libraries (libavformat, libavcodec, libavfilter, libswscale, libswresample and libavutil), version 7.1.1, in its Compress and Convert tools, to read and write formats that iOS cannot handle by itself. FFmpeg is configured without --enable-gpl, --enable-version3 and --enable-nonfree, so it is licensed under the GNU Lesser General Public License (LGPL), version 2.1 or later. The full license text is reproduced below, and the FFmpeg project is at <a href="https://ffmpeg.org/" rel="noopener">https://ffmpeg.org/</a>. FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project. Montara is not affiliated with or endorsed by the FFmpeg project.</p>
 <p>FFmpeg is included as a dynamic framework (FFmpegLGPL.xcframework, release v7.1.1-3), not compiled into the app's own code. It is built, unmodified, by the open scripts at <a href="https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl" rel="noopener">https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl</a> (build script scripts/build.sh and exact versions in scripts/versions.env). No upstream source is modified. Its configure options are: --disable-gpl --disable-nonfree --disable-version3 --enable-zlib --enable-videotoolbox --enable-audiotoolbox --enable-libvpx --enable-libopus --enable-libvorbis --enable-libtheora --enable-libmp3lame --enable-libwebp --enable-libdav1d (zlib is the copy that is part of iOS, not a bundled one).</p>
 <h2>Other libraries in the same framework</h2>
 <ul><li>libvpx (VP8 and VP9), version 1.14.1, BSD 3-Clause, with Google's additional patent grant</li><li>libopus, version 1.5.2, BSD 3-Clause</li><li>libvorbis, version 1.3.7, BSD 3-Clause</li><li>libtheora (Theora video), version 1.1.1, BSD 3-Clause</li><li>libogg, version 1.3.5, BSD 3-Clause</li><li>LAME (libmp3lame, encoder only), version 3.100, GNU Library General Public License, version 2 or later</li><li>libwebp (with libsharpyuv and libwebpmux), version 1.4.0, BSD 3-Clause, with Google's additional patent grant</li><li>dav1d (AV1 decoder), version 1.5.0, BSD 2-Clause</li></ul>
@@ -61,11 +61,11 @@
 <ul><li>Source and build: the exact upstream versions are listed above and in scripts/versions.env, and the download addresses and build steps are in scripts/build.sh, at <a href="https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl" rel="noopener">https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl</a>. FFmpeg source is also at <a href="https://ffmpeg.org/releases/" rel="noopener">https://ffmpeg.org/releases/</a>.</li><li>Written offer: for three years after you received a copy of Montara, write to <span class="email">support@ecomswiftllc.com</span> and we will send you the complete corresponding source code of these libraries on request, at no more than the cost of providing it.</li><li>Replacing the library: the libraries are in a dynamic framework. Build your own version with the scripts above. If you want to use a modified version with the app, write to us and we will tell you how to relink or re-sign it, as the LGPL requires.</li></ul>
 <p>Some video and audio formats (such as H.264, HEVC, AAC and MP3) may be covered by patents in some countries. You are responsible for your use of them.</p>
 <h2>Fonts</h2>
-<p>The text styles in the app include fonts licensed under the SIL Open Font License, version 1.1. Each font's licence is in the app under Settings, Open-source and font licenses.</p>
+<p>The text styles in the app include fonts licensed under the SIL Open Font License, version 1.1. Each font's license is in the app under Settings, Open-source and font licenses.</p>
 <h2>Google Mobile Ads SDK and User Messaging Platform</h2>
 <p>The app uses the Google Mobile Ads SDK and Google's User Messaging Platform SDK to show ads and to ask for consent. They are provided by Google LLC under Google's own terms (<a href="https://developers.google.com/admob/terms" rel="noopener">https://developers.google.com/admob/terms</a>) and are not open source. What they collect is described in the Privacy Policy.</p>
-<h2>Licence texts</h2>
-<p>Below, unchanged, are the licence files of each library, copied from the upstream source release that the framework is built from.</p>
+<h2>License texts</h2>
+<p>Below, unchanged, are the license files of each library, copied from the upstream source release that the framework is built from.</p>
 <h3>dav1d-1.5.0-COPYING</h3><pre>Copyright © 2018-2019, VideoLAN and dav1d authors
 All rights reserved.
 
@@ -1523,7 +1523,7 @@ https://datatracker.ietf.org/ipr/1526/
         <li><a href="../support/">Support</a></li>
         <li><a href="../privacy/">Privacy policy</a></li>
         <li><a href="../terms/">Terms of use</a></li>
-        <li><a href="../licenses/">Open-source licences</a></li>
+        <li><a href="../licenses/">Open-source licenses</a></li>
       </ul>
     </nav>
     <div>

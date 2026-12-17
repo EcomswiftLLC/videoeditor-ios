@@ -656,9 +656,9 @@ final class FeatureUITests: QAUITestCase {
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 10))
         shot("settings")
         audit("settings")
-        let licences = element("Licen", prefix: true)
-        if licences.exists {
-            licences.tap()
+        let licenses = element("Licen", prefix: true)
+        if licenses.exists {
+            licenses.tap()
             pause(1)
             shot("licenses")
             let back = app.navigationBars.buttons.firstMatch

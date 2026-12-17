@@ -7,7 +7,7 @@
 **App:** Montara: Video Editor & Tools ("Montara")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Last updated:** December 15, 2026
+**Last updated:** December 17, 2026
 
 This policy explains what Montara does with information. The short version: your videos, photos, audio, recordings and captions are edited, compressed and converted on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
 
@@ -15,9 +15,9 @@ This policy explains what Montara does with information. The short version: your
 
 - Montara has no account and no sign-in.
 - Your projects, videos, photos, music, voiceovers and captions stay on your device. We do not upload them and we cannot see them.
-- Auto captions use Apple's speech recognition on your device only. If your device cannot recognise your language on the device, the feature is not offered; there is no server fallback.
+- Auto captions use Apple's speech recognition on your device only. If your device cannot recognize your language on the device, the feature is not offered; there is no server fallback.
 - The microphone is used only while you record a voiceover.
-- Compress and Convert work on your device too. Montara does not upload the files you give them.
+- Compress and Convert work on your device too. Montara does not upload the files you give them, and the open-source FFmpeg library that handles extra formats runs inside the app and sends nothing anywhere.
 - Montara shows ads from Google AdMob. AdMob collects some device and ad data to show and measure ads. You are asked for your consent where the law requires it.
 - We do not run our own analytics.
 
@@ -25,7 +25,7 @@ This policy explains what Montara does with information. The short version: your
 
 You choose which videos and photos to use. Montara reads them through the iOS photo picker or the Files app, so it does not need access to your photo library. When you add media to a project, Montara copies it into the project folder in the app's storage on your device, so the project keeps working if the original changes. You can also open the sample project, which uses clips and photos built into the app.
 
-All editing happens on your device: cutting, trimming, speed changes, reversing, picture in picture, keyframes, text, stickers, colour, looks, imported LUT files, green screen, transitions, audio mixing, beat detection, captions and export. Projects are saved automatically in the app's storage on your device. Your media is not sent to Ecom Swift LLC, to Google, or to any server or AI service, and it is not used to train any model.
+All editing happens on your device: cutting, trimming, speed changes, reversing, picture in picture, keyframes, text, stickers, color, looks, imported LUT files, green screen, transitions, audio mixing, beat detection, captions and export. Projects are saved automatically in the app's storage on your device. Your media is not sent to Ecom Swift LLC, to Google, or to any server or AI service, and it is not used to train any model.
 
 When you export, Montara writes the video file on your device. To save it to your photo library, Montara asks for add-only permission, which lets it add new videos and does not let it read the rest of your library. You can also share the file with the iOS share sheet; what happens next is up to the app or person you share it with.
 
@@ -37,7 +37,7 @@ Montara asks for microphone access the first time you tap Record to add a voiceo
 
 ## 4. Speech recognition and captions
 
-Montara asks for speech recognition access the first time you start Auto captions. It then uses Apple's Speech framework with on-device recognition required, so the audio of your project and the recognised text stay on your device. Captions are saved as text items in your project, where you can edit or delete them. If on-device recognition is not available for your language on your device, Montara tells you and does not offer the feature. You can deny or withdraw access in Settings > Privacy & Security > Speech Recognition.
+Montara asks for speech recognition access the first time you start Auto captions. It then uses Apple's Speech framework with on-device recognition required, so the audio of your project and the recognized text stay on your device. Captions are saved as text items in your project, where you can edit or delete them. If on-device recognition is not available for your language on your device, Montara tells you and does not offer the feature. You can deny or withdraw access in Settings > Privacy & Security > Speech Recognition.
 
 ## 5. Information we receive
 
@@ -62,12 +62,14 @@ Your videos, photos, recordings and captions are never shared with Google or any
 
 Any third party that we share data with, including Google for advertising, must give that data the same or equal protection as this policy describes and as Apple's App Store Review Guidelines require.
 
-Some US state privacy laws treat advertising of this kind as "sharing" or "targeted advertising". Montara does not sell your media. You can limit ad personalisation as described in the next section.
+Under Apple's definition, showing personalized ads with the advertising identifier is tracking, so Montara asks for your permission first and uses the identifier only if you allow it. The data types Google lists for its SDK are the ones above: identifiers, advertising data, product interaction, coarse location, performance data and diagnostics.
+
+Some US state privacy laws treat advertising of this kind as "sharing" or "targeted advertising". Montara does not sell your media. You can limit ad personalization as described in the next section.
 
 ## 7. Your choices about ads and tracking
 
-- **Consent form (EEA, UK and other regions where required).** On first launch a consent form from Google's User Messaging Platform may appear. You can accept, decline or manage your choices, and reopen it later in the app's settings, in the Privacy choices row.
-- **Tracking prompt.** After the consent step, iOS may ask whether Montara may track you across apps and websites owned by other companies (App Tracking Transparency). If you tap "Ask App Not to Track", the advertising identifier is not shared and ads will be less personalised. The app works the same either way.
+- **Consent form (EEA, UK and other regions where required).** On first launch a consent form from Google's User Messaging Platform may appear. You can accept, decline or manage your choices, and reopen it later in the app's settings, in the Ad privacy choices row.
+- **Tracking prompt.** After the consent step, iOS may ask whether Montara may track you across apps and websites owned by other companies (App Tracking Transparency). If you tap "Ask App Not to Track", the advertising identifier is not shared and ads will be less personalized. The app works the same either way.
 - **iOS settings.** You can change the tracking choice at any time in Settings > Privacy & Security > Tracking.
 - **Ads cannot be switched off inside the app**, because ads are how Montara is paid for. If ads cannot load for you (for example offline, or because of your consent choice), no banner appears. Everything else works the same.
 - **Report an ad.** If you see an ad that is offensive or misleading, write to support@ecomswiftllc.com with roughly when you saw it and what it showed. We block ad categories and advertisers through Google AdMob where we can.

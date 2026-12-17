@@ -20,7 +20,7 @@ edit suite" and keeps the time-related UI instantly recognisable.
 - UI: SF Pro (system) with Dynamic Type, sentence case everywhere, no all-caps labels.
 - Display (Home title, onboarding, store slides): **Bricolage Grotesque** (SIL OFL), semibold, tight tracking.
 - Timecodes: SF Mono digits (`MT.Font.readout`).
-- Text tool fonts: bundled OFL families (see FontCatalog and the licences screen).
+- Text tool fonts: bundled OFL families (see FontCatalog and the licenses screen).
 
 ## Layout
 - iPhone portrait: preview (top, ~45 %) → transport row (timecode, play, undo/redo, keyframe) → timeline (filmstrips,

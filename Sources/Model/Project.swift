@@ -552,7 +552,7 @@ struct TextContent: Codable, Equatable {
 }
 
 struct TextStyle: Codable, Equatable {
-    /// Id from `FontCatalog` (bundled fonts under open licences, or the system font).
+    /// Id from `FontCatalog` (bundled fonts under open licenses, or the system font).
     var fontID: String = "system-bold"
     /// Text height relative to the canvas height (0.06 = 6 % of the canvas).
     var size: Double = 0.06

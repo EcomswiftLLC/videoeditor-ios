@@ -2,8 +2,8 @@
 
 Run: python tools/fetch_fonts.py
 Writes Sources/Resources/Fonts/*.ttf, Sources/Resources/Fonts/fonts.json (the FontCatalog manifest),
-Sources/Resources/Fonts/licences/<Family>-OFL.txt, Sources/Resources/Fonts/OFL.txt (all
-copyright notices + the licence once, shown by the licences screen), and the UIAppFonts array of Sources/Resources/Info.plist.
+Sources/Resources/Fonts/licenses/<Family>-OFL.txt, Sources/Resources/Fonts/OFL.txt (all
+copyright notices + the license once, shown by the licenses screen), and the UIAppFonts array of Sources/Resources/Info.plist.
 
 Families that google/fonts only ships as variable fonts are instanced to static weights with fontTools
 (a Modified Version under OFL 1.1 section 2). A family that declares a Reserved Font Name for its own name is never
@@ -23,7 +23,7 @@ from fontTools.varLib import instancer
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "Sources/Resources/Fonts"
-LIC = FONTS / "licences"
+LIC = FONTS / "licenses"
 PLIST = ROOT / "Sources/Resources/Info.plist"
 RAW = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 
@@ -51,7 +51,7 @@ SPEC = [
     ("pacifico", "Pacifico", "Pacifico", "pacifico", "Pacifico-Regular.ttf", None, None),
 ]
 
-LICENCE = "SIL Open Font License 1.1"
+LICENSE = "SIL Open Font License 1.1"
 
 
 def fetch(url):
@@ -68,7 +68,7 @@ def check_ofl(repo_dir):
     meta = fetch(RAW + repo_dir + "/METADATA.pb").decode("utf-8")
     m = re.search(r'license:\s*"([^"]+)"', meta)
     if not m or m.group(1) != "OFL":
-        sys.exit(f"{repo_dir}: licence is {m.group(1) if m else 'unknown'}, not OFL; refusing")
+        sys.exit(f"{repo_dir}: license is {m.group(1) if m else 'unknown'}, not OFL; refusing")
     ofl = fetch(RAW + repo_dir + "/OFL.txt").decode("utf-8")
     if "SIL OPEN FONT LICENSE" not in ofl.upper():
         sys.exit(f"{repo_dir}: OFL.txt does not contain the SIL OFL text")
@@ -88,18 +88,18 @@ def ps_name(font):
 def main():
     FONTS.mkdir(parents=True, exist_ok=True)
     LIC.mkdir(parents=True, exist_ok=True)
-    cache, licences, manifest, files = {}, {}, [], []
+    cache, licenses, manifest, files = {}, {}, [], []
     for fid, family, display, repo, src, axes, out in SPEC:
-        if repo not in licences:
-            licences[repo] = check_ofl(repo)
-            (LIC / f"{family.replace(' ', '')}-OFL.txt").write_text(licences[repo], encoding="utf-8", newline="\n")
+        if repo not in licenses:
+            licenses[repo] = check_ofl(repo)
+            (LIC / f"{family.replace(' ', '')}-OFL.txt").write_text(licenses[repo], encoding="utf-8", newline="\n")
         key = repo + "/" + src
         if key not in cache:
             cache[key] = fetch(RAW + repo + "/" + quote(src))
         fname = out or src
         path = FONTS / fname
         if axes:
-            rfn = [n for n in reserved_names(licences[repo]) if n.lower() in family.lower() or family.lower() in n.lower()]
+            rfn = [n for n in reserved_names(licenses[repo]) if n.lower() in family.lower() or family.lower() in n.lower()]
             if rfn:
                 sys.exit(f"{family}: Reserved Font Name {rfn}; it may not be instanced under its own name")
             font = instancer.instantiateVariableFont(TTFont(BytesIO(cache[key])), axes, updateFontNames=True)
@@ -114,12 +114,12 @@ def main():
         ps = ps_name(check)
         if axes and "fvar" in check:
             sys.exit(f"{fname} is still variable")
-        manifest.append(dict(id=fid, family=family, postScriptName=ps, displayName=display, file=fname, licence=LICENCE))
+        manifest.append(dict(id=fid, family=family, postScriptName=ps, displayName=display, file=fname, license=LICENSE))
         files.append(fname)
         print(f"{fname:48s} {ps:40s} {path.stat().st_size // 1024} KB")
-    # OFL.txt: every family's copyright notice, then the licence text once (the licences screen shows this file).
+    # OFL.txt: every family's copyright notice, then the license text once (the licenses screen shows this file).
     notices, body = [], ""
-    for repo, text in licences.items():
+    for repo, text in licenses.items():
         head, _, rest = text.partition("This Font Software is licensed")
         notices.append(head.strip())
         body = body or "This Font Software is licensed" + rest

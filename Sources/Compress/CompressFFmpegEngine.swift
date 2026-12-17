@@ -124,7 +124,7 @@ final class CompressFFmpegEngine: CompressEngine {
 
     #if DEBUG
     /// For the tests that prove the linked FFmpeg is the LGPL build with the promised decoders.
-    static var licenceLine: String { String(cString: shk_license()) }
+    static var licenseLine: String { String(cString: shk_license()) }
     static func hasEncoder(_ name: String) -> Bool { shk_has_encoder(name) != 0 }
     static func hasDecoder(_ name: String) -> Bool { shk_has_decoder(name) != 0 }
     #endif

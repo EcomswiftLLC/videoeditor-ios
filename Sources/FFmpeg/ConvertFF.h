@@ -10,7 +10,7 @@ extern "C" {
 /// 1 when this build includes the FFmpeg libraries, 0 when it was built without them.
 int fx_available(void);
 
-/// License line and version of the linked libraries (for the Licences screen and tests).
+/// License line and version of the linked libraries (for the Licenses screen and tests).
 const char *fx_license(void);
 const char *fx_configuration(void);
 int fx_has_encoder(const char *name);

@@ -4,7 +4,7 @@ The sample project and store captures use the media below. Clips and photos come
 
 None of the clips or photos shows an identifiable face, a logo, a brand or legible text (clay-hands shows hands only). The Pexels pages carry no editorial-only flag.
 
-| File | What it shows | Creator | Source | Licence | Changes | Pixels | Duration | Bytes |
+| File | What it shows | Creator | Source | License | Changes | Pixels | Duration | Bytes |
 |---|---|---|---|---|---|---|---|---|
 | city-night.mp4 | Aerial view of a city grid at night, lit avenues | Suarez Media | https://www.pexels.com/video/stunning-aerial-view-of-cityscape-at-night-40937394/ | Pexels License | trimmed 1.0-7.0 s, cropped/scaled to 1080x1920, 30 fps, audio removed, H.264 re-encode | 1080x1920 | 6.00 s | 2816111 |
 | golden-field.mp4 | Low sun over a rural field and hills | Hanifi Sarıkaya | https://www.pexels.com/video/golden-sunset-over-rural-field-landscape-32192846/ | Pexels License | trimmed 3.0-9.0 s, cropped/scaled to 1080x1920, 30 fps, audio removed, H.264 re-encode | 1080x1920 | 6.00 s | 2928781 |

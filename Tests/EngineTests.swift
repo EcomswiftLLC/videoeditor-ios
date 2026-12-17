@@ -398,11 +398,11 @@ final class ToolTests: XCTestCase {
 
     func testFontManifestParsing() {
         let json = Data("""
-        [{"id":"bricolage","family":"Bricolage Grotesque","postScriptName":"BricolageGrotesque-SemiBold","displayName":"Bricolage","file":"BricolageGrotesque-SemiBold.ttf","licence":"SIL Open Font License 1.1"}]
+        [{"id":"bricolage","family":"Bricolage Grotesque","postScriptName":"BricolageGrotesque-SemiBold","displayName":"Bricolage","file":"BricolageGrotesque-SemiBold.ttf","license":"SIL Open Font License 1.1"}]
         """.utf8)
         let list = FontCatalog.parseManifest(json)
         XCTAssertEqual(list.count, 1)
-        XCTAssertEqual(list.first?.licence, "SIL Open Font License 1.1")
+        XCTAssertEqual(list.first?.license, "SIL Open Font License 1.1")
         XCTAssertEqual(FontCatalog.parseManifest(Data("{\"fonts\": []}".utf8)).count, 0)
         XCTAssertEqual(FontCatalog.systemFonts.map(\.id), ["system-regular", "system-bold", "system-serif", "system-rounded", "system-mono"])
         XCTAssertGreaterThan(FontCatalog.font("system-serif", size: 20).pointSize, 19)

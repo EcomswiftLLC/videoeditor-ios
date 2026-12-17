@@ -14,7 +14,7 @@ Prefixes: types `MT…`, launch arguments `-mtScreen <name>`, `-mtNoAds YES`, Us
 |---|---|---|
 | `Sources/Model` | engine | Pure value types and edits (`Project`, `Clip`, `OverlayItem`, `AudioClip`, `Timeline`, `EditHistory`). No AVFoundation except `CMTime` helpers. Fully unit tested. |
 | `Sources/Engine` | engine | Everything that touches media: project storage, import, composition, compositor, preview player, thumbnails, waveforms, export, reverse, freeze frame, LUTs, looks, text and sticker rendering, captions, voiceover, beats. |
-| `Sources/Features` | UI | Screens: Home (projects), New project, Editor (preview, timeline, toolbars, inspectors), Export, Settings, Onboarding, Licences. |
+| `Sources/Features` | UI | Screens: Home (projects), New project, Editor (preview, timeline, toolbars, inspectors), Export, Settings, Onboarding, Licenses. |
 | `Sources/Tools` | tools | What Compress and Convert share: temporary files, importing, saving and sharing, small views. |
 | `Sources/Compress` | tools | Compress: probe, presets, size estimate, native and FFmpeg engines, screens. |
 | `Sources/Convert` | tools | Convert: formats, plans, command builder, native and FFmpeg engines, queue, screens. |

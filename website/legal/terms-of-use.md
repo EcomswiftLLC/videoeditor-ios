@@ -13,11 +13,11 @@ By downloading or using Montara you agree to these terms. If you do not agree, d
 
 ## 1. What Montara is
 
-Montara is a video editor for iPhone and iPad that works on your device. You can arrange videos and photos on a multi-track timeline, cut, trim and change speed, layer picture in picture, text, stickers and captions, animate them with keyframes, adjust colour and apply looks or your own LUT files, add transitions, music, sound and voiceover, and export a video file. It also has two tools: Compress, which makes smaller copies of videos, and Convert, which changes video, audio and animation files into other formats.
+Montara is a video editor for iPhone and iPad that works on your device. You can arrange videos and photos on a multi-track timeline, cut, trim and change speed, layer picture in picture, text, stickers and captions, animate them with keyframes, adjust color and apply looks or your own LUT files, add transitions, music, sound and voiceover, and export a video file. It also has two tools: Compress, which makes smaller copies of videos, and Convert, which changes video, audio and animation files into other formats.
 
-## 2. Licence
+## 2. License
 
-We give you a personal, non-exclusive, non-transferable, revocable licence to install and use Montara on Apple devices that you own or control, under the Apple Media Services Terms and the App Store usage rules. You may not copy, modify, reverse engineer, resell or distribute the app or its bundled content as a separate product, except where the law allows it despite this restriction. The fonts included in the app are licensed under the SIL Open Font License 1.1, and other bundled content under the licences listed in the app. Open-source components, including FFmpeg, are licensed to you under their own licences, listed at https://ecomswiftllc.github.io/montara/licenses/. Nothing in these terms limits the rights those licences give you, including your right to replace the FFmpeg libraries with a modified version and to reverse engineer the app as far as needed to debug such modifications.
+We give you a personal, non-exclusive, non-transferable, revocable license to install and use Montara on Apple devices that you own or control, under the Apple Media Services Terms and the App Store usage rules. You may not copy, modify, reverse engineer, resell or distribute the app or its bundled content as a separate product, except where the law allows it despite this restriction. The fonts included in the app are licensed under the SIL Open Font License 1.1, and other bundled content under the licenses listed in the app. Open-source components, including FFmpeg, are licensed to you under their own licenses, listed at https://ecomswiftllc.github.io/montara/licenses/. Nothing in these terms limits the rights those licenses give you, including your right to replace the FFmpeg libraries with a modified version and to reverse engineer the app as far as needed to debug such modifications.
 
 ## 3. Advertising
 
@@ -33,7 +33,7 @@ You confirm that you have the rights you need for everything you put in a projec
 
 Compress and Convert cannot open files protected by digital rights management (DRM) and do not try to bypass any protection. Do not use them to copy content you have no right to copy. Some video and audio formats may be covered by patents in some countries, and you are responsible for your use of them.
 
-The sample clips and photos built into the app come from Pexels (Pexels License), and the sample music bed was made by Ecom Swift LLC. You may use what you make from the samples as those licences allow.
+The sample clips and photos built into the app come from Pexels (Pexels License), and the sample music bed was made by Ecom Swift LLC. You may use what you make from the samples as those licenses allow.
 
 ## 5. Captions and exports
 
@@ -61,7 +61,7 @@ To the fullest extent the law allows, Ecom Swift LLC and its members and supplie
 
 ## 11. Termination
 
-You can stop using the app at any time by deleting it. We may end your licence if you break these terms. Sections that by their nature should survive termination (such as sections 4, 5, 9, 10 and 13) do.
+You can stop using the app at any time by deleting it. We may end your license if you break these terms. Sections that by their nature should survive termination (such as sections 4, 5, 9, 10 and 13) do.
 
 ## 12. Apple terms
 

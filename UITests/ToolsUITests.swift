@@ -180,19 +180,19 @@ final class ToolsUITests: XCTestCase {
         XCTAssertTrue(convert.waitForExistence(timeout: 15), "Convert to another format did not return to the settings")
     }
 
-    func testSettingsAndLicencesCoverTheTools() {
+    func testSettingsAndLicensesCoverTheTools() {
         let app = launchHome()
         app.buttons["Settings"].tap()
         let clear = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clear temporary files'")).firstMatch
         reach(clear, in: app)
-        let licences = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Open-source and font licenses'")).firstMatch
-        reach(licences, in: app)
-        licences.tap()
+        let licenses = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Open-source and font licenses'")).firstMatch
+        reach(licenses, in: app)
+        licenses.tap()
         XCTAssertTrue(app.staticTexts["FFmpeg"].waitForExistence(timeout: 10), "Licenses has no FFmpeg notice")
         let texts = app.buttons["licenseTexts"]
         reach(texts, in: app)
         texts.tap()
         XCTAssertTrue(app.staticTexts["FFmpeg: GNU Lesser General Public License 2.1"].waitForExistence(timeout: 10))
-        screenshot(app, "tools-licence-texts")
+        screenshot(app, "tools-license-texts")
     }
 }

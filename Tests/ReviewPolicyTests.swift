@@ -61,7 +61,7 @@ final class ReviewPolicyTests: XCTestCase {
     }
 
     @MainActor
-    func testLicencesScreenShowsPlainCredits() {
+    func testLicensesScreenShowsPlainCredits() {
         let lines = LicensesView.sampleCredits()
         XCTAssertFalse(lines.isEmpty)
         XCTAssertFalse(lines.contains { $0.contains("|") || $0.contains("`") || $0.hasPrefix("#") })

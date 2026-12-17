@@ -16,8 +16,8 @@ final class CompressFFmpegTests: XCTestCase {
     }
 
     func testLibraryIsTheLGPLBuild() {
-        XCTAssertTrue(CompressFFmpegEngine.licenceLine.contains("LGPL"), CompressFFmpegEngine.licenceLine)
-        XCTAssertFalse(CompressFFmpegEngine.licenceLine.contains("GPL version 2 or later") && !CompressFFmpegEngine.licenceLine.contains("LGPL"))
+        XCTAssertTrue(CompressFFmpegEngine.licenseLine.contains("LGPL"), CompressFFmpegEngine.licenseLine)
+        XCTAssertFalse(CompressFFmpegEngine.licenseLine.contains("GPL version 2 or later") && !CompressFFmpegEngine.licenseLine.contains("LGPL"))
         XCTAssertTrue(CompressFFmpegEngine.hasEncoder("h264_videotoolbox"))
         XCTAssertFalse(CompressFFmpegEngine.hasEncoder("libx264"), "GPL encoder must not be present")
         XCTAssertFalse(CompressFFmpegEngine.hasEncoder("libx265"), "GPL encoder must not be present")

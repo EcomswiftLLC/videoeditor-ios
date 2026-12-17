@@ -54,7 +54,7 @@ int shk_thumbnail(const char *path, double seconds, int max_dim, uint8_t **rgba,
 
 void shk_free(void *pointer);
 
-/// Library versions and licence line for the About screen and tests.
+/// Library versions and license line for the About screen and tests.
 const char *shk_license(void);
 const char *shk_configuration(void);
 int shk_has_encoder(const char *name);

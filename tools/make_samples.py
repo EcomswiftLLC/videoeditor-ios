@@ -6,7 +6,7 @@ Run: python tools/make_samples.py
 - Synthesises the music bed "Night Edit" (our own composition, rendered in numpy, no samples or third-party audio)
   at 100 BPM and encodes it to AAC (.m4a).
 - Writes samples.json (the SampleManifest format read by Sources/Engine/SampleProject.swift), credits.txt (shown on the
-  Licences screen) and docs/store/media-credits.md, and checks every file with ffprobe.
+  Licenses screen) and docs/store/media-credits.md, and checks every file with ffprobe.
 Needs ffmpeg/ffprobe on PATH, numpy, scipy and Pillow.
 """
 import json
@@ -233,7 +233,7 @@ def main():
     (OUT / "samples.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     total = 0
-    table = ["| File | What it shows | Creator | Source | Licence | Changes | Pixels | Duration | Bytes |",
+    table = ["| File | What it shows | Creator | Source | License | Changes | Pixels | Duration | Bytes |",
              "|---|---|---|---|---|---|---|---|---|"]
     for kind, m, path, dur, px in rows:
         size = path.stat().st_size
@@ -260,7 +260,7 @@ def main():
             "None of the clips or photos shows an identifiable face, a logo, a brand or legible text "
             "(clay-hands shows hands only). The Pexels pages carry no editorial-only flag.\n\n")
     foot = f"\n\nTotal: {total / 1e6:.1f} MB. Rebuild with `python tools/make_samples.py`.\n"
-    # credits.txt: plain lines for the in-app licences screen.
+    # credits.txt: plain lines for the in-app licenses screen.
     plain = ["Sample clips and photos from Pexels, used under the Pexels License (pexels.com/license). Thank you to:"]
     for kind, m, path, dur, px in rows:
         if kind == "music":

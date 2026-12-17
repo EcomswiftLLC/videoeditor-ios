@@ -111,7 +111,7 @@ struct SettingsView: View {
     }
 }
 
-/// Licences: FFmpeg and its libraries (LGPL), bundled fonts (SIL Open Font License), the Google Mobile Ads and UMP SDKs,
+/// Licenses: FFmpeg and its libraries (LGPL), bundled fonts (SIL Open Font License), the Google Mobile Ads and UMP SDKs,
 /// and sample footage credits.
 struct LicensesView: View {
     private let fonts = FontCatalog.bundled
@@ -129,7 +129,7 @@ struct LicensesView: View {
                         ForEach(fonts) { font in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(font.family).font(Font(FontCatalog.font(font.id, size: 17) as CTFont)).foregroundStyle(MT.Palette.pearl)
-                                Text(font.licence.isEmpty ? "SIL Open Font License 1.1" : font.licence)
+                                Text(font.license.isEmpty ? "SIL Open Font License 1.1" : font.license)
                                     .font(MT.Font.caption).foregroundStyle(MT.Palette.mist)
                             }
                             .accessibilityElement(children: .combine)
@@ -177,7 +177,7 @@ struct LicensesView: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
-    /// The notices the LGPL asks for: what is used, the licence texts, where the source is, how it can be replaced and
+    /// The notices the LGPL asks for: what is used, the license texts, where the source is, how it can be replaced and
     /// the written offer. website/legal/open-source-licenses.md says the same on the web.
     private var ffmpegCard: some View {
         card(title: "FFmpeg") {
@@ -233,7 +233,7 @@ struct LicensesView: View {
     }
 }
 
-/// The licence files of FFmpeg and every library built into its framework, unchanged, shipped inside the app.
+/// The license files of FFmpeg and every library built into its framework, unchanged, shipped inside the app.
 struct LicenseTextsView: View {
     /// Resource name in the bundle (without ".txt") and the heading shown above the text.
     static let files: [(name: String, title: String)] = [
@@ -284,7 +284,7 @@ struct LicenseTextsView: View {
     }
 }
 
-/// One licence text, read when it is opened. Split into paragraphs so long texts lay out quickly.
+/// One license text, read when it is opened. Split into paragraphs so long texts lay out quickly.
 private struct LicenseBody: View {
     let name: String
 

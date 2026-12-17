@@ -1,7 +1,7 @@
 import XCTest
 @testable import Montara
 
-/// What joining the three tools added: shared temporary files, incoming files, history, licence texts and privacy.
+/// What joining the three tools added: shared temporary files, incoming files, history, license texts and privacy.
 final class ToolWorkspaceTests: XCTestCase {
     func testSlotsKeepTheNameAndNeverCollide() {
         let a = ToolWorkspace.importSlot(fileName: "Holiday.mkv")
@@ -60,7 +60,7 @@ final class ToolWorkspaceTests: XCTestCase {
 }
 
 final class BundleContentTests: XCTestCase {
-    func testEveryLicenceTextIsInTheApp() {
+    func testEveryLicenseTextIsInTheApp() {
         for file in LicenseTextsView.files {
             let text = LicenseTextsView.text(of: file.name)
             XCTAssertFalse((text ?? "").isEmpty, "\(file.name).txt is missing from the app bundle")

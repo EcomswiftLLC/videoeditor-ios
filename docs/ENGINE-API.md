@@ -138,7 +138,7 @@ the screen…"; no partial file is kept. Progress is polled on a `.common` run-l
 | Signature | What it does |
 |---|---|
 | `FontCatalog.all: [FontEntry]` | System fonts (`system-regular`, `system-bold`, `system-serif`, `system-rounded`, `system-mono`) then bundled fonts from `Sources/Resources/Fonts/fonts.json`. |
-| `FontEntry { id, family, postScriptName, displayName, file, licence }` | `FontCatalog.bundled` for the licences screen. |
+| `FontEntry { id, family, postScriptName, displayName, file, license }` | `FontCatalog.bundled` for the licenses screen. |
 | `FontCatalog.font(_ id: String, size: CGFloat) -> UIFont` | For UI previews of a font. |
 | `TextRenderer.render(_ content: TextContent, canvas: CGSize, reveal: TextReveal = .full) -> CGImage?` | Text item image at its natural pixel size on a canvas. |
 | `StickerRenderer.render(_ sticker: StickerContent, size: CGSize) -> CGImage?`, `.naturalSize(_:canvas:)` | Sticker image (also usable for picker thumbnails). |
