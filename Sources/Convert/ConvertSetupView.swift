@@ -92,6 +92,7 @@ struct ConvertSetupView: View {
 
     @State private var category: FormatCategory = .video
     @State private var advancedOpen = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Tile width that follows the text size.
     @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 150
     /// True while the progress screen is on top.
@@ -99,7 +100,7 @@ struct ConvertSetupView: View {
 
     var body: some View {
         GeometryReader { geo in
-            if geo.size.width >= 900 {
+            if geo.size.width >= 900 && !typeSize.isAccessibilitySize {
                 HStack(alignment: .top, spacing: MT.Space.l) {
                     ScrollView {
                         VStack(alignment: .leading, spacing: MT.Space.l) {
