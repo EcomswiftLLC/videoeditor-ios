@@ -25,7 +25,6 @@ final class ToolsUITests: XCTestCase {
         return app
     }
 
-    /// Scrolls until the element can be tapped.
     /// Scrolls until the element can be tapped. `bar` is a button pinned to the bottom of the screen: an element can
     /// count as hittable while it is still behind that bar, and a tap there would press the pinned button instead.
     private func reach(_ element: XCUIElement, in app: XCUIApplication, above bar: XCUIElement? = nil,
