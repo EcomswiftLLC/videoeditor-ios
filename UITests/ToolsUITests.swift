@@ -180,6 +180,48 @@ final class ToolsUITests: XCTestCase {
         XCTAssertTrue(convert.waitForExistence(timeout: 15), "Convert to another format did not return to the settings")
     }
 
+    /// A sample can be tried without scrolling: on the smallest supported iPhone, on the standard ones and on iPads
+    /// (the QA matrix runs this on iphone-small, ipad-mini and ipad-pro). The element must be hittable on first
+    /// sight, with no swipe, and clear of the home indicator zone at the bottom edge.
+    private func assertOnFirstScreen(_ element: XCUIElement, _ what: String, in app: XCUIApplication,
+                                     file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: 20), "\(what) is not on the screen", file: file, line: line)
+        XCTAssertTrue(element.isHittable, "\(what) is not hittable without scrolling", file: file, line: line)
+        let window = app.windows.element(boundBy: 0).frame
+        XCTAssertLessThan(element.frame.maxY, window.maxY - 34, "\(what) is in the home indicator zone without scrolling", file: file, line: line)
+        XCTAssertGreaterThanOrEqual(element.frame.minY, 0, "\(what) starts above the screen", file: file, line: line)
+    }
+
+    func testSamplesAreInReachWithoutScrolling() {
+        let app = launchHome()
+        assertOnFirstScreen(app.buttons["Try the sample project"], "Home: Try the sample project", in: app)
+        screenshot(app, "first-screen-home")
+
+        app.buttons["tool.compress"].tap()
+        assertOnFirstScreen(app.buttons["trySample"], "Compress: Try a sample video", in: app)
+        screenshot(app, "first-screen-compress")
+        app.buttons["toolClose"].tap()
+
+        XCTAssertTrue(app.buttons["tool.convert"].waitForExistence(timeout: 15))
+        app.buttons["tool.convert"].tap()
+        XCTAssertTrue(app.buttons["chooseFiles"].waitForExistence(timeout: 15), "Convert has no Choose files")
+        assertOnFirstScreen(app.buttons["sample-sweep"], "Convert: the Color sweep sample", in: app)
+        screenshot(app, "first-screen-convert")
+    }
+
+    /// The Ad privacy choices row is listed in every region. Which state it shows (a button, or a plain line that says
+    /// the choices are not required here or not available right now) depends only on what Google reports.
+    func testAdPrivacyChoicesRowIsAlwaysListed() {
+        let app = launchHome()
+        app.buttons["Settings"].tap()
+        let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Ad privacy choices'")).firstMatch
+        reach(row, in: app)
+        XCTAssertTrue(row.exists, "Settings has no Ad privacy choices row")
+        XCTAssertTrue(row.label.contains("Not required in your region") || row.label.contains("Not available right now")
+                      || row.label == "Ad privacy choices", "unexpected row state: \(row.label)")
+        screenshot(app, "settings-ad-privacy-choices")
+    }
+
     func testSettingsAndLicensesCoverTheTools() {
         let app = launchHome()
         app.buttons["Settings"].tap()

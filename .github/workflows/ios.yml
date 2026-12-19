@@ -58,7 +58,7 @@ jobs:
           set -o pipefail
           xcodebuild build -project Montara.xcodeproj -scheme Montara -configuration Release -destination "generic/platform=iOS Simulator" -derivedDataPath build/dd-release ARCHS=arm64 CODE_SIGNING_ALLOWED=NO > build/release-build.log 2>&1 || { grep -E "error:" build/release-build.log | sort -u | head -80; tail -n 30 build/release-build.log; exit 1; }
           grep -E "BUILD" build/release-build.log | tail -n 3
-      - name: Release build has the banner and no rewarded ad
+      - name: Release build has the banner and no other ad unit
         run: |
           # xcodebuild puts the app at build/dd-release/Build/Products/Release-iphonesimulator/Montara.app (depth 2 below Products).
           APP=$(find build/dd-release/Build/Products -maxdepth 2 -name Montara.app -type d | head -1)
@@ -67,8 +67,12 @@ jobs:
           COUNT=$(strings -a "$APP/Montara" | grep -c "BannerAdSlot" || true)
           echo "BannerAdSlot: $COUNT"
           if [ "$COUNT" -eq 0 ]; then echo "Missing the banner view in the Release build" && exit 1; fi
-          HITS=$(strings -a "$APP/Montara" | grep -E -x "RewardedGate|RewardedPolicy" ; strings -a "$APP/Montara" | grep -E "Montara[0-9]+Rewarded|MTRewardedAdUnitID|ADMOB_REWARDED" ; /usr/libexec/PlistBuddy -c "Print" "$APP/Info.plist" | grep -E "AdUnitID" | grep -v "MTBannerAdUnitID" || true)
-          if [ -n "$HITS" ]; then echo "Rewarded ad code or id found in the Release build:" && echo "$HITS" && exit 1; fi
+          # The banner is the only ad unit: no other ad unit key in Info.plist, and no ad unit id but the banner's in the app's own files.
+          HITS=$(/usr/libexec/PlistBuddy -c "Print" "$APP/Info.plist" | grep -E "AdUnitID" | grep -v "MTBannerAdUnitID" || true)
+          BANNER="$(/usr/libexec/PlistBuddy -c "Print :MTBannerAdUnitID" "$APP/Info.plist")"
+          IDS=$(grep -r -a -o -h -E "ca-app-pub-[0-9]{16}/[0-9]{10}" "$APP" --exclude-dir=Frameworks | sort -u || true)
+          HITS="$HITS$(printf '%s\n' "$IDS" | grep -v -x -F "$BANNER" | grep -v '^$' || true)"
+          if [ -n "$HITS" ]; then echo "An ad unit other than the banner is in the Release build:" && echo "$HITS" && exit 1; fi
       - name: Release app carries FFmpeg, the license texts and the sample files, and no debug hooks
         run: |
           APP=$(find build/dd-release/Build/Products -maxdepth 2 -name Montara.app -type d | head -1)

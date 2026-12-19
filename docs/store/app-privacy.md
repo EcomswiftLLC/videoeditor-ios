@@ -2,15 +2,15 @@
 
 This file says what the app does with data and how the privacy manifest, the App Tracking Transparency (ATT) prompt, the privacy policy and the App Store Connect "App Privacy" answers fit together. They must all say the same thing. The policy is at https://ecomswiftllc.github.io/montara/privacy/ (source: `website/legal/privacy-policy.md`).
 
-What the app does: no analytics of our own, no account, videos, photos and audio are edited, compressed and converted on the device and never uploaded, voiceover is recorded into the project on the device, Auto captions use on-device speech recognition only, and one banner ad per Home screen comes from Google AdMob (Google Mobile Ads SDK and User Messaging Platform, UMP). Start order: UMP consent form (where required), then the ATT prompt (only if consent allows ads), then the SDK starts. See `Sources/Ads/AdsManager.swift`.
+What the app does: no analytics of our own, no account, videos, photos and audio are edited, compressed and converted on the device and never uploaded, voiceover is recorded into the project on the device, Auto captions use on-device speech recognition only, and one banner ad per Home screen comes from Google AdMob (Google Mobile Ads SDK and User Messaging Platform, UMP). Start order: UMP consent form (shown when Google says it is required), then the ATT prompt (only if consent allows ads), then the SDK starts. See `Sources/Ads/AdsManager.swift`.
 
 ## The declaration, in one place
 
 | Where | Declaration |
 |---|---|
-| App manifest `Sources/Resources/PrivacyInfo.xcprivacy` | `NSPrivacyTracking` = false, no `NSPrivacyTrackingDomains`, no collected data types. Only the required-reason APIs the app's own code uses. |
+| App manifest `Sources/Resources/PrivacyInfo.xcprivacy` | `NSPrivacyTracking` = false, no `NSPrivacyTrackingDomains`, no collected data types. Only the required-reason APIs the app's own code (and its bundled FFmpeg framework) uses: UserDefaults `CA92.1`, file timestamps `C617.1` (files inside the app's own container) and `3B52.1` (size and dates of files the user picked in Photos or Files), disk space `E174.1`. |
 | Google Mobile Ads SDK manifest (inside the built app, `Frameworks/GoogleMobileAds.framework/PrivacyInfo.xcprivacy`) | Declares its collected data types. Device ID is marked "used for tracking". It sets no `NSPrivacyTracking` key and lists no tracking domains. |
-| UMP SDK manifest (`Frameworks/UserMessagingPlatform.framework`) | App functionality data only, no tracking. |
+| UMP SDK manifest (`Frameworks/UserMessagingPlatform.framework`) | Coarse Location, Performance Data and Product Interaction, each for App Functionality only, not linked, no tracking. |
 | Info.plist | `NSUserTrackingUsageDescription` is set. |
 | Code | ATT is requested after the consent step and before `MobileAds.start`. |
 | App Store Connect "App Privacy" | "Do you or your third-party partners use data for tracking?" **Yes**, Device ID only, plus the data types below. |
@@ -33,13 +33,13 @@ Taken from the manifest Google's SDK ships (checked in the CI build of this repo
 |---|---|---|---|
 | Identifiers: Device ID | Yes | **Yes** | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
 | Usage Data: Advertising Data | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
-| Usage Data: Product Interaction | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
-| Diagnostics: Performance Data | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Usage Data: Product Interaction | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics, App Functionality |
+| Diagnostics: Performance Data | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics, App Functionality |
 | Diagnostics: Other Diagnostic Data | No | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
 | Diagnostics: Crash Data | No | No | Analytics |
-| Location: Coarse Location | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics |
+| Location: Coarse Location | Yes | No | Third-Party Advertising, Developer's Advertising or Marketing, Analytics, App Functionality |
 
-"Developer's Advertising or Marketing" is ticked because Google's own manifest declares it for the SDK; leaving it out would make the label narrower than the SDK's declaration.
+"Developer's Advertising or Marketing" is ticked because Google's own manifest declares it for the SDK; leaving it out would make the label narrower than the SDK's declaration. "App Functionality" is ticked for Coarse Location, Performance Data and Product Interaction because the UMP manifest declares it for those three types (the consent form and its settings).
 
 Everything else: **No**. In particular:
 - **Photos or Videos: No.** Media is picked with the system photo picker or Files, copied into the project folder or a temporary folder on the device, and saved to Photos only when the user asks. Nothing is uploaded.
@@ -54,7 +54,7 @@ Everything else: **No**. In particular:
 - Photo library add-only (`NSPhotoLibraryAddUsageDescription`): only when saving an export, a compressed video or a converted file.
 - Tracking (`NSUserTrackingUsageDescription`): after the consent form on first launch.
 
-The Settings row that reopens Google's consent choices is called **Ad privacy choices**. It appears only where Google says it is required. The website, the policy and the store text use the same name.
+The Settings row that reopens Google's consent choices is called **Ad privacy choices**. It is listed in every region, with no hidden control: where Google says the choices are required it is a button that opens Google's form; where they are not required it is a plain line that says "Not required in your region"; if Google cannot say yet it says "Not available right now". The website, the policy and the store text use the same name and describe it the same way.
 
 ## Keep in step
 

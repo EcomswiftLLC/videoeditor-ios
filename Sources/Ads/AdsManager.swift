@@ -66,10 +66,20 @@ final class AdsManager: ObservableObject {
         }
     }
 
-    /// True when Google says the user must be able to reopen their privacy choices (Settings row).
-    var privacyOptionsRequired: Bool {
-        ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+    /// What Google says about reopening the ad privacy choices. The Settings row is listed in every region and
+    /// shows one of these three states; nothing else about it depends on the region, the date or the device.
+    enum PrivacyOptions { case required, notRequired, unknown }
+
+    var privacyOptions: PrivacyOptions {
+        switch ConsentInformation.shared.privacyOptionsRequirementStatus {
+        case .required: return .required
+        case .notRequired: return .notRequired
+        default: return .unknown
+        }
     }
+
+    /// True when Google says the user must be able to reopen their privacy choices.
+    var privacyOptionsRequired: Bool { privacyOptions == .required }
 
     // MARK: Start
 

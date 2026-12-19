@@ -57,8 +57,9 @@ struct ConvertStartView: View {
                 MTHeader(title: "Convert", subtitle: "Change the format of video, audio and GIF files. It all happens on your device.")
                 actions
                 if !queue.items.isEmpty { chosen }
-                conversions
+                // The samples sit right under the buttons, so they are on screen without scrolling on every iPhone and iPad.
                 samples
+                conversions
                 formats
             }
             .padding(.horizontal, MT.Space.m)

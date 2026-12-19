@@ -18,7 +18,7 @@ OUT = ROOT / "website" / "montara"
 LEGAL = ROOT / "website" / "legal"
 
 BASE = "https://ecomswiftllc.github.io/montara/"
-UPDATED = "2026-12-17"
+UPDATED = "2026-12-19"
 SITE_NAME = "Montara: Video Editor & Tools"
 SUPPORT_EMAIL = "support@ecomswiftllc.com"
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
@@ -331,7 +331,7 @@ def build_index():
             </ul>
           </div>
         </div>
-        <p>Where the law requires it, the app shows Google's consent form, and iOS asks whether the app may track you. You can say no and still use everything.</p>
+        <p>Settings lists Ad privacy choices for everyone. Where the law requires it, the app shows Google's consent form, and the row reopens it. Elsewhere the row says it is not required in your region. iOS also asks whether the app may track you. You can say no and still use everything.</p>
       </div>
     </div>
   </section>
@@ -366,7 +366,7 @@ SUPPORT = [
     ("Voiceover does not record",
      "<p>Allow the microphone for Montara in Settings > Privacy and Security > Microphone. Everything else works without it.</p>"),
     ("I want to change my ad or tracking choice",
-     "<p>Use Ad privacy choices in the app's settings where it appears. You can also change tracking in iOS Settings under Privacy and Security, then Tracking.</p>"),
+     "<p>Open Settings in the app and tap Ad privacy choices under Privacy. Where your region requires Google's consent choices, the row opens them and you can change your answer. If it says Not required in your region, there is nothing to change there. You can also change tracking in iOS Settings under Privacy and Security, then Tracking.</p>"),
     ("I saw an ad that seems wrong",
      "<p>In the app, open Settings and tap Report an ad. It starts an email to us with the subject filled in, and if your device cannot send email it shows our address with a Copy address button. You can also write to us with roughly when you saw it and what it showed. A screenshot helps. We block ad categories and advertisers through Google AdMob where we can.</p>"),
 ]
@@ -511,7 +511,7 @@ def main():
     build_index()
     build_support()
     build_legal("privacy-policy.md", "privacy", "Privacy Policy",
-                "How Montara handles information: videos, recordings and captions stay on your device, there is no account, and ads come from Google AdMob with your consent where required.")
+                "How Montara handles information: videos, recordings and captions stay on your device, there is no account, and ads come from Google AdMob, and your ad privacy choices are in Settings.")
     build_legal("terms-of-use.md", "terms", "Terms of Use",
                 "The terms for using Montara: Video Editor & Tools, a video app supported by ads.")
     build_legal("open-source-licenses.md", "licenses", "Open-source licenses",

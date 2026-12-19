@@ -7,7 +7,7 @@
 **App:** Montara: Video Editor & Tools ("Montara")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Last updated:** December 17, 2026
+**Last updated:** December 19, 2026
 
 This policy explains what Montara does with information. The short version: your videos, photos, audio, recordings and captions are edited, compressed and converted on your device and are never uploaded, and the only outside party that receives any data is the advertising service that pays for the app.
 
@@ -68,7 +68,7 @@ Some US state privacy laws treat advertising of this kind as "sharing" or "targe
 
 ## 7. Your choices about ads and tracking
 
-- **Consent form (EEA, UK and other regions where required).** On first launch a consent form from Google's User Messaging Platform may appear. You can accept, decline or manage your choices, and reopen it later in the app's settings, in the Ad privacy choices row.
+- **Ad privacy choices (Settings).** Settings > Privacy lists the Ad privacy choices row for everyone. Where Google requires the choices to be reachable, for example in the EEA and the UK, the row opens Google's consent form (User Messaging Platform), and you can accept, decline or change your answer there at any time. Where the choices are not required, the row says "Not required in your region" and there is nothing to open. If Google cannot say yet, for example before the first check or without a connection, it says "Not available right now". The same form also appears once on first launch where the law requires it.
 - **Tracking prompt.** After the consent step, iOS may ask whether Montara may track you across apps and websites owned by other companies (App Tracking Transparency). If you tap "Ask App Not to Track", the advertising identifier is not shared and ads will be less personalized. The app works the same either way.
 - **iOS settings.** You can change the tracking choice at any time in Settings > Privacy & Security > Tracking.
 - **Ads cannot be switched off inside the app**, because ads are how Montara is paid for. If ads cannot load for you (for example offline, or because of your consent choice), no banner appears. Everything else works the same.

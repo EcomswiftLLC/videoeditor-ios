@@ -127,15 +127,19 @@ jobs:
 
       - name: Check the ad code paths in the Release binary
         run: |
-          # The banner ships in the Release build. Exporting is never gated: no rewarded gate class or rewarded unit id.
+          # The banner ships in the Release build, and it is the only ad unit: no other unit id may be in the app's own files.
           LMP=build/Montara.xcarchive/Products/Applications/Montara.app
           BIN="$LMP/Montara"
           test -f "$BIN" || { echo "No Release binary at $BIN"; exit 1; }
           COUNT=$(strings -a "$BIN" | grep -c "BannerAdSlot" || true)
           echo "BannerAdSlot: $COUNT"
           if [ "$COUNT" -eq 0 ]; then echo "Missing the banner view in the Release build" && exit 1; fi
-          HITS=$(strings -a "$BIN" | grep -E -x "RewardedGate|RewardedPolicy" ; strings -a "$BIN" | grep -E "Montara[0-9]+Rewarded|MTRewardedAdUnitID|ADMOB_REWARDED" ; grep -r -l -a "9485453134" "$LMP" || true)
-          if [ -n "$HITS" ]; then echo "Rewarded ad code or id found in the Release build:" && echo "$HITS" && exit 1; fi
+          BANNER="$(/usr/libexec/PlistBuddy -c "Print :MTBannerAdUnitID" "$LMP/Info.plist")"
+          # Every ad unit id (ca-app-pub-<publisher>/<unit>) outside the SDK frameworks must be the banner id.
+          IDS=$(grep -r -a -o -h -E "ca-app-pub-[0-9]{16}/[0-9]{10}" "$LMP" --exclude-dir=Frameworks | sort -u || true)
+          echo "Ad unit ids in the app's own files: ${IDS:-none}"
+          OTHER=$(printf '%s\n' "$IDS" | grep -v -x -F "$BANNER" | grep -v '^$' || true)
+          if [ -n "$OTHER" ]; then echo "An ad unit other than the banner is in the Release build:" && echo "$OTHER" && exit 1; fi
 
       - name: Create distribution certificate and profile (short-lived)
         env:

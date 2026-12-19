@@ -16,10 +16,19 @@ struct SettingsView: View {
                         .padding(.top, MT.Space.s)
 
                     section("Privacy") {
-                        if ads.privacyOptionsRequired {
+                        // The same row in every region: a button where Google requires the choices to be reachable, a
+                        // plain line saying so everywhere else.
+                        switch ads.privacyOptions {
+                        case .required:
                             row("Ad privacy choices", symbol: "hand.raised") { ads.presentPrivacyOptions() }
-                            MTHairline()
+                        case .notRequired:
+                            MTRow(title: "Ad privacy choices", symbol: "hand.raised", value: "Not required in your region", showsChevron: false)
+                                .accessibilityElement(children: .combine)
+                        case .unknown:
+                            MTRow(title: "Ad privacy choices", symbol: "hand.raised", value: "Not available right now", showsChevron: false)
+                                .accessibilityElement(children: .combine)
                         }
+                        MTHairline()
                         link("Privacy policy", symbol: "lock", url: AppInfo.privacyURL)
                         Text("The only ad is a banner on the Home screen, shown by Google AdMob. Your videos, photos, files and projects are never shared with them. Exporting, compressing, converting, saving and sharing never show an ad.")
                             .font(MT.Font.caption)
@@ -186,7 +195,17 @@ struct LicensesView: View {
             para("You may get the complete source of these libraries, replace them with your own build and reverse engineer the app as far as needed to debug your changes. The versions, download addresses and build scripts are public:")
             Link("Source and build scripts on GitHub", destination: URL(string: "https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl")!)
                 .font(MT.Font.label).foregroundStyle(MT.Palette.iris).frame(minHeight: 44)
-            para("Written offer: for three years after you received a copy of Montara, write to support@ecomswiftllc.com and we will send you the complete corresponding source of these libraries, at no more than the cost of providing it. Ask at the same address how to use a modified build of the framework with the app.")
+            para("Written offer: for three years after you received a copy of Montara, write to support@ecomswiftllc.com and we will send you the complete corresponding source of these libraries, at no more than the cost of providing it.")
+            Text("Use your own build of the framework").font(MT.Font.headline).foregroundStyle(MT.Palette.pearl)
+                .accessibilityAddTraits(.isHeader)
+            para("The framework is a separate file, so you can rebuild it and relink the app with your version. On a Mac with Xcode and XcodeGen:")
+            ForEach(Array(Self.relinkSteps.enumerated()), id: \.offset) { index, step in
+                Text("\(index + 1). \(step)")
+                    .font(MT.Font.callout).foregroundStyle(MT.Palette.pearl)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .textSelection(.enabled)
+            }
+            para("The app checks which encoders the framework has and offers only those formats, so a build with fewer encoders offers fewer formats. If a step does not work for you, write to support@ecomswiftllc.com.")
             NavigationLink {
                 LicenseTextsView()
             } label: {
@@ -196,6 +215,15 @@ struct LicensesView: View {
             .accessibilityIdentifier("licenseTexts")
         }
     }
+
+    /// How to rebuild the FFmpeg framework and relink Montara with it. website/legal/open-source-licenses.md says the same on the web.
+    static let relinkSteps: [String] = [
+        "Get the build scripts: git clone https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl, then check out the tag of the release this version of Montara uses (v7.1.1-3).",
+        "Change the upstream sources or the configure options in scripts/build.sh if you want to, then build both slices: scripts/build.sh iphoneos and scripts/build.sh iphonesimulator. Each writes build/out/<sdk>/FFmpegLGPL.framework and an include folder.",
+        "Combine them: xcodebuild -create-xcframework -framework build/out/iphoneos/FFmpegLGPL.framework -framework build/out/iphonesimulator/FFmpegLGPL.framework -output FFmpegLGPL.xcframework",
+        "Get the app project: git clone https://github.com/EcomswiftLLC/videoeditor-ios. Put your FFmpegLGPL.xcframework in its Vendor folder and the headers (build/out/iphoneos/include) in Vendor/include, instead of running tools/fetch_ffmpeg.sh.",
+        "Run xcodegen generate, open Montara.xcodeproj and build with your own signing team. The framework is linked dynamically and embedded in the app, so nothing else has to change."
+    ]
 
     private func para(_ text: String) -> some View {
         Text(text).font(MT.Font.callout).foregroundStyle(MT.Palette.pearl).fixedSize(horizontal: false, vertical: true)

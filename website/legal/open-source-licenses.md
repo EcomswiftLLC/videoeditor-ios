@@ -7,7 +7,7 @@
 **App:** Montara: Video Editor & Tools ("Montara")
 **Company:** Ecom Swift LLC, 30 N Gould St #37906, Sheridan, WY 82801, United States
 **Contact:** support@ecomswiftllc.com
-**Last updated:** December 15, 2026
+**Last updated:** December 19, 2026
 
 Montara is built with open-source software. This page lists it, explains how to get the source code, and reproduces the license texts of every library in the app's FFmpeg framework at the end. The same texts are in the app under Settings, Open-source and font licenses.
 
@@ -36,7 +36,19 @@ You may get the complete corresponding source code of the LGPL libraries in the 
 
 - Source and build: the exact upstream versions are listed above and in scripts/versions.env, and the download addresses and build steps are in scripts/build.sh, at https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl. FFmpeg source is also at https://ffmpeg.org/releases/.
 - Written offer: for three years after you received a copy of Montara, write to support@ecomswiftllc.com and we will send you the complete corresponding source code of these libraries on request, at no more than the cost of providing it.
-- Replacing the library: the libraries are in a dynamic framework. Build your own version with the scripts above. If you want to use a modified version with the app, write to us and we will tell you how to relink or re-sign it, as the LGPL requires.
+- Replacing the library: the libraries are in one dynamic framework (FFmpegLGPL), separate from the app's own code, so you can rebuild it and relink the app with your version. The steps are below.
+
+## How to rebuild the framework and relink the app
+
+You need a Mac with Xcode and XcodeGen.
+
+- Step 1. Get the build scripts: git clone https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl, then check out the tag of the release this version of Montara uses (v7.1.1-3).
+- Step 2. Change the upstream sources or the configure options in scripts/build.sh if you want to, then build both slices: scripts/build.sh iphoneos and scripts/build.sh iphonesimulator. Each writes build/out/SDK/FFmpegLGPL.framework and an include folder, where SDK is iphoneos or iphonesimulator.
+- Step 3. Combine them into one xcframework: xcodebuild -create-xcframework -framework build/out/iphoneos/FFmpegLGPL.framework -framework build/out/iphonesimulator/FFmpegLGPL.framework -output FFmpegLGPL.xcframework
+- Step 4. Get the app project: git clone https://github.com/EcomswiftLLC/videoeditor-ios. Put your FFmpegLGPL.xcframework in its Vendor folder and the headers (build/out/iphoneos/include) in Vendor/include, instead of running tools/fetch_ffmpeg.sh.
+- Step 5. Run xcodegen generate, open Montara.xcodeproj and build with your own signing team. The framework is linked dynamically and embedded in the app, so nothing else has to change.
+
+The app checks which encoders the framework has and offers only those formats, so a build with fewer encoders offers fewer formats. If a step does not work for you, write to support@ecomswiftllc.com.
 
 Some video and audio formats (such as H.264, HEVC, AAC and MP3) may be covered by patents in some countries. You are responsible for your use of them.
 
