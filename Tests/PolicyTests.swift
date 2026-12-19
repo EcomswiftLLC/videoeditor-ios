@@ -119,7 +119,7 @@ final class PolicyTests: XCTestCase {
     func testRelinkStepsAreInTheLicensesPageAndOnTheWebsite() throws {
         let tag = try PolicyRepo.text("tools/ffmpeg-release.txt").trimmingCharacters(in: .whitespacesAndNewlines)
         XCTAssertEqual(LicensesView.relinkSteps.count, 5)
-        let inApp = LicensesView.relinkSteps.joined(separator: "\n")
+        let inApp = LicensesView.relinkSteps.map { $0.text + "\n" + ($0.command ?? "") }.joined(separator: "\n")
         let web = try PolicyRepo.text("website/legal/open-source-licenses.md")
         for text in [inApp, web] {
             XCTAssertTrue(text.contains("https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl"))

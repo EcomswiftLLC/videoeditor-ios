@@ -198,12 +198,23 @@ struct LicensesView: View {
             para("Written offer: for three years after you received a copy of Montara, write to support@ecomswiftllc.com and we will send you the complete corresponding source of these libraries, at no more than the cost of providing it.")
             Text("Use your own build of the framework").font(MT.Font.headline).foregroundStyle(MT.Palette.pearl)
                 .accessibilityAddTraits(.isHeader)
+                .padding(.top, MT.Space.s)
             para("The framework is a separate file, so you can rebuild it and relink the app with your version. On a Mac with Xcode and XcodeGen:")
             ForEach(Array(Self.relinkSteps.enumerated()), id: \.offset) { index, step in
-                Text("\(index + 1). \(step)")
-                    .font(MT.Font.callout).foregroundStyle(MT.Palette.pearl)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .textSelection(.enabled)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(index + 1). \(step.text)")
+                        .font(MT.Font.callout).foregroundStyle(MT.Palette.pearl)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let command = step.command {
+                        Text(command)
+                            .font(.system(.footnote, design: .monospaced)).foregroundStyle(MT.Palette.pearl)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .textSelection(.enabled)
+                            .padding(MT.Space.s)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(MT.Palette.ink.opacity(0.7), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
+                }
             }
             para("The app checks which encoders the framework has and offers only those formats, so a build with fewer encoders offers fewer formats. If a step does not work for you, write to support@ecomswiftllc.com.")
             NavigationLink {
@@ -217,12 +228,17 @@ struct LicensesView: View {
     }
 
     /// How to rebuild the FFmpeg framework and relink Montara with it. website/legal/open-source-licenses.md says the same on the web.
-    static let relinkSteps: [String] = [
-        "Get the build scripts: git clone https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl, then check out the tag of the release this version of Montara uses (v7.1.1-3).",
-        "Change the upstream sources or the configure options in scripts/build.sh if you want to, then build both slices: scripts/build.sh iphoneos and scripts/build.sh iphonesimulator. Each writes build/out/<sdk>/FFmpegLGPL.framework and an include folder.",
-        "Combine them: xcodebuild -create-xcframework -framework build/out/iphoneos/FFmpegLGPL.framework -framework build/out/iphonesimulator/FFmpegLGPL.framework -output FFmpegLGPL.xcframework",
-        "Get the app project: git clone https://github.com/EcomswiftLLC/videoeditor-ios. Put your FFmpegLGPL.xcframework in its Vendor folder and the headers (build/out/iphoneos/include) in Vendor/include, instead of running tools/fetch_ffmpeg.sh.",
-        "Run xcodegen generate, open Montara.xcodeproj and build with your own signing team. The framework is linked dynamically and embedded in the app, so nothing else has to change."
+    static let relinkSteps: [(text: String, command: String?)] = [
+        ("Get the build scripts and check out the tag of the release this version of Montara uses (v7.1.1-3).",
+         "git clone https://github.com/EcomswiftLLC/ffmpeg-ios-lgpl\ncd ffmpeg-ios-lgpl\ngit checkout v7.1.1-3"),
+        ("Change the upstream sources or the configure options in scripts/build.sh if you want to, then build both slices. Each writes build/out/<sdk>/FFmpegLGPL.framework and an include folder.",
+         "scripts/build.sh iphoneos\nscripts/build.sh iphonesimulator"),
+        ("Combine them into one xcframework.",
+         "xcodebuild -create-xcframework \\\n  -framework build/out/iphoneos/FFmpegLGPL.framework \\\n  -framework build/out/iphonesimulator/FFmpegLGPL.framework \\\n  -output FFmpegLGPL.xcframework"),
+        ("Get the app project. Put your FFmpegLGPL.xcframework in its Vendor folder and the headers (build/out/iphoneos/include) in Vendor/include, instead of running tools/fetch_ffmpeg.sh.",
+         "git clone https://github.com/EcomswiftLLC/videoeditor-ios"),
+        ("Generate the project, open Montara.xcodeproj and build with your own signing team. The framework is linked dynamically and embedded in the app, so nothing else has to change.",
+         "xcodegen generate")
     ]
 
     private func para(_ text: String) -> some View {
